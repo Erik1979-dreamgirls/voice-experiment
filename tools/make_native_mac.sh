@@ -46,11 +46,14 @@ ENGLISH=(
   # STEP 4 知覚実験（ar）
   cart heart park pack march match barn ban harm ham cut hut bark buck bun much car star farm arm \
   sheep ship seat sit feel fill heel hill beat bit caught cot stalk stock caller collar dawn don taught tot
+  # 語の強勢（STEP 3・4）
+  photograph photography photographic economy economic
 )
 for w in "${ENGLISH[@]}"; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
 
 PHRASES=("must have bought" "must have been" "should have gone" "could have been" "might have seen" "would have done" \
-  "will go" "won't go" "may come" "may not come" "can't come" "mustn't run")
+  "will go" "won't go" "may come" "may not come" "can't come" "mustn't run" \
+  "last night" "next day" "ten boys" "an apple")
 for p in "${PHRASES[@]}"; do make "$GB_VOICE" "$GB_DIR/$(slug "$p").wav" "$p"; done
 
 make "$GB_VOICE" "$GB_DIR/s01.wav" "She must have bought a new car."
@@ -63,6 +66,21 @@ make "$GB_VOICE" "$GB_DIR/s07.wav" "It will rain tomorrow."
 make "$GB_VOICE" "$GB_DIR/s08.wav" "It won't rain tomorrow."
 make "$GB_VOICE" "$GB_DIR/s09.wav" "She may not come to the party."
 make "$GB_VOICE" "$GB_DIR/s10.wav" "We can't park the car here."
+# 対比の強勢：[[emph +]] は強調の指示（声によっては効かないので、聞いて確かめる）
+make "$GB_VOICE" "$GB_DIR/s11.wav" "[[emph +]]She[[emph -]] didn't take the car."
+make "$GB_VOICE" "$GB_DIR/s12.wav" "She didn't [[emph +]]take[[emph -]] the car."
+make "$GB_VOICE" "$GB_DIR/s13.wav" "She didn't take the [[emph +]]car[[emph -]]."
+make "$GB_VOICE" "$GB_DIR/s14.wav" "You're coming?"
+make "$GB_VOICE" "$GB_DIR/s15.wav" "Where are you going?"
+# STEP 3 イントネーション：同じ文を質問（↗）と平叙（↘）で
+make "$GB_VOICE" "$GB_DIR/into-coming-q.wav" "You're coming?"
+make "$GB_VOICE" "$GB_DIR/into-coming-s.wav" "You're coming."
+make "$GB_VOICE" "$GB_DIR/into-raining-q.wav" "It's raining?"
+make "$GB_VOICE" "$GB_DIR/into-raining-s.wav" "It's raining."
+make "$GB_VOICE" "$GB_DIR/into-teacher-q.wav" "She's a teacher?"
+make "$GB_VOICE" "$GB_DIR/into-teacher-s.wav" "She's a teacher."
+make "$GB_VOICE" "$GB_DIR/into-home-q.wav" "He went home?"
+make "$GB_VOICE" "$GB_DIR/into-home-s.wav" "He went home."
 
 for w in car star park farm arm; do make "$US_VOICE" "$US_DIR/$w.wav" "$w"; done
 

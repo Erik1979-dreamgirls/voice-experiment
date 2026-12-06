@@ -159,8 +159,10 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <span class="badge">STEP 3 · Listening test · 知覚実験（ar・i・o）</span>
 <h2 style="margin-top:12px">Listen and choose</h2>
 <ul style="margin:0 0 12px;padding-left:20px">
-<li><b>Part 1.</b> You hear one word. Choose the word you heard (for example <i>cart</i> or <i>cat</i>, <i>sheep</i> or <i>ship</i>, <i>caught</i> or <i>cot</i>).</li>
-<li><b>Part 2.</b> You hear a word such as <i>car</i>. Choose whether you heard an <b>R sound</b> at the end.</li>
+<li><b>Words.</b> You hear one word. Choose the word you heard (for example <i>cart</i> or <i>cat</i>, <i>sheep</i> or <i>ship</i>, <i>caught</i> or <i>cot</i>).</li>
+<li><b>Word stress.</b> You hear a word such as <i>photography</i>. Choose the strongest part (<i>pho · TO · gra · phy</i>).</li>
+<li><b>Intonation.</b> You hear a sentence such as <i>You're coming</i>. Choose question (voice goes up ↗) or statement (voice goes down ↘).</li>
+<li><b>R sound.</b> You hear a word such as <i>car</i>. Choose whether you heard an <b>R sound</b> at the end.</li>
 <li>Use headphones if you can. Each word can be played up to <span id="maxPlays"></span> times.</li>
 <li>Answer as quickly and accurately as you can. There are no scores until the end.</li>
 </ul>
@@ -225,7 +227,9 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <div class="q"><label for="q_device">14. Phone used (model)</label><input id="q_device" name="device" type="text" placeholder="e.g. iPhone 13, Redmi Note 12"></div>
 <fieldset class="q"><legend>15. Any hearing or speech difficulty?</legend>
 <label><input type="radio" name="hearing_speech" value="no"> No</label><label><input type="radio" name="hearing_speech" value="yes"> Yes</label><label><input type="radio" name="hearing_speech" value="prefer-not"> Prefer not to say</label></fieldset>
-<div class="q"><label for="q_comment">16. Comments</label><textarea id="q_comment" name="comments" rows="3"></textarea></div>
+<fieldset class="q"><legend>16. How well do you know these words? (1 = I have never seen it · 3 = I know it · 5 = I use it often)</legend>
+<div class="scale"><span>competition</span><select name="fam_competition" aria-label="competition"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>decision</span><select name="fam_decision" aria-label="decision"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>comfortable</span><select name="fam_comfortable" aria-label="comfortable"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>curious</span><select name="fam_curious" aria-label="curious"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>glamorous</span><select name="fam_glamorous" aria-label="glamorous"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>colorful</span><select name="fam_colorful" aria-label="colorful"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>photograph</span><select name="fam_photograph" aria-label="photograph"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>economy</span><select name="fam_economy" aria-label="economy"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>string</span><select name="fam_string" aria-label="string"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>splash</span><select name="fam_splash" aria-label="splash"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>caught</span><select name="fam_caught" aria-label="caught"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>march</span><select name="fam_march" aria-label="march"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
+<div class="q"><label for="q_comment">17. Comments</label><textarea id="q_comment" name="comments" rows="3"></textarea></div>
 <p id="surveyMsg" class="status" role="status"></p>
 <button class="primary" type="submit">Submit survey</button>
 </form>
@@ -364,6 +368,18 @@ const R_IMITATE = [
   { word: "star", id: "star-gb", accent: "GB", target: "copy the British model (no r)" },
   { word: "star", id: "star-us", accent: "US", target: "copy the American model (with r)" }
 ];
+/* 語の強勢（STEP 3 の聞き分けと STEP 4 のまね）：[語, 音節, 強い音節の番号] */
+const STRESS_WORDS = [
+  ["photograph", ["pho","to","graph"], 1], ["photography", ["pho","to","gra","phy"], 2], ["photographic", ["pho","to","gra","phic"], 3],
+  ["economy", ["e","co","no","my"], 2], ["economic", ["e","co","no","mic"], 3], ["comfortable", ["com","for","ta","ble"], 1]
+];
+/* イントネーション（STEP 3）：同じ文を上がり調（質問）と下がり調（平叙）で */
+const INTONATION = [["coming", "You're coming"], ["raining", "It's raining"], ["teacher", "She's a teacher"], ["home", "He went home"]];
+/* つながった発音（STEP 5、文字と音声） */
+const CONNECTED = [
+  ["last night", "elision · las(t) night"], ["next day", "elision · nex(t) day"],
+  ["ten boys", "assimilation · te[m] boys"], ["an apple", "linking · a_napple"]
+];
 const SENTENCES = [  // STEP 5 の文：[ID, 文, ねらい]
   ["s01","She must have bought a new car.","must have + p.p. · ar"],
   ["s02","You should have gone to the station.","should have + p.p. · -tion"],
@@ -374,19 +390,27 @@ const SENTENCES = [  // STEP 5 の文：[ID, 文, ねらい]
   ["s07","It will rain tomorrow.","will"],
   ["s08","It won't rain tomorrow.","won't (pair with s07)"],
   ["s09","She may not come to the party.","may not · ar"],
-  ["s10","We can't park the car here.","can't · ar"]
+  ["s10","We can't park the car here.","can't · ar"],
+  ["s11","SHE didn't take the car.","contrastive stress · she"],
+  ["s12","She didn't TAKE the car.","contrastive stress · take"],
+  ["s13","She didn't take the CAR.","contrastive stress · car"],
+  ["s14","You're coming?","rising intonation · yes/no question"],
+  ["s15","Where are you going?","falling intonation · wh-question"]
 ];
 /* 録音の順番：エクセルの順に合わせて並べ替える。Japanese、/s/、/t/ のセットの単語もここに追加する。 */
 const mk = (step, p, list) => list.map(e => Array.isArray(e) ? { step, p, word: e[0], target: e[1], vid: e[2] || "" } : { step, p, vid: "", ...e });
 const STEP_LISTS = {
   1: [...mk(1, "A", [...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE]),
-      ...mk(1, "B", [...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE])],                // 単語：全音素＋子音連結＋音節＋ヒンディー語＋日本語
+      ...mk(1, "B", [...CLUSTERS, ...HINDI, ...JAPANESE])],   // 全音素・音節は文字のみ。子音連結（STEP 2 の基準）とヒンディー語・日本語は文字と音声
   2: [...mk(2, "C", CLUSTERS), ...mk(2, "D", CLUSTERS), ...mk(2, "E", CLUSTERS)],                      // 単語：唇・舌のアニメーションと静止画（統制）
   4: [...mk(4, "L", [...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE]),                             // 単語：音声のみ（STEP 3 の知覚実験のあと）
-      ...mk(4, "L", AR_LISTEN), ...mk(4, "L", R_IMITATE)],
-  5: [...mk(5, "A", MODALS), ...mk(5, "B", MODALS),
+      ...mk(4, "L", AR_LISTEN), ...mk(4, "L", R_IMITATE),
+      ...mk(4, "L", STRESS_WORDS.slice(0, 3).map(([w, syl, n]) => [w, "word stress · " + syl.map((x, i) => i === n - 1 ? x.toUpperCase() : x).join("·")]))],
+  5: [...mk(5, "A", [...MODALS, ...CONNECTED]), ...mk(5, "B", [...MODALS, ...CONNECTED]),
       ...SENTENCES.map(([id, text, target]) => ({ step: 5, p: "S", id, word: text, target, vid: "" }))] // フレーズ・文
 };
+/* STEP 6 事後テスト：STEP 1 と同じ子音連結の語を、同じ「文字のみ」で録り直す（学習効果・保持） */
+STEP_LISTS[6] = CLUSTERS.map(([w, target]) => ({ step: 6, p: "A", id: w.toLowerCase().replace(/[^a-z]+/g, "-") + "-post", word: w, target: "post-test · " + target, vid: "" }));
 const TRIALS = STEP_LISTS[1];
 /* ネイティブ見本：各語彙を1回ずつ */
 /* STEP 3 知覚実験（ar）の刺激語 */
@@ -575,7 +599,9 @@ function renderStart(){
         x.textContent = `${label} (${done} / ${total})${done >= total ? " ✓" : ""}`;
         x.onclick = go; return x;
       };
-      const ps = percState(sp), sv = store.get("survey_" + sp.code);
+      percPhase = "pre";
+      const ps = percState(sp), sv = store.get("survey_" + sp.code), pps = percStateOf(sp, "post");
+      const step5Done = countDone(sp, STEP_LISTS[5]) >= STEP_LISTS[5].length;
       wrap.append(b,
         stepBtn("STEP 1 · Words: text & audio", countDone(sp, STEP_LISTS[1]), STEP_LISTS[1].length, () => { step = 1; startSession(sp); }),
         stepBtn("STEP 2 · Words: animations", countDone(sp, STEP_LISTS[2]), STEP_LISTS[2].length, () => { step = 2; startSession(sp); }),
@@ -584,8 +610,12 @@ function renderStart(){
           const x = stepBtn(percDone ? "STEP 4 · Listen only" : "STEP 4 · Listen only — after STEP 3", countDone(sp, STEP_LISTS[4]), STEP_LISTS[4].length, () => { step = 4; startSession(sp); });
           x.disabled = !percDone; return x; })(),
         stepBtn("STEP 5 · Phrases & sentences", countDone(sp, STEP_LISTS[5]), STEP_LISTS[5].length, () => { step = 5; startSession(sp); }),
+        (() => { const x = stepBtn(step5Done ? "STEP 6 · Post-test: words" : "STEP 6 · Post-test: words — after STEP 5", countDone(sp, STEP_LISTS[6]), STEP_LISTS[6].length, () => { step = 6; startSession(sp); });
+          x.disabled = !step5Done; return x; })(),
+        (() => { const x = stepBtn(step5Done ? "STEP 6 · Post-test: listening" : "STEP 6 · Post-test: listening — after STEP 5", pps.answers.length, percTrialsPost(sp).length, () => startPerc(sp, "post"));
+          x.disabled = !step5Done; return x; })(),
         (() => { const x = document.createElement("button"); x.type = "button";
-          x.className = "small" + (sv ? "" : " primary"); x.textContent = sv ? "Survey · アンケート ✓" : "Survey · アンケート（STEP 5 のあと）";
+          x.className = "small" + (sv ? "" : " primary"); x.textContent = sv ? "Survey · アンケート ✓" : "Survey · アンケート（STEP 6 のあと）";
           x.onclick = () => showSurvey(sp); return x; })(),
         sb);
     }
@@ -927,17 +957,39 @@ const MAX_PLAYS = 2;
 function seeded(str){ let h = 1779033703; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 3432918353); return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
 function shuffle(a, rnd){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const percCache = {};
-function percTrials(sp){
+let percPhase = "pre";   // "pre" = STEP 3、"post" = STEP 6 の事後テスト
+const percKey = (sp, ph = percPhase) => (ph === "post" ? "percpost_" : "perc_") + sp.code;
+const percStateOf = (sp, ph) => store.get(percKey(sp, ph)) || { answers: [] };
+const percTrials = (sp, ph = percPhase) => ph === "post" ? percTrialsPost(sp) : percTrialsPre(sp);
+const percCachePost = {};
+function percTrialsPost(sp){   // 事後テスト：ar・i・o の各対立から2対ずつ（16問）
+  if (percCachePost[sp.code]) return percCachePost[sp.code];
+  const rnd = seeded("post-" + sp.code), id = [];
+  for (const contrast of ["ar-a", "ar-u", "i", "o"])
+    for (const pair of PERC_PAIRS[contrast].slice(0, 2)) for (const target of pair)
+      id.push({ task: "id", contrast, target, accent: "GB", options: shuffle([...pair], rnd) });
+  return (percCachePost[sp.code] = shuffle(id, rnd));
+}
+function percTrialsPre(sp){
   if (percCache[sp.code]) return percCache[sp.code];
-  const rnd = seeded("ar-" + sp.code), id = [], r = [];
+  const rnd = seeded("ar-" + sp.code), id = [], r = [], stress = [], into = [];
   for (const [contrast, pairs] of Object.entries(PERC_PAIRS))
     for (const pair of pairs) for (const target of pair)
       id.push({ task: "id", contrast, target, accent: "GB", options: shuffle([...pair], rnd) });
   for (const w of RHOTIC) for (const accent of ["GB", "US"])
     r.push({ task: "r", contrast: "rhotic", target: w, accent, options: ["no-r", "r"] });
-  return (percCache[sp.code] = [...shuffle(id, rnd), ...shuffle(r, rnd)]);
+  for (const [w, syl, n] of STRESS_WORDS) {
+    const labels = {}; syl.forEach((x, i) => labels[String(i + 1)] = x);
+    stress.push({ task: "stress", contrast: "stress", target: w, accent: "GB", show: syl.join(" · "), labels,
+      options: syl.map((_, i) => String(i + 1)), answer: String(n) });
+  }
+  for (const [id_, text] of INTONATION) for (const kind of ["q", "s"])
+    into.push({ task: "into", contrast: "into", target: "into-" + id_ + "-" + kind, say: text + (kind === "q" ? "?" : "."),
+      accent: "GB", show: text, labels: { rise: "↗ Question (rising)", fall: "↘ Statement (falling)" },
+      options: ["rise", "fall"], answer: kind === "q" ? "rise" : "fall" });
+  return (percCache[sp.code] = [...shuffle(id, rnd), ...shuffle(stress, rnd), ...shuffle(into, rnd), ...shuffle(r, rnd)]);
 }
-const percState = sp => store.get("perc_" + sp.code) || { answers: [] };
+const percState = sp => percStateOf(sp, percPhase);
 let percT0 = 0, percPlaysN = 0;
 
 function playStim(t){
@@ -950,7 +1002,7 @@ function playStim(t){
   let k = 0, done = false;
   const tryNext = () => {
     if (done) return;
-    if (k >= files.length) { done = true; speak(t.target, lang); return; }
+    if (k >= files.length) { done = true; speak(t.say || t.target, lang); return; }
     const a = new Audio(files[k++]); sample = a;
     let failed = false;
     const fail = () => { if (!failed) { failed = true; tryNext(); } };
@@ -960,8 +1012,10 @@ function playStim(t){
   tryNext();
 }
 
-function startPerc(sp){
-  speaker = sp;
+function startPerc(sp, phase = "pre"){
+  speaker = sp; percPhase = phase;
+  document.querySelector("#percIntro .badge").textContent = phase === "post"
+    ? "STEP 6 · Post-test · Listening · 事後テスト（聞き分け）" : "STEP 3 · Listening test · 知覚実験（ar・i・o・強勢・イントネーション）";
   $("maxPlays").textContent = MAX_PLAYS;
   const st = percState(sp), list = percTrials(sp);
   show("perc");
@@ -980,13 +1034,18 @@ function renderPercTrial(){
   const st = percState(speaker), t = percTrials(speaker)[st.answers.length];
   updatePercProgress();
   percPlaysN = 0; percT0 = 0;
-  $("percBadge").textContent = t.task === "id" ? "Part 1 · Which word did you hear?" : "Part 2 · R sound or not?";
-  $("percQ").textContent = t.task === "id" ? "Press Play, then choose the word you heard." : "Press Play. Did you hear an R sound at the end?";
-  $("percWord").hidden = t.task !== "r"; $("percWord").textContent = t.target;
+  const TXT = {
+    id: ["Which word did you hear?", "Press Play, then choose the word you heard."],
+    stress: ["Word stress", "Press Play. Which part of the word is strongest?"],
+    into: ["Intonation", "Press Play. Is it a question (voice goes up) or a statement (voice goes down)?"],
+    r: ["R sound or not?", "Press Play. Did you hear an R sound at the end?"] }[t.task];
+  $("percBadge").textContent = (percPhase === "post" ? "Post-test · " : "") + TXT[0];
+  $("percQ").textContent = TXT[1];
+  $("percWord").hidden = !(t.task === "r" || t.show); $("percWord").textContent = t.show || t.target;
   $("percPlays").textContent = `Plays left: ${MAX_PLAYS}`;
   $("percPlay").disabled = false;
   const box = $("percChoices"); box.textContent = "";
-  const label = o => o === "r" ? "With R sound" : o === "no-r" ? "No R sound" : o;
+  const label = o => t.labels ? t.labels[o] : o === "r" ? "With R sound" : o === "no-r" ? "No R sound" : o;
   for (const o of t.options) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "speaker"; b.style.alignItems = "center"; b.style.textAlign = "center";
@@ -1007,10 +1066,10 @@ $("percPlay").onclick = () => {
 };
 function answerPerc(t, choice){
   const st = percState(speaker);
-  const correct = t.task === "id" ? choice === t.target : choice === (t.accent === "US" ? "r" : "no-r");
+  const correct = t.answer !== undefined ? choice === t.answer : t.task === "id" ? choice === t.target : choice === (t.accent === "US" ? "r" : "no-r");
   st.answers.push({ n: st.answers.length + 1, task: t.task, contrast: t.contrast, target: t.target, accent: t.accent,
     options: t.options, choice, correct, rt_ms: Math.round(performance.now() - percT0), plays: percPlaysN, at: new Date().toISOString() });
-  store.set("perc_" + speaker.code, st);
+  store.set(percKey(speaker), st);
   for (const b of $("percChoices").children) b.disabled = true;
   if (st.answers.length >= percTrials(speaker).length) finishPerc();
   else setTimeout(renderPercTrial, 400);
@@ -1021,7 +1080,7 @@ async function finishPerc(){
   $("percBar").style.width = "100%"; $("percProgress").textContent = `${speaker.code} · done`;
   const pct = list => list.length ? Math.round(100 * list.filter(x => x.correct).length / list.length) + "%" : "–";
   const rt = list => list.length ? (list.reduce((s, x) => s + x.rt_ms, 0) / list.length / 1000).toFixed(1) + " s" : "–";
-  const rows = [["All", a], ["ar vs a (cart–cat)", a.filter(x => x.contrast === "ar-a")], ["ar vs u (cart–cut)", a.filter(x => x.contrast === "ar-u")], ["ee vs i (sheep–ship)", a.filter(x => x.contrast === "i")], ["or vs o (caught–cot)", a.filter(x => x.contrast === "o")], ["R sound (car)", a.filter(x => x.contrast === "rhotic")]];
+  const rows = [["All", a], ["ar vs a (cart–cat)", a.filter(x => x.contrast === "ar-a")], ["ar vs u (cart–cut)", a.filter(x => x.contrast === "ar-u")], ["ee vs i (sheep–ship)", a.filter(x => x.contrast === "i")], ["or vs o (caught–cot)", a.filter(x => x.contrast === "o")], ["Word stress (PHOtograph)", a.filter(x => x.contrast === "stress")], ["Intonation (↗ / ↘)", a.filter(x => x.contrast === "into")], ["R sound (car)", a.filter(x => x.contrast === "rhotic")]].filter(([n, l]) => n === "All" || l.length);
   const box = $("percStats"); box.textContent = "";
   for (const [name, list] of rows) {
     const d = document.createElement("div"); d.className = "card stat";
@@ -1033,15 +1092,15 @@ async function finishPerc(){
   if (DEMO) { $("percSaved").textContent = "Demo mode: results are kept on this device."; return; }
   $("percSaved").textContent = "Saving results…";
   try {
-    const name = `${speaker.exp}P-ar`;
+    const name = `${speaker.exp}P-ar` + (percPhase === "post" ? "-post" : "");
     const r = await fetch(CONFIG.API_URL, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: name, kind: "json" }) });
     if (!r.ok) throw new Error("server " + r.status);
     const { url } = await r.json();
-    const body = JSON.stringify({ speaker: speaker.code, exp: speaker.exp, test: "ar", answers: a }, null, 1);
+    const body = JSON.stringify({ speaker: speaker.code, exp: speaker.exp, test: percPhase === "post" ? "post-test" : "ar-i-o-stress-intonation", answers: a }, null, 1);
     const put = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body });
     if (!put.ok) throw new Error("upload " + put.status);
-    st.saved = true; store.set("perc_" + speaker.code, st);
+    st.saved = true; store.set(percKey(speaker), st);
     $("percSaved").textContent = "Results saved.";
   } catch (e) { $("percSaved").textContent = "Could not save results (" + e.message + "). Open STEP 3 again to retry."; }
 }
