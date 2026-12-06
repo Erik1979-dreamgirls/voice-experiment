@@ -82,6 +82,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <p class="muted" style="margin:-6px 0 14px">For the native speaker only. These recordings become the sample played by “♪ Listen”. ネイティブ見本の録音用です。</p>
 <div class="grid" id="nativeBox"></div>
 </div>
+<p class="muted" style="margin-top:28px;font-size:13px">Testing on this device? <button id="resetBtn" type="button" class="small">Reset this device · この端末の記録を消す</button></p>
 </section>
 
 <!-- Session -->
@@ -1141,6 +1142,19 @@ $("surveyForm").onsubmit = async e => {
 $("surveyHome").onclick = renderStart;
 
 $("demoNote").hidden = !DEMO;
+/* この端末の進み具合・スコア・聞き分け・アンケートの記録を消す（サーバーに保存した録音は消えない）。?reset=1 でも同じ */
+function resetDevice(ask = true){
+  if (ask && !confirm("Delete all progress, scores, listening answers and survey answers saved on THIS device?\nこの端末に残っている記録（進み具合・スコア・聞き分け・アンケート）をすべて消します。\nRecordings already uploaded to the server are not deleted.")) return;
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (/^(done_|res_|perc_|percpost_|survey_)/.test(k)) keys.push(k);
+  }
+  keys.forEach(k => localStorage.removeItem(k));
+  location.href = location.pathname;
+}
+$("resetBtn").onclick = () => resetDevice(true);
+if (new URLSearchParams(location.search).get("reset") === "1") resetDevice(true);
 renderStart();
 </script>
 </body>
