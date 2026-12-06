@@ -49,16 +49,18 @@ API_URL が空のときはデモモードになり、録音は端末内に残っ
 | --- | --- | --- | --- |
 | STEP 1 | 単語を文字（A）・音声（B）で提示して録音。英語の全音素44語（子音24・母音12・二重母音8）＋子音連結11語＋音節10語＋ヒンディー語3語＋知らない日本語3語 | 142 | `1A-put.wav`、`1B-kal.wav` |
 | STEP 2 | 子音連結の単語を発音動画（C）・調音動画（D）で提示して録音 | 20 | `1C-stop.wav`、`1D-spray.wav` |
-| STEP 3 | 文字を出さず、音声のみを聞いて録音（STEP 1 と同じ27語） | 27 | `1L-tsukue.wav` |
-| STEP 4 | 知覚実験（ar）：聞いて選ぶ。録音なし | 32問 | `perception/S1/1P-ar.json` |
+| STEP 3 | 知覚実験（ar）：聞いて選ぶ。録音なし。STEP 4 より先に行う | 32問 | `perception/S1/1P-ar.json` |
+| STEP 4 | 文字を出さず、音声のみを聞いて録音。STEP 1 の27語（子音連結・音節・ヒンディー語・日本語）＋「ar」の10語（録音のあと「どの語に聞こえたか」を選ぶ）＋「rのまね」4項目（car・star をイギリス英語とアメリカ英語の見本でまねる）。STEP 3 を終えるまで押せない | 41 | `1L-tsukue.wav`、`1L-cart.wav`、`1L-car-us.wav` |
 | STEP 5 | フレーズ（法助動詞＋完了形、A・B）と文（6文）を録音 | 18 | `1A-must-have-bought.wav`、`1S-s01.wav` |
 | アンケート | STEP 5 のあとに別枠で回答（言語の背景、英語の使用、自己評価、各STEPの難しさ など16問） | 1 | `survey/S1/1Q-survey.json` |
 
 - ヒンディー語（कल kal、खाना khānā、टमाटर ṭamāṭar）は母語の基準、日本語（つくえ、きって、きゅうり）は初めて聞く語として録る。英語ではないので発音スコアは出さない。見本はヒンディー語・日本語の音声（合成音声なら `tools/make_native_tts.py` で作れる）。
-- STEP 4 の内容：Part 1 聞き分け（/ɑː/ と /æ/：cart–cat、heart–hat、park–pack、march–match、barn–ban、harm–ham／/ɑː/ と /ʌ/：cart–cut、heart–hut、bark–buck、barn–bun、march–much）、Part 2 rの有無（car、star、park、farm、arm をイギリス英語とアメリカ英語で）。1問2回まで再生、順番と選択肢の左右は話者ごとにシャッフル、途中で正誤は出さない。
+- STEP 3（知覚実験）の内容：Part 1 聞き分け（/ɑː/ と /æ/：cart–cat、heart–hat、park–pack、march–match、barn–ban、harm–ham／/ɑː/ と /ʌ/：cart–cut、heart–hut、bark–buck、barn–bun、march–much）、Part 2 rの有無（car、star、park、farm、arm をイギリス英語とアメリカ英語で）。1問2回まで再生、順番と選択肢の左右は話者ごとにシャッフル、途中で正誤は出さない。
 - STEP 5 の文：s01 She must have bought a new car. ／ s02 You should have gone to the station. ／ s03 It could have been a big decision. ／ s04 He might have seen the picture on television. ／ s05 We would have done the test faster. ／ s06 Stop the cart near the park.
+- STEP 3（聞き分け）を STEP 4（音声のみで発音）より先にするのは、同じ「ar」の語を先に何度も聞くと練習になり、聞き分けの成績が上がってしまうため。
+- STEP 4 の「ar」の語は、どの語に聞こえたか（例：cart／cat／cut）も記録するので、同じ人・同じ語で知覚と発音を比べられる。
 - 謝礼の「参加費」は STEP 1〜5 を1段階1,000ルピーとして数える案（アンケートは STEP 5 に含めて扱う）。
-- ネイティブ見本（N1）は、英語の単語（44音素の語を含む）・フレーズ・STEP 4 の語・STEP 5 の文の97項目を録る（ヒンディー語と日本語は録らない）。
+- ネイティブ見本（N1）は、英語の単語（44音素の語を含む）・フレーズ・知覚実験の語・STEP 5 の文の97項目を録る（ヒンディー語と日本語は録らない）。
 
 ## 採点のフィードバックと取り直し
 

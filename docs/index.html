@@ -108,6 +108,10 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 </div>
 <p id="status" class="status" style="text-align:center" role="status"></p>
 <audio id="player" hidden></audio>
+<div id="heardBox" class="fb" hidden>
+<div style="flex:1"><b>Which word did you hear?</b>
+<div class="row" id="heardChoices" style="margin-top:8px"></div></div>
+</div>
 <div id="feedback" class="fb" hidden aria-live="polite">
 <div id="fbScore" class="score"></div>
 <div><span class="muted">Recording quality</span><br><b id="fbTitle"></b><ul id="fbList"></ul></div>
@@ -139,7 +143,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 </div>
 </section>
 
-<!-- STEP 4: Listening test -->
+<!-- STEP 3: Listening test -->
 <section id="perc" hidden>
 <div class="row between" style="margin:16px 0 12px">
 <button id="percHome" type="button">← Speakers</button>
@@ -148,7 +152,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <div class="bar" aria-hidden="true"><i id="percBar" style="width:0"></i></div>
 
 <div id="percIntro" class="card" style="margin-top:16px">
-<span class="badge">STEP 4 · Listening test · 知覚実験（ar）</span>
+<span class="badge">STEP 3 · Listening test · 知覚実験（ar）</span>
 <h2 style="margin-top:12px">Listen and choose</h2>
 <ul style="margin:0 0 12px;padding-left:20px">
 <li><b>Part 1.</b> You hear one word. Choose the word you heard (for example <i>cart</i> or <i>cat</i>).</li>
@@ -206,8 +210,8 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <fieldset class="q"><legend>10. How difficult was each STEP? (1 = easy, 5 = very difficult)</legend>
 <div class="scale"><span>STEP 1 · Words: text &amp; audio</span><select name="diff_step1" aria-label="STEP 1 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>STEP 2 · Words: videos</span><select name="diff_step2" aria-label="STEP 2 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-<div class="scale"><span>STEP 3 · Listen only</span><select name="diff_step3" aria-label="STEP 3 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-<div class="scale"><span>STEP 4 · Listening test</span><select name="diff_step4" aria-label="STEP 4 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div class="scale"><span>STEP 3 · Listening test</span><select name="diff_step3" aria-label="STEP 3 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div class="scale"><span>STEP 4 · Listen only</span><select name="diff_step4" aria-label="STEP 4 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>STEP 5 · Phrases &amp; sentences</span><select name="diff_step5" aria-label="STEP 5 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
 <div class="q"><label for="q_hard">11. Which words or sounds were hardest?</label><input id="q_hard" name="hardest_items" type="text" placeholder="e.g. strong, -tion, must have bought"></div>
 <fieldset class="q"><legend>12. Did you know these Japanese words before? (tsukue, kitte, kyūri)</legend>
@@ -333,6 +337,21 @@ const JAPANESE = [
   { word: "kitte", display: "きって (kitte)", lang: "ja-JP", target: "Japanese · double consonant · stamp", noAssess: true },
   { word: "kyuuri", display: "きゅうり (kyūri)", lang: "ja-JP", target: "Japanese · /kj/ + long vowel · cucumber", noAssess: true }
 ];
+/* STEP 4 の「ar」の語：録音のあと「どの語に聞こえたか」を選ぶ（付属1） */
+const AR_LISTEN = [
+  { word: "cart", target: "ar /ɑː/", choices: ["cart","cat","cut"] }, { word: "cat", target: "/æ/", choices: ["cart","cat","cut"] },
+  { word: "cut", target: "/ʌ/", choices: ["cart","cat","cut"] }, { word: "heart", target: "ar /ɑː/", choices: ["heart","hat","hut"] },
+  { word: "hat", target: "/æ/", choices: ["heart","hat","hut"] }, { word: "hut", target: "/ʌ/", choices: ["heart","hat","hut"] },
+  { word: "park", target: "ar /ɑː/", choices: ["park","pack"] }, { word: "pack", target: "/æ/", choices: ["park","pack"] },
+  { word: "march", target: "ar /ɑː/", choices: ["march","much"] }, { word: "much", target: "/ʌ/", choices: ["march","much"] }
+];
+/* STEP 4 の「rのまね」（付属2）：イギリス英語（rなし）とアメリカ英語（rあり）の見本をまねる */
+const R_IMITATE = [
+  { word: "car", id: "car-gb", accent: "GB", target: "copy the British model (no r)" },
+  { word: "car", id: "car-us", accent: "US", target: "copy the American model (with r)" },
+  { word: "star", id: "star-gb", accent: "GB", target: "copy the British model (no r)" },
+  { word: "star", id: "star-us", accent: "US", target: "copy the American model (with r)" }
+];
 const SENTENCES = [  // STEP 5 の文：[ID, 文, ねらい]
   ["s01","She must have bought a new car.","must have + p.p. · ar"],
   ["s02","You should have gone to the station.","should have + p.p. · -tion"],
@@ -347,13 +366,14 @@ const STEP_LISTS = {
   1: [...mk(1, "A", [...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE]),
       ...mk(1, "B", [...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE])],                // 単語：全音素＋子音連結＋音節＋ヒンディー語＋日本語
   2: [...mk(2, "C", CLUSTERS.filter(x => x[2])), ...mk(2, "D", CLUSTERS.filter(x => x[2]))],          // 単語：発音動画・調音動画
-  3: mk(3, "L", [...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE]),                                 // 単語：音声のみ
+  4: [...mk(4, "L", [...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE]),                             // 単語：音声のみ（STEP 3 の知覚実験のあと）
+      ...mk(4, "L", AR_LISTEN), ...mk(4, "L", R_IMITATE)],
   5: [...mk(5, "A", MODALS), ...mk(5, "B", MODALS),
       ...SENTENCES.map(([id, text, target]) => ({ step: 5, p: "S", id, word: text, target, vid: "" }))] // フレーズ・文
 };
 const TRIALS = STEP_LISTS[1];
 /* ネイティブ見本：各語彙を1回ずつ */
-/* STEP 4 知覚実験（ar）の刺激語 */
+/* STEP 3 知覚実験（ar）の刺激語 */
 const PERC_PAIRS = {
   "ar-a": [["cart","cat"],["heart","hat"],["park","pack"],["march","match"],["barn","ban"],["harm","ham"]],  // /ɑː/ vs /æ/
   "ar-u": [["cart","cut"],["heart","hut"],["bark","buck"],["barn","bun"],["march","much"]]                  // /ɑː/ vs /ʌ/
@@ -493,7 +513,7 @@ function renderStart(){
   $("speakers").hidden = onlyNative;
   for (const sp of (onlyNative ? [NATIVE] : [...SPEAKERS, NATIVE])) {
     const box = sp.native ? $("nativeBox") : $("speakers");
-    const n = sp.native ? countDone(sp, NATIVE_TRIALS) : [1,2,3,5].reduce((a, k) => a + countDone(sp, STEP_LISTS[k]), 0);
+    const n = sp.native ? countDone(sp, NATIVE_TRIALS) : [1,2,4,5].reduce((a, k) => a + countDone(sp, STEP_LISTS[k]), 0);
     const wrap = document.createElement("div");
     wrap.style.cssText = "display:flex;flex-direction:column;gap:8px";
     const sb = document.createElement("button");
@@ -506,7 +526,7 @@ function renderStart(){
     b.children[1].textContent = sp.label;
     const total = listFor(sp, 1).length;
     b.children[2].textContent = sp.native ? `${n} / ${total} recorded · model voice` : `Exp. no. ${sp.exp} · tap a STEP below`;
-    const all = sp.native ? total : [1,2,3,5].reduce((a, k) => a + STEP_LISTS[k].length, 0);
+    const all = sp.native ? total : [1,2,4,5].reduce((a, k) => a + STEP_LISTS[k].length, 0);
     b.querySelector("i").style.width = (100 * n / all) + "%";
     b.onclick = () => { step = 1; startSession(sp); };
     sb.onclick = () => { step = 1; speaker = sp; renderScores(); };
@@ -522,8 +542,10 @@ function renderStart(){
       wrap.append(b,
         stepBtn("STEP 1 · Words: text & audio", countDone(sp, STEP_LISTS[1]), STEP_LISTS[1].length, () => { step = 1; startSession(sp); }),
         stepBtn("STEP 2 · Words: videos", countDone(sp, STEP_LISTS[2]), STEP_LISTS[2].length, () => { step = 2; startSession(sp); }),
-        stepBtn("STEP 3 · Listen only", countDone(sp, STEP_LISTS[3]), STEP_LISTS[3].length, () => { step = 3; startSession(sp); }),
-        stepBtn("STEP 4 · Listening test", ps.answers.length, percTrials(sp).length, () => startPerc(sp)),
+        stepBtn("STEP 3 · Listening test", ps.answers.length, percTrials(sp).length, () => startPerc(sp)),
+        (() => { const percDone = ps.answers.length >= percTrials(sp).length;
+          const x = stepBtn(percDone ? "STEP 4 · Listen only" : "STEP 4 · Listen only — after STEP 3", countDone(sp, STEP_LISTS[4]), STEP_LISTS[4].length, () => { step = 4; startSession(sp); });
+          x.disabled = !percDone; return x; })(),
         stepBtn("STEP 5 · Phrases & sentences", countDone(sp, STEP_LISTS[5]), STEP_LISTS[5].length, () => { step = 5; startSession(sp); }),
         (() => { const x = document.createElement("button"); x.type = "button";
           x.className = "small" + (sv ? "" : " primary"); x.textContent = sv ? "Survey · アンケート ✓" : "Survey · アンケート（STEP 5 のあと）";
@@ -551,7 +573,7 @@ function renderScores(){
   const scored = TR.map(t => res[fileName(sp, t)]).filter(Boolean);
   $("scoresTitle").textContent = sp.native ? `Scores · ${sp.code} (${sp.label})` : `Scores · ${sp.code} (${sp.label}) · STEP ${step}`;
   const ss = $("scoresSteps"); ss.textContent = "";
-  if (!sp.native) for (const k of [1, 2, 3, 5]) {
+  if (!sp.native) for (const k of [1, 2, 4, 5]) {
     const x = document.createElement("button"); x.type = "button"; x.className = "small" + (step === k ? " primary" : "");
     x.textContent = "STEP " + k; x.onclick = () => { step = k; renderScores(); }; ss.appendChild(x);
   }
@@ -567,7 +589,8 @@ function renderScores(){
     if (filter === "retake" && !(r && r.level === "retake")) return;
     if (filter === "todo" && d.has(name)) return;
     const tr = document.createElement("tr");
-    const note = r ? (r.issues.length ? r.issues[0] : (r.pronNote || "")) : (d.has(name) ? "" : "Not recorded");
+    const heard = r && r.heard ? `Heard: ${r.heard}${r.heardCorrect ? " ✓" : " ✗"}` : "";
+    const note = r ? [heard, r.issues.length ? r.issues[0] : (r.pronNote || "")].filter(Boolean).join(" · ") : (d.has(name) ? "" : "Not recorded");
     const cells = [String(i + 1), t.p, t.word, r ? String(r.score) : "–", r && typeof r.pron === "number" ? String(r.pron) : "–", "", note];
     cells.forEach((c, k) => { const td = document.createElement("td"); if (k === 0 || k === 3 || k === 4) td.className = "n"; td.textContent = c; tr.appendChild(td); });
     if (r) { const pill = document.createElement("span"); pill.className = "pill " + r.level; pill.textContent = LEVEL[r.level]; tr.children[5].appendChild(pill); }
@@ -599,7 +622,8 @@ function renderTrial(){
   $("instruction").textContent = P.say;
   $("word").textContent = hide ? "?" : (t.display || t.word);
   $("word").setAttribute("aria-label", hide ? "Hidden word" : (t.display || t.word));
-  $("cluster").textContent = hide ? "Listen and repeat" : t.target;
+  $("cluster").textContent = hide ? (t.accent ? (t.accent === "US" ? "Copy this speaker exactly (American model)" : "Copy this speaker exactly (British model)") : "Listen and repeat") : t.target;
+  $("heardBox").hidden = true; heardChoice = null;
   $("prevBtn").disabled = idx === 0;
 
   $("listenBtn").hidden = !CONFIG.LISTEN_IN.includes(t.p);
@@ -681,11 +705,13 @@ $("listenBtn").onclick = () => {
   const t = TR[idx];
   if (sample) sample.pause();
   if ("speechSynthesis" in window) speechSynthesis.cancel();
-  const files = ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + "audio/" + slug(t.word) + "." + x);
+  const folder = t.accent === "US" ? "audio-us/" : "audio/";
+  const files = ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + folder + slug(t.word) + "." + x);
+  const lang = t.accent === "US" ? "en-US" : (t.lang || CONFIG.VOICE_LANG);
   let k = 0, done = false;
   const tryNext = () => {
     if (done) return;
-    if (k >= files.length) { done = true; speak((t.display || t.word).replace(/\s*\(.*\)$/, ""), t.lang || CONFIG.VOICE_LANG); return; }
+    if (k >= files.length) { done = true; speak((t.display || t.word).replace(/\s*\(.*\)$/, ""), lang); return; }
     const a = new Audio(files[k++]); sample = a;
     let failed = false;
     const fail = () => { if (!failed) { failed = true; tryNext(); } };
@@ -694,6 +720,24 @@ $("listenBtn").onclick = () => {
   };
   tryNext();
 };
+
+/* 付属1：録音のあと「どの語に聞こえたか」を選ぶ */
+let heardChoice = null;
+function showHeard(t){
+  if (!t.choices) return;
+  const box = $("heardChoices"); box.textContent = "";
+  for (const c of t.choices) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "small"; b.textContent = c;
+    b.setAttribute("aria-pressed", "false");
+    b.onclick = () => {
+      heardChoice = c;
+      for (const x of box.children) { x.className = "small" + (x === b ? " primary" : ""); x.setAttribute("aria-pressed", x === b ? "true" : "false"); }
+      $("nextBtn").disabled = false; $("status").textContent = "Thank you. Press Save & next.";
+    };
+    box.appendChild(b);
+  }
+  $("heardBox").hidden = false;
+}
 $("myBtn").onclick = () => { const p = $("player"); p.currentTime = 0; p.play().catch(() => {}); };
 
 $("recBtn").onclick = async () => {
@@ -705,7 +749,13 @@ $("recBtn").onclick = async () => {
     $("status").textContent = "Recording… say the word."; $("nextBtn").disabled = true;
   } else {
     stopRec(); recording = false; $("recBtn").textContent = "↻ Record again";
-    $("status").textContent = "Press ▶ Play my recording to check it. If it is fine, press Save & next."; $("nextBtn").disabled = false;
+    const t = TR[idx];
+    if (t.choices) {
+      heardChoice = null; showHeard(t); $("nextBtn").disabled = true;
+      $("status").textContent = "Choose the word you heard, then press Save & next.";
+    } else {
+      $("status").textContent = "Press ▶ Play my recording to check it. If it is fine, press Save & next."; $("nextBtn").disabled = false;
+    }
   }
 };
 
@@ -728,7 +778,11 @@ $("nextBtn").onclick = async () => {
   catch (e) { $("status").textContent = "Could not save: " + e.message + ". Check the connection and press Save again."; $("nextBtn").disabled = false; return; }
   const d = doneSet(speaker); d.add(name); store.set("done_" + speaker.code, [...d]);
   const res = results(speaker);
-  if (lastResult) { res[name] = lastResult; store.set("res_" + speaker.code, res); }
+  if (lastResult) {
+    const t = TR[idx];
+    if (t.choices) { lastResult.heard = heardChoice; lastResult.heardCorrect = heardChoice === t.word; }
+    res[name] = lastResult; store.set("res_" + speaker.code, res);
+  }
   if (backToScores) { renderScores(); return; }
   const next = TR.findIndex((t, i) => i > idx && !d.has(fileName(speaker, t)));
   if (next < 0) show("done"); else { idx = next; renderTrial(); }
@@ -747,7 +801,7 @@ function renderLocal(){
   }
 }
 
-/* ===== STEP 4：知覚実験（ar） ===== */
+/* ===== STEP 3：知覚実験（ar） ===== */
 const MAX_PLAYS = 2;
 function seeded(str){ let h = 1779033703; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 3432918353); return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
 function shuffle(a, rnd){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -868,7 +922,7 @@ async function finishPerc(){
     if (!put.ok) throw new Error("upload " + put.status);
     st.saved = true; store.set("perc_" + speaker.code, st);
     $("percSaved").textContent = "Results saved.";
-  } catch (e) { $("percSaved").textContent = "Could not save results (" + e.message + "). Open STEP 4 again to retry."; }
+  } catch (e) { $("percSaved").textContent = "Could not save results (" + e.message + "). Open STEP 3 again to retry."; }
 }
 $("percHome").onclick = renderStart;
 $("percBack").onclick = renderStart;
