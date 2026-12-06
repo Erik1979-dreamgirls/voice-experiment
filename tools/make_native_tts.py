@@ -39,6 +39,7 @@ ITEMS = [
     # モダリティ
     "must have bought", "must have been", "should have gone",
     "could have been", "might have seen", "would have done",
+    "will go", "won't go", "may come", "may not come", "can't come", "mustn't run",
     # STEP 4 知覚実験（ar）
     "cart", "heart", "park", "pack", "march", "match", "barn", "ban",
     "harm", "ham", "cut", "hut", "bark", "buck", "bun", "much",  # cat・hat は上の音素の語と共通

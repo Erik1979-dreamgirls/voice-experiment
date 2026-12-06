@@ -49,7 +49,8 @@ ENGLISH=(
 )
 for w in "${ENGLISH[@]}"; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
 
-PHRASES=("must have bought" "must have been" "should have gone" "could have been" "might have seen" "would have done")
+PHRASES=("must have bought" "must have been" "should have gone" "could have been" "might have seen" "would have done" \
+  "will go" "won't go" "may come" "may not come" "can't come" "mustn't run")
 for p in "${PHRASES[@]}"; do make "$GB_VOICE" "$GB_DIR/$(slug "$p").wav" "$p"; done
 
 make "$GB_VOICE" "$GB_DIR/s01.wav" "She must have bought a new car."
@@ -58,6 +59,10 @@ make "$GB_VOICE" "$GB_DIR/s03.wav" "It could have been a big decision."
 make "$GB_VOICE" "$GB_DIR/s04.wav" "He might have seen the picture on television."
 make "$GB_VOICE" "$GB_DIR/s05.wav" "We would have done the test faster."
 make "$GB_VOICE" "$GB_DIR/s06.wav" "Stop the cart near the park."
+make "$GB_VOICE" "$GB_DIR/s07.wav" "It will rain tomorrow."
+make "$GB_VOICE" "$GB_DIR/s08.wav" "It won't rain tomorrow."
+make "$GB_VOICE" "$GB_DIR/s09.wav" "She may not come to the party."
+make "$GB_VOICE" "$GB_DIR/s10.wav" "We can't park the car here."
 
 for w in car star park farm arm; do make "$US_VOICE" "$US_DIR/$w.wav" "$w"; done
 

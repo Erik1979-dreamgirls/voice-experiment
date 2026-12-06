@@ -330,7 +330,11 @@ const SYLLABLES = [  // 音節（語末の -tion など）：パターンA・B
 const MODALS = [     // 法助動詞＋完了形（モダリティ）：パターンA・B
   ["must have bought","must have + p.p."],["must have been","must have + p.p."],
   ["should have gone","should have + p.p."],["could have been","could have + p.p."],
-  ["might have seen","might have + p.p."],["would have done","would have + p.p."]
+  ["might have seen","might have + p.p."],["would have done","would have + p.p."],
+  // 単純な法助動詞と否定（will / may / won't / may not / can't / mustn't）
+  ["will go","will · /wɪl/"],["won't go","won't · /wəʊnt/ (≠ want)"],
+  ["may come","may"],["may not come","may not"],
+  ["can't come","can't · /kɑːnt/ (≠ can)"],["mustn't run","mustn't · /ˈmʌsnt/ (silent t)"]
 ];
 /* ヒンディー語（母語の基準）と、知らない日本語（初めて聞く語）：STEP 1・3。英語ではないので発音スコアは出さない */
 const HINDI = [
@@ -366,7 +370,11 @@ const SENTENCES = [  // STEP 5 の文：[ID, 文, ねらい]
   ["s03","It could have been a big decision.","could have + p.p. · -sion"],
   ["s04","He might have seen the picture on television.","might have + p.p. · -ture · -sion"],
   ["s05","We would have done the test faster.","would have + p.p. · /st/"],
-  ["s06","Stop the cart near the park.","/st/ · ar"]
+  ["s06","Stop the cart near the park.","/st/ · ar"],
+  ["s07","It will rain tomorrow.","will"],
+  ["s08","It won't rain tomorrow.","won't (pair with s07)"],
+  ["s09","She may not come to the party.","may not · ar"],
+  ["s10","We can't park the car here.","can't · ar"]
 ];
 /* 録音の順番：エクセルの順に合わせて並べ替える。Japanese、/s/、/t/ のセットの単語もここに追加する。 */
 const mk = (step, p, list) => list.map(e => Array.isArray(e) ? { step, p, word: e[0], target: e[1], vid: e[2] || "" } : { step, p, vid: "", ...e });
