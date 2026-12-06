@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Experiment – Recording</title>
+<style>
+:root{--ink:#1C2230;--muted:#555C6B;--line:#DEDBD2;--bg:#F6F5F1;--card:#FFFFFF;--accent:#1F5F8B;--accent-soft:#E7EFF6;--rec:#B42318}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:#FBFAF7;border-bottom:1px solid var(--line)}
+.wrap{max-width:880px;margin:0 auto;padding:16px 20px}
+h1{font-size:20px;margin:0}
+h2{font-size:18px;margin:0 0 12px}
+.muted{color:var(--muted);font-size:14px;margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+button,.btn{font:inherit;font-weight:600;min-height:48px;padding:0 18px;border-radius:10px;border:1px solid #C9C5BA;background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button.primary,.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.rec{background:var(--rec);border-color:var(--rec);color:#fff;min-width:160px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.speaker{width:100%;flex-direction:column;align-items:flex-start;min-height:104px;padding:16px;text-align:left}
+.speaker b{font-size:22px;color:var(--accent)}
+.bar{height:8px;background:#EEECE5;border-radius:4px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:#163F5C;font-weight:600;font-size:14px}
+.word{font-size:56px;font-weight:700;text-align:center;margin:12px 0 4px;letter-spacing:.01em}
+.cluster{text-align:center;color:var(--muted);margin:0 0 12px}
+.stim{display:flex;flex-direction:column;align-items:center;gap:12px;margin:8px 0 4px}
+video{width:100%;max-width:560px;border-radius:12px;background:#111}
+.note{font-size:14px;color:var(--muted);text-align:center;max-width:520px}
+.err{color:#9A2A12;font-size:14px}
+.status{font-size:14px;min-height:20px}
+.recdot{display:inline-block;width:10px;height:10px;border-radius:5px;background:#fff;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+ol.files{padding-left:20px;font-size:14px}
+.demo{background:#FFF6E5;border:1px solid #F0D9A8;border-radius:10px;padding:10px 14px;font-size:14px}
+.fb{display:flex;gap:16px;align-items:flex-start;margin-top:14px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#FBFAF7}
+.score{flex:none;width:76px;height:76px;border-radius:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:26px;line-height:1;border:3px solid}
+.score small{font-size:11px;font-weight:600;margin-top:4px}
+.good{color:#14632F;border-color:#14632F}.check{color:#8A4B00;border-color:#8A4B00}.retake{color:#B42318;border-color:#B42318}
+.fb ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0 16px}
+.stat b{display:block;font-size:30px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:13px;border:1.5px solid}
+.small{min-height:40px;padding:0 12px;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Voice Experiment · Recording</h1>
+<p class="muted">音声実験 録音サイト · Researcher: Eri Kondo</p>
+</div></header>
+
+<main class="wrap">
+<p id="demoNote" class="demo" hidden>Demo mode: no upload server is set, so recordings stay on this device and appear in the list below for download.</p>
+
+<!-- Start: choose speaker -->
+<section id="start">
+<h2 style="margin-top:16px">Who is recording now?</h2>
+<p class="muted" style="margin:-6px 0 14px">Record in pairs: one speaker and one assistant. The assistant plays the material, the speaker says the word.</p>
+<div class="grid" id="speakers"></div>
+<div id="nativeSection" style="margin-top:28px">
+<h2>Model voice · native speaker</h2>
+<p class="muted" style="margin:-6px 0 14px">For the native speaker only. These recordings become the sample played by “♪ Listen”. ネイティブ見本の録音用です。</p>
+<div class="grid" id="nativeBox"></div>
+</div>
+</section>
+
+<!-- Session -->
+<section id="session" hidden>
+<div class="row between" style="margin:16px 0 12px">
+<button id="backHome" type="button">← Speakers</button>
+<span id="progressText" class="muted"></span>
+<button id="toScores" type="button" class="small">Scores</button>
+</div>
+<div class="bar" aria-hidden="true"><i id="progressBar" style="width:0"></i></div>
+
+<div class="card" style="margin-top:16px">
+<div class="row between">
+<span id="patternBadge" class="badge"></span>
+<span id="fileName" class="muted"></span>
+</div>
+<p id="instruction" style="margin:12px 0 0;text-align:center;font-weight:600"></p>
+<div class="word" id="word"></div>
+<p class="cluster" id="cluster"></p>
+<div class="stim" id="stim"></div>
+</div>
+
+<div class="card" style="margin-top:12px">
+<div class="row" style="justify-content:center">
+<button id="listenBtn" type="button" hidden>♪ Listen</button>
+<button id="recBtn" class="rec" type="button">● Record</button>
+<button id="myBtn" type="button" hidden>▶ Play my recording</button>
+</div>
+<p id="status" class="status" style="text-align:center" role="status"></p>
+<audio id="player" hidden></audio>
+<div id="feedback" class="fb" hidden aria-live="polite">
+<div id="fbScore" class="score"></div>
+<div><span class="muted">Recording quality</span><br><b id="fbTitle"></b><ul id="fbList"></ul></div>
+</div>
+<div id="pronBox" class="fb" hidden aria-live="polite">
+<div id="pronScore" class="score"></div>
+<div style="flex:1">
+<span class="muted">Pronunciation</span><br><b id="pronTitle"></b>
+<p id="pronDims" class="muted" style="margin:4px 0 0"></p>
+<ul id="pronWords"></ul>
+</div>
+</div>
+<div class="row between" style="margin-top:12px">
+<button id="prevBtn" type="button">← Back</button>
+<button id="nextBtn" class="primary" type="button" disabled>Save &amp; next →</button>
+</div>
+</div>
+</section>
+
+<!-- Finished -->
+<section id="done" hidden>
+<div class="card" style="margin-top:16px;text-align:center">
+<h2>All items recorded. Thank you!</h2>
+<p class="muted">録音はすべて終わりました。ご協力ありがとうございました。</p>
+<div class="row" style="justify-content:center;margin-top:12px">
+<button id="doneScores" class="primary" type="button">See scores</button>
+<button id="doneHome" type="button">Back to speakers</button>
+</div>
+</div>
+</section>
+
+<!-- Scores -->
+<section id="scores" hidden>
+<div class="row between" style="margin:16px 0 4px">
+<button id="scoresHome" type="button">← Speakers</button>
+<span class="row">
+<button id="scoresStep1" type="button" class="small">STEP 1</button>
+<button id="scoresStep2" type="button" class="small">STEP 2</button>
+<button id="scoresGo" type="button" class="primary">Continue recording</button>
+</span>
+</div>
+<h2 id="scoresTitle" style="margin-top:16px"></h2>
+<p class="muted" style="margin-top:-6px">Recording quality score: loudness, distortion, background noise and length. 80 or more is good; under 60, please record again.</p>
+<div class="stats">
+<div class="card stat"><span class="muted">Recorded</span><b id="stRec"></b></div>
+<div class="card stat"><span class="muted">Average quality</span><b id="stAvg"></b></div>
+<div class="card stat"><span class="muted">Average pronunciation</span><b id="stPron"></b></div>
+<div class="card stat"><span class="muted">Good (80+)</span><b id="stGood"></b></div>
+<div class="card stat"><span class="muted">Record again (under 60)</span><b id="stRetake"></b></div>
+</div>
+<div class="row" style="margin-bottom:10px">
+<label for="scoreFilter" class="muted">Show</label>
+<select id="scoreFilter" style="font:inherit;min-height:40px;border-radius:8px;border:1px solid #C9C5BA;padding:0 8px">
+<option value="all">All items</option>
+<option value="retake">Record again only</option>
+<option value="todo">Not recorded yet</option>
+</select>
+</div>
+<div class="card tbl" style="padding:8px 12px">
+<table>
+<thead><tr><th>No.</th><th>Pattern</th><th>Item</th><th>Quality</th><th>Pron.</th><th>Status</th><th>Note</th><th></th></tr></thead>
+<tbody id="scoreRows"></tbody>
+</table>
+</div>
+</section>
+
+<section id="localFiles" hidden style="margin-top:20px">
+<h2>Recorded on this device</h2>
+<ol class="files" id="fileList"></ol>
+</section>
+</main>
+
+<script>
+/* ===== 設定 ===== */
+const CONFIG = {
+  API_URL: "",          // 例: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/upload-url"（空ならデモモード）
+  ASSESS_URL: "",       // 発音評価（Azure）: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/assess"（空なら発音評価なし）
+  LISTEN_IN: ["B","C","D","L"], // 録音画面に「Listen」ボタンを出すパターン（Aは文字だけの条件なので出さない）
+  VOICE_LANG: "en-GB",  // 見本音声ファイルがないときの読み上げの英語
+  MEDIA_BASE: "media/", // 見本音声 media/audio/<word>.mp3、調音動画 media/articulation/<cluster>.mp4
+  OXFORD_URL: "https://elt.oup.com/student/oxfordphonicsworld/level04/watch?cc=jp&selLanguage=ja#tracktitle"
+};
+
+/* 話者と実験番号（エクセルの番号） */
+const SPEAKERS = [
+  { code: "S1", exp: 1, label: "Student · coordinator" },
+  { code: "S2", exp: 2, label: "Mother" },
+  { code: "S3", exp: 3, label: "Younger sister" },
+  { code: "S4", exp: 4, label: "Younger brother" }
+];
+/* ネイティブ話者（見本音声を録る人）。リンクに &s=N1 を付けると、この人だけの画面になる */
+const NATIVE = { code: "N1", exp: 0, label: "Native speaker · model voice", native: true };
+
+const PATTERNS = {
+  A: { name: "STEP 1 · Pattern A · Text", ja: "文字を見て録音", say: "Read the word aloud." },
+  B: { name: "STEP 1 · Pattern B · Audio", ja: "音声を聞いて録音", say: "Play the audio, then say the word." },
+  C: { name: "STEP 1 · Pattern C · Pronunciation video", ja: "発音動画を見て録音", say: "Watch the pronunciation video, then say the word." },
+  D: { name: "STEP 1 · Pattern D · Articulation video", ja: "調音動画を見て録音", say: "Watch the tongue movement, then say the word." },
+  N: { name: "Model voice", ja: "ネイティブ見本", say: "Say the item once, clearly and at a natural speed." },
+  L: { name: "STEP 2 · Listen only", ja: "音声のみを聞いて録音", say: "No text this time. Press ♪ Listen, then say what you heard." }
+};
+
+/* 録音語彙（案）
+   [単語・フレーズ, 対象の音・形, 調音動画のファイル名（あるものだけ）] */
+const CLUSTERS = [   // 子音連結：パターンA〜D
+  ["stamp","/st/","st"],["stop","/st/","st"],["test","/st/","st"],["fast","/st/","st"],
+  ["string","/str/","str"],["strong","/str/","str"],
+  ["spoon","/sp/","sp"],["slide","/sl/",""],["plate","/pl/","pl"],["splash","/spl/","spl"],["spray","/spr/","spr"]
+];
+const SYLLABLES = [  // 音節（語末の -tion など）：パターンA・B
+  ["competition","-tion /ʃən/"],["information","-tion /ʃən/"],["education","-tion /ʃən/"],["station","-tion /ʃən/"],
+  ["decision","-sion /ʒən/"],["television","-sion /ʒən/"],
+  ["picture","-ture /tʃə/"],["future","-ture /tʃə/"],
+  ["possible","-ble /bəl/"],["comfortable","-ble /bəl/"]
+];
+const MODALS = [     // 法助動詞＋完了形（モダリティ）：パターンA・B
+  ["must have bought","must have + p.p."],["must have been","must have + p.p."],
+  ["should have gone","should have + p.p."],["could have been","could have + p.p."],
+  ["might have seen","might have + p.p."],["would have done","would have + p.p."]
+];
+/* 録音の順番：エクセルの順に合わせて並べ替える。
+   Japanese、/s/、/t/ のセットの単語もここに追加する。 */
+const TRIALS = [];
+const add = (p, list) => { for (const [w, target, vid] of list) TRIALS.push({ p, word: w, target, vid: vid || "" }); };
+for (const p of ["A","B"]) { add(p, CLUSTERS); add(p, SYLLABLES); add(p, MODALS); }
+for (const p of ["C","D"]) add(p, CLUSTERS.filter(x => x[2]));
+/* ネイティブ見本：各語彙を1回ずつ */
+const NATIVE_TRIALS = [...CLUSTERS, ...SYLLABLES, ...MODALS].map(([w, target]) => ({ p: "N", word: w, target, vid: "" }));
+/* STEP 2：文字を出さず、見本の音声だけを聞いて録音（各語彙1回） */
+const STEP2_TRIALS = [...CLUSTERS, ...SYLLABLES, ...MODALS].map(([w, target]) => ({ p: "L", word: w, target, vid: "" }));
+let step = 1;
+const listFor = (sp, st = step) => sp.native ? NATIVE_TRIALS : (st === 2 ? STEP2_TRIALS : TRIALS);
+let TR = TRIALS;
+const countDone = (sp, list) => { const d = doneSet(sp); return list.filter(t => d.has(fileName(sp, t))).length; };
+
+/* ===== 状態 ===== */
+const params = new URLSearchParams(location.search);
+const TOKEN = params.get("t") || "";
+const DEMO = !CONFIG.API_URL;
+let speaker = null, idx = 0, wav = null, recording = false;
+let ctx, stream, source, proc, chunks = [];
+const local = [];
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const doneSet = sp => new Set(store.get("done_" + sp.code) || []);
+const slug = w => w.toLowerCase().replace(/[^a-z]+/g, "-");
+const fileName = (sp, t) => `${sp.exp}${t.p}-${slug(t.word)}`;
+
+function show(id){ for (const s of ["start","session","done","scores"]) $(s).hidden = s !== id; window.scrollTo(0, 0); }
+const results = sp => store.get("res_" + sp.code) || {};
+let lastResult = null, backToScores = false;
+
+/* ===== 録音品質の採点（端末内で判定） ===== */
+function analyze(parts, rate){
+  const frame = Math.max(1, Math.round(rate * 0.02)), rms = [];
+  let peak = 0, clip = 0, n = 0, acc = 0, cnt = 0;
+  for (const p of parts) for (const x of p) {
+    const a = Math.abs(x); if (a > peak) peak = a; if (a >= 0.99) clip++;
+    n++; acc += x * x; cnt++;
+    if (cnt === frame) { rms.push(Math.sqrt(acc / cnt)); acc = 0; cnt = 0; }
+  }
+  const db = v => 20 * Math.log10(Math.max(v, 1e-6));
+  const sorted = [...rms].sort((a, b) => a - b);
+  const floor = sorted.length ? db(sorted[Math.floor(sorted.length * 0.1)]) : -90;
+  const voiced = rms.filter(r => db(r) > Math.max(floor + 15, -45)).length * 0.02;
+  return { dur: n / rate, peak, clipRatio: n ? clip / n : 0, floor, voiced };
+}
+function grade(m){
+  let s = 100; const issues = [];
+  if (m.dur < 0.5 || m.voiced < 0.2) { s -= 60; issues.push("No clear voice was heard. Hold the phone closer and say the item again."); }
+  if (m.peak < 0.05) { s -= 25; issues.push("Too quiet. Speak a little louder or bring the phone closer."); }
+  if (m.clipRatio > 0.001) { s -= 45; issues.push("Too loud: the sound is distorted. Hold the phone a little further away."); }
+  if (m.floor > -45) { s -= 25; issues.push("Background noise is high. Move to a quieter place and turn off fans or TV."); }
+  if (m.dur > 12) { s -= 10; issues.push("The recording is long. Press Stop right after you finish speaking."); }
+  s = Math.max(0, s);
+  return { score: s, issues, level: s >= 80 ? "good" : s >= 60 ? "check" : "retake" };
+}
+const LEVEL = { good: "Good", check: "Check", retake: "Record again" };
+const levelOf = s => s >= 80 ? "good" : s >= 60 ? "check" : "retake";
+
+/* ===== 発音評価（Azure AI Speech、Lambda 経由） ===== */
+function to16k(parts, rate){
+  const n = parts.reduce((a, p) => a + p.length, 0), all = new Float32Array(n);
+  let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+  const ratio = rate / 16000, m = Math.floor(n / ratio), out = new Float32Array(m);
+  for (let i = 0; i < m; i++) {
+    const s = Math.floor(i * ratio), e = Math.min(n, Math.floor((i + 1) * ratio));
+    let acc = 0; for (let k = s; k < e; k++) acc += all[k];
+    out[i] = e > s ? acc / (e - s) : 0;
+  }
+  return toWav([out], 16000);
+}
+const blobToB64 = b => new Promise((ok, ng) => {
+  const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ng; r.readAsDataURL(b);
+});
+let attempt = 0;
+async function assessPron(t, wav16){
+  const my = ++attempt;
+  $("pronBox").hidden = false; $("pronScore").className = "score"; $("pronScore").textContent = "…";
+  $("pronTitle").textContent = "Checking pronunciation…"; $("pronDims").textContent = ""; $("pronWords").textContent = "";
+  try {
+    const r = await fetch(CONFIG.ASSESS_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: fileName(speaker, t), text: t.word, audio: await blobToB64(wav16) }) });
+    if (!r.ok) throw new Error("server " + r.status);
+    const res = await r.json();
+    if (my !== attempt) return;
+    showPron(res);
+  } catch (e) {
+    if (my !== attempt) return;
+    $("pronScore").textContent = "–"; $("pronTitle").textContent = "Pronunciation check is not available now. You can still save.";
+  }
+}
+function showPron(res){
+  if (res.status !== "Success" || res.pron == null) {
+    $("pronScore").className = "score retake"; $("pronScore").textContent = "–";
+    $("pronTitle").textContent = "The word was not recognised. Please say it again clearly.";
+    if (lastResult) { lastResult.pron = 0; lastResult.level = "retake"; }
+    return;
+  }
+  const lv = levelOf(res.pron);
+  $("pronScore").className = "score " + lv; $("pronScore").innerHTML = `${res.pron}<small>/ 100</small>`;
+  $("pronTitle").textContent = lv === "good" ? "Clear pronunciation." : lv === "check" ? "Some sounds were unclear." : "Please try this item again.";
+  $("pronDims").textContent = `Accuracy ${res.accuracy ?? "–"} · Fluency ${res.fluency ?? "–"} · Completeness ${res.completeness ?? "–"}`;
+  const ul = $("pronWords"); ul.textContent = "";
+  for (const w of res.words || []) {
+    const li = document.createElement("li");
+    const weak = (w.phonemes || []).filter(p => p.score != null && p.score < 60).map(p => `/${p.p}/ ${p.score}`);
+    const err = w.error && w.error !== "None" ? ` · ${w.error}` : "";
+    li.textContent = `${w.word}: ${w.accuracy ?? "–"}${err}` + (weak.length ? ` · weak sounds: ${weak.join(", ")}` : "");
+    ul.appendChild(li);
+  }
+  if (lastResult) {
+    lastResult.pron = res.pron;
+    lastResult.pronNote = (res.words || []).filter(w => w.error && w.error !== "None").map(w => `${w.word}: ${w.error}`).join("; ");
+    const worst = Math.min(lastResult.score, res.pron);
+    lastResult.level = levelOf(worst);
+  }
+}
+function showFeedback(r){
+  $("feedback").hidden = false;
+  $("fbScore").className = "score " + r.level;
+  $("fbScore").innerHTML = `${r.score}<small>/ 100</small>`;
+  $("fbTitle").textContent = r.level === "good" ? "Good recording. Play it once, then save."
+    : r.level === "check" ? "Usable, but it could be better." : "Please record this item again.";
+  const ul = $("fbList"); ul.textContent = "";
+  for (const t of r.issues) { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }
+}
+
+/* ===== 話者の選択画面 ===== */
+function renderStart(){
+  const onlyNative = params.get("s") === "N1" || location.hash === "#native";
+  $("speakers").textContent = ""; $("nativeBox").textContent = "";
+  $("speakers").hidden = onlyNative;
+  for (const sp of (onlyNative ? [NATIVE] : [...SPEAKERS, NATIVE])) {
+    const box = sp.native ? $("nativeBox") : $("speakers");
+    const n = countDone(sp, listFor(sp, 1));
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "display:flex;flex-direction:column;gap:8px";
+    const sb = document.createElement("button");
+    sb.type = "button"; sb.className = "small"; sb.textContent = "Scores · " + sp.code;
+    sb.onclick = () => { speaker = sp; renderScores(); };
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "speaker";
+    b.innerHTML = `<b></b><span></span><span class="muted"></span><span class="bar" style="width:100%"><i></i></span>`;
+    b.children[0].textContent = sp.code;
+    b.children[1].textContent = sp.label;
+    const total = listFor(sp, 1).length;
+    b.children[2].textContent = sp.native ? `${n} / ${total} recorded · model voice` : `STEP 1: ${n} / ${total} recorded · Exp. no. ${sp.exp}`;
+    b.querySelector("i").style.width = (100 * n / total) + "%";
+    b.onclick = () => { step = 1; startSession(sp); };
+    sb.onclick = () => { step = 1; speaker = sp; renderScores(); };
+    if (sp.native) { wrap.append(b, sb); }
+    else {
+      const s1 = document.createElement("button");
+      s1.type = "button"; s1.className = "small primary";
+      s1.textContent = `STEP 1 · Patterns A–D (${n} / ${total})`;
+      s1.onclick = () => { step = 1; startSession(sp); };
+      const s2 = document.createElement("button");
+      s2.type = "button"; s2.className = "small primary";
+      const m = countDone(sp, STEP2_TRIALS);
+      s2.textContent = `STEP 2 · Listen only (${m} / ${STEP2_TRIALS.length})`;
+      s2.onclick = () => { step = 2; startSession(sp); };
+      wrap.append(b, s1, s2, sb);
+    }
+    box.appendChild(wrap);
+  }
+  show("start");
+}
+
+function startSession(sp, at){
+  speaker = sp; TR = listFor(sp);
+  backToScores = at !== undefined;
+  const d = doneSet(sp);
+  idx = backToScores ? at : TR.findIndex((t) => !d.has(fileName(sp, t)));
+  if (idx < 0) { show("done"); return; }
+  show("session"); renderTrial();
+}
+
+/* ===== スコア画面 ===== */
+function renderScores(){
+  TR = listFor(speaker);
+  const sp = speaker, res = results(sp), d = doneSet(sp), filter = $("scoreFilter").value;
+  const scored = TR.map(t => res[fileName(sp, t)]).filter(Boolean);
+  $("scoresTitle").textContent = sp.native ? `Scores · ${sp.code} (${sp.label})` : `Scores · ${sp.code} (${sp.label}) · STEP ${step}`;
+  $("scoresStep1").hidden = $("scoresStep2").hidden = !!sp.native;
+  $("scoresStep1").className = "small" + (step === 1 ? " primary" : "");
+  $("scoresStep2").className = "small" + (step === 2 ? " primary" : "");
+  $("stRec").textContent = `${countDone(sp, TR)} / ${TR.length}`;
+  $("stAvg").textContent = scored.length ? Math.round(scored.reduce((a, r) => a + r.score, 0) / scored.length) : "–";
+  const pr = scored.filter(r => typeof r.pron === "number");
+  $("stPron").textContent = pr.length ? Math.round(pr.reduce((a, r) => a + r.pron, 0) / pr.length) : "–";
+  $("stGood").textContent = scored.filter(r => r.level === "good").length;
+  $("stRetake").textContent = scored.filter(r => r.level === "retake").length;
+  const tb = $("scoreRows"); tb.textContent = "";
+  TR.forEach((t, i) => {
+    const name = fileName(sp, t), r = res[name];
+    if (filter === "retake" && !(r && r.level === "retake")) return;
+    if (filter === "todo" && d.has(name)) return;
+    const tr = document.createElement("tr");
+    const note = r ? (r.issues.length ? r.issues[0] : (r.pronNote || "")) : (d.has(name) ? "" : "Not recorded");
+    const cells = [String(i + 1), t.p, t.word, r ? String(r.score) : "–", r && typeof r.pron === "number" ? String(r.pron) : "–", "", note];
+    cells.forEach((c, k) => { const td = document.createElement("td"); if (k === 0 || k === 3 || k === 4) td.className = "n"; td.textContent = c; tr.appendChild(td); });
+    if (r) { const pill = document.createElement("span"); pill.className = "pill " + r.level; pill.textContent = LEVEL[r.level]; tr.children[5].appendChild(pill); }
+    const td = document.createElement("td"), btn = document.createElement("button");
+    btn.type = "button"; btn.className = "small" + (r && r.level === "retake" ? " primary" : "");
+    btn.textContent = d.has(name) ? "Record again" : "Record";
+    btn.onclick = () => startSession(sp, i);
+    td.appendChild(btn); tr.appendChild(td); tb.appendChild(tr);
+  });
+  show("scores");
+}
+$("scoreFilter").onchange = renderScores;
+$("scoresStep1").onclick = () => { step = 1; renderScores(); };
+$("scoresStep2").onclick = () => { step = 2; renderScores(); };
+$("scoresHome").onclick = renderStart;
+$("scoresGo").onclick = () => startSession(speaker);
+$("toScores").onclick = () => { if (!recording) renderScores(); };
+
+/* ===== 1項目の画面 ===== */
+function renderTrial(){
+  const t = TR[idx], P = PATTERNS[t.p];
+  wav = null; lastResult = null; attempt++; $("feedback").hidden = true; $("pronBox").hidden = true;
+  $("player").hidden = true; $("nextBtn").disabled = true; $("status").textContent = "";
+  $("recBtn").textContent = "● Record";
+  $("progressText").textContent = `${speaker.code} · ${idx + 1} / ${TR.length}`;
+  $("progressBar").style.width = (100 * idx / TR.length) + "%";
+  $("patternBadge").textContent = `${P.name} · ${P.ja}`;
+  const hide = t.p === "L";
+  $("fileName").textContent = hide ? `Item ${idx + 1}` : fileName(speaker, t) + ".wav";
+  $("instruction").textContent = P.say;
+  $("word").textContent = hide ? "?" : t.word;
+  $("word").setAttribute("aria-label", hide ? "Hidden word" : t.word);
+  $("cluster").textContent = hide ? "Listen and repeat" : t.target;
+  $("prevBtn").disabled = idx === 0;
+
+  $("listenBtn").hidden = !CONFIG.LISTEN_IN.includes(t.p);
+  $("myBtn").hidden = true;
+  const stim = $("stim"); stim.textContent = "";
+  if (t.p === "B") {
+    const n = document.createElement("p"); n.className = "note";
+    n.textContent = "Press ♪ Listen, then press Record and say the word.";
+    stim.append(n);
+  } else if (t.p === "L") {
+    const n = document.createElement("p"); n.className = "note";
+    n.textContent = "You can listen as many times as you like. Then press Record and say it.";
+    stim.append(n);
+  } else if (t.p === "C") {
+    const a = document.createElement("a");
+    a.className = "btn primary"; a.href = CONFIG.OXFORD_URL; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "Open Oxford Phonics World ↗";
+    const n = document.createElement("p"); n.className = "note";
+    n.textContent = `In the new tab, choose ${t.target} and play the video for “${t.word}”. Then come back here and record.`;
+    stim.append(a, n);
+  } else if (t.p === "D") {
+    const v = document.createElement("video");
+    v.controls = true; v.playsInline = true; v.preload = "metadata";
+    v.src = CONFIG.MEDIA_BASE + "articulation/" + t.vid + ".mp4";
+    const err = document.createElement("p"); err.className = "err"; err.hidden = true;
+    v.onerror = () => { err.hidden = false; err.textContent = "Video not found: articulation/" + t.vid + ".mp4"; };
+    const n = document.createElement("p"); n.className = "note";
+    n.textContent = "Watch the position and movement of the tongue, then record.";
+    stim.append(v, err, n);
+  }
+}
+
+/* ===== 録音（ノイズ除去なし・WAV） ===== */
+async function startRec(){
+  stream = await navigator.mediaDevices.getUserMedia({ audio: {
+    channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  source = ctx.createMediaStreamSource(stream);
+  proc = ctx.createScriptProcessor(4096, 1, 1);
+  chunks = [];
+  proc.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  source.connect(proc); proc.connect(ctx.destination);
+}
+function stopRec(){
+  source.disconnect(); proc.disconnect();
+  stream.getTracks().forEach(t => t.stop());
+  wav = toWav(chunks, ctx.sampleRate);
+  lastResult = grade(analyze(chunks, ctx.sampleRate));
+  showFeedback(lastResult);
+  if (CONFIG.ASSESS_URL && lastResult.score >= 40) assessPron(TR[idx], to16k(chunks, ctx.sampleRate));
+  ctx.close();
+  $("player").src = URL.createObjectURL(wav); $("myBtn").hidden = false;
+}
+function toWav(parts, rate){
+  const n = parts.reduce((a, p) => a + p.length, 0);
+  const v = new DataView(new ArrayBuffer(44 + n * 2));
+  const s = (o, t) => { for (let k = 0; k < t.length; k++) v.setUint8(o + k, t.charCodeAt(k)); };
+  s(0,"RIFF"); v.setUint32(4, 36 + n * 2, true); s(8,"WAVE"); s(12,"fmt ");
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  s(36,"data"); v.setUint32(40, n * 2, true);
+  let o = 44;
+  for (const p of parts) for (const x of p) { const c = Math.max(-1, Math.min(1, x)); v.setInt16(o, c < 0 ? c * 0x8000 : c * 0x7fff, true); o += 2; }
+  return new Blob([v], { type: "audio/wav" });
+}
+
+/* ===== 見本を聞く（音声ファイル → なければブラウザの読み上げ） ===== */
+let sample = null;
+function speak(text){
+  if (!("speechSynthesis" in window)) { $("status").textContent = "This browser cannot play the sample voice."; return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = CONFIG.VOICE_LANG; u.rate = 0.85;
+  const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.replace("_", "-").startsWith(CONFIG.VOICE_LANG));
+  if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+$("listenBtn").onclick = () => {
+  if (recording) return;
+  const t = TR[idx];
+  if (sample) sample.pause();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  const files = ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + "audio/" + slug(t.word) + "." + x);
+  let k = 0, done = false;
+  const tryNext = () => {
+    if (done) return;
+    if (k >= files.length) { done = true; speak(t.word); return; }
+    const a = new Audio(files[k++]); sample = a;
+    let failed = false;
+    const fail = () => { if (!failed) { failed = true; tryNext(); } };
+    a.onerror = fail;
+    a.play().then(() => { done = true; }).catch(fail);
+  };
+  tryNext();
+};
+$("myBtn").onclick = () => { const p = $("player"); p.currentTime = 0; p.play().catch(() => {}); };
+
+$("recBtn").onclick = async () => {
+  if (!recording) {
+    if (sample) sample.pause();
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    try { await startRec(); } catch (e) { $("status").textContent = "Microphone not available. Allow microphone access and try again."; return; }
+    recording = true; $("recBtn").innerHTML = '<span class="recdot"></span> Stop';
+    $("status").textContent = "Recording… say the word."; $("nextBtn").disabled = true;
+  } else {
+    stopRec(); recording = false; $("recBtn").textContent = "↻ Record again";
+    $("status").textContent = "Press ▶ Play my recording to check it. If it is fine, press Save & next."; $("nextBtn").disabled = false;
+  }
+};
+
+/* ===== 保存（AWS へアップロード、デモでは端末内） ===== */
+async function save(name){
+  if (DEMO) {
+    local.push({ name: name + ".wav", url: URL.createObjectURL(wav) }); renderLocal(); return;
+  }
+  const r = await fetch(CONFIG.API_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: name }) });
+  if (!r.ok) throw new Error("server refused (" + r.status + ")");
+  const { url } = await r.json();
+  const put = await fetch(url, { method: "PUT", headers: { "Content-Type": "audio/wav" }, body: wav });
+  if (!put.ok) throw new Error("upload failed (" + put.status + ")");
+}
+$("nextBtn").onclick = async () => {
+  const name = fileName(speaker, TR[idx]);
+  $("nextBtn").disabled = true; $("status").textContent = "Saving…";
+  try { await save(name); }
+  catch (e) { $("status").textContent = "Could not save: " + e.message + ". Check the connection and press Save again."; $("nextBtn").disabled = false; return; }
+  const d = doneSet(speaker); d.add(name); store.set("done_" + speaker.code, [...d]);
+  const res = results(speaker);
+  if (lastResult) { res[name] = lastResult; store.set("res_" + speaker.code, res); }
+  if (backToScores) { renderScores(); return; }
+  const next = TR.findIndex((t, i) => i > idx && !d.has(fileName(speaker, t)));
+  if (next < 0) show("done"); else { idx = next; renderTrial(); }
+};
+$("prevBtn").onclick = () => { if (idx > 0 && !recording) { idx--; renderTrial(); } };
+$("backHome").onclick = () => { if (!recording) renderStart(); };
+$("doneHome").onclick = renderStart;
+$("doneScores").onclick = renderScores;
+
+function renderLocal(){
+  $("localFiles").hidden = local.length === 0;
+  const ol = $("fileList"); ol.textContent = "";
+  for (const f of local) {
+    const li = document.createElement("li"), a = document.createElement("a");
+    a.href = f.url; a.download = f.name; a.textContent = f.name; li.appendChild(a); ol.appendChild(li);
+  }
+}
+
+$("demoNote").hidden = !DEMO;
+renderStart();
+</script>
+</body>
+</html>
