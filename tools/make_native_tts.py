@@ -35,7 +35,7 @@ ITEMS = [
     "spoon", "slide", "plate", "splash", "spray",
     # 音節
     "competition", "information", "education", "station",
-    "decision", "television", "picture", "future", "possible", "comfortable",
+    "decision", "television", "picture", "future", "possible", "comfortable", "curious", "glamorous", "colorful",
     # モダリティ
     "must have bought", "must have been", "should have gone",
     "could have been", "might have seen", "would have done",

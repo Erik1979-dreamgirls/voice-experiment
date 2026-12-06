@@ -42,7 +42,7 @@ ENGLISH=(
   # 子音連結
   stamp stop test fast string strong spoon slide plate splash spray
   # 音節
-  competition information education station decision television picture future possible comfortable
+  competition information education station decision television picture future possible comfortable curious glamorous colorful
   # STEP 4 知覚実験（ar）
   cart heart park pack march match barn ban harm ham cut hut bark buck bun much car star farm arm
 )

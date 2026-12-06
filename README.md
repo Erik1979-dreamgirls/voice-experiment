@@ -155,3 +155,7 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 3. 合成音声なので、公開ページでは「合成音声（Azure Neural TTS, en-GB）」と明記する。
 
 両方ある場合は、ネイティブ話者の録音（.wav）が優先される。
+
+## 日本語版（日本語学習者用）
+
+日本語版は別のリポジトリ `voice-experiment-ja` にあります（https://erik1979-dreamgirls.github.io/voice-experiment-ja/）。録音の保存先（AWS の Lambda）は英語版と共通で、話者 J1〜J8・JN と locale=ja-JP の発音評価に対応しています。
