@@ -21,7 +21,10 @@ BUCKET = os.environ["BUCKET"]
 TOKEN = os.environ["TOKEN"]
 SPEAKERS = {"S1", "S2", "S3", "S4", "N1"}  # N1 = ネイティブ見本
 # 資料の形式「実験番号 + 録音パターン - 単語」例：1A-stop、1B-must-have-bought
-NAME = re.compile(r"^[0-9]{1,3}[ABCDLN]-[a-z]+(-[a-z]+){0,5}$")
+NAME = re.compile(r"^[0-9]{1,3}[ABCDLNS]-[a-z0-9]+(-[a-z0-9]+){0,7}$")  # 例：1A-stop、2B-must-have-bought、1S-s01
+# JSON：STEP 4 知覚実験の結果（例：1P-ar）、アンケート（例：1Q-survey）
+NAME_JSON = re.compile(r"^[0-9]{1,3}[PQ]-[a-z]{1,20}$")
+JSON_FOLDER = {"P": "perception", "Q": "survey"}
 
 
 def resp(code, obj):
@@ -44,13 +47,19 @@ def handler(event, context):
 
     if not hmac.compare_digest(token, TOKEN) or speaker not in SPEAKERS:
         return resp(403, {"error": "forbidden"})
-    if not NAME.match(name):
-        return resp(400, {"error": "bad filename"})
+    if body.get("kind") == "json":
+        if not NAME_JSON.match(name):
+            return resp(400, {"error": "bad filename"})
+        folder = JSON_FOLDER[name.split("-")[0][-1]]
+        key, ctype = f"{folder}/{speaker}/{name}.json", "application/json"
+    else:
+        if not NAME.match(name):
+            return resp(400, {"error": "bad filename"})
+        key, ctype = f"raw/{speaker}/{name}.wav", "audio/wav"
 
-    key = f"raw/{speaker}/{name}.wav"
     url = s3.generate_presigned_url(
         "put_object",
-        Params={"Bucket": BUCKET, "Key": key, "ContentType": "audio/wav"},
+        Params={"Bucket": BUCKET, "Key": key, "ContentType": ctype},
         ExpiresIn=300,  # 5分間だけ有効
     )
     return resp(200, {"url": url, "key": key})

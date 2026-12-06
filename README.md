@@ -12,6 +12,7 @@ lambda/upload_url.py       アップロード用URLを発行する Lambda
 lambda/assess.py           発音評価（Azure AI Speech）を呼ぶ Lambda
 tools/make_native_tts.py   見本音声を Azure の音声合成で作るスクリプト
 tools/copy_native_to_site.sh  ネイティブ話者の録音を見本音声としてサイトにコピーするスクリプト
+tools/make_native_mac.sh   Mac の音声で全項目の見本音声を作るスクリプト
 aws/s3-cors.json           録音保存バケットの CORS 設定
 aws/lambda-policy.json     Lambda に付ける権限
 ```
@@ -40,13 +41,24 @@ aws/lambda-policy.json     Lambda に付ける権限
 
 API_URL が空のときはデモモードになり、録音は端末内に残ってダウンロードできる。
 
-## STEP 2：音声のみを聞いて録音
+## 5つのSTEPとアンケート
 
-- 各話者のカードに「STEP 1 · Patterns A–D」と「STEP 2 · Listen only」のボタンがある。STEP 1 はこれまでのパターンA〜Dの録音（画面の上に「STEP 1 · Pattern A」などと表示）、STEP 2 は別の画面。
-- 単語やフレーズは表示しない（「?」だけ）。「♪ Listen」で見本を何度でも聞いてから録音する。
-- 27の語彙を1回ずつ録音する。ファイル名は「実験番号＋L－語彙」。例：`1L-stop.wav`、`2L-must-have-bought.wav`。
-- 品質スコア・発音スコア・取り直しは STEP 1 と同じ。スコア画面の「STEP 1／STEP 2」ボタンで切り替える。
-- 見本の音声がない場合はブラウザの読み上げで流れるので、本番の前にネイティブの見本（.wav）か合成音声（.mp3）を置いておくこと。
+各話者のカードに STEP 1〜5 とアンケートのボタンがある。ボタンの（ ）は済んだ数／全体の数。
+
+| STEP | 内容 | 項目数 | ファイル名の例 |
+| --- | --- | --- | --- |
+| STEP 1 | 単語を文字（A）・音声（B）で提示して録音。英語の全音素44語（子音24・母音12・二重母音8）＋子音連結11語＋音節10語＋ヒンディー語3語＋知らない日本語3語 | 142 | `1A-put.wav`、`1B-kal.wav` |
+| STEP 2 | 子音連結の単語を発音動画（C）・調音動画（D）で提示して録音 | 20 | `1C-stop.wav`、`1D-spray.wav` |
+| STEP 3 | 文字を出さず、音声のみを聞いて録音（STEP 1 と同じ27語） | 27 | `1L-tsukue.wav` |
+| STEP 4 | 知覚実験（ar）：聞いて選ぶ。録音なし | 32問 | `perception/S1/1P-ar.json` |
+| STEP 5 | フレーズ（法助動詞＋完了形、A・B）と文（6文）を録音 | 18 | `1A-must-have-bought.wav`、`1S-s01.wav` |
+| アンケート | STEP 5 のあとに別枠で回答（言語の背景、英語の使用、自己評価、各STEPの難しさ など16問） | 1 | `survey/S1/1Q-survey.json` |
+
+- ヒンディー語（कल kal、खाना khānā、टमाटर ṭamāṭar）は母語の基準、日本語（つくえ、きって、きゅうり）は初めて聞く語として録る。英語ではないので発音スコアは出さない。見本はヒンディー語・日本語の音声（合成音声なら `tools/make_native_tts.py` で作れる）。
+- STEP 4 の内容：Part 1 聞き分け（/ɑː/ と /æ/：cart–cat、heart–hat、park–pack、march–match、barn–ban、harm–ham／/ɑː/ と /ʌ/：cart–cut、heart–hut、bark–buck、barn–bun、march–much）、Part 2 rの有無（car、star、park、farm、arm をイギリス英語とアメリカ英語で）。1問2回まで再生、順番と選択肢の左右は話者ごとにシャッフル、途中で正誤は出さない。
+- STEP 5 の文：s01 She must have bought a new car. ／ s02 You should have gone to the station. ／ s03 It could have been a big decision. ／ s04 He might have seen the picture on television. ／ s05 We would have done the test faster. ／ s06 Stop the cart near the park.
+- 謝礼の「参加費」は STEP 1〜5 を1段階1,000ルピーとして数える案（アンケートは STEP 5 に含めて扱う）。
+- ネイティブ見本（N1）は、英語の単語（44音素の語を含む）・フレーズ・STEP 4 の語・STEP 5 の文の97項目を録る（ヒンディー語と日本語は録らない）。
 
 ## 採点のフィードバックと取り直し
 
@@ -107,6 +119,10 @@ API_URL が空のときはデモモードになり、録音は端末内に残っ
 - 2人1組（話者と補助）で行う。補助が見本を再生し、話者が単語を言う。
 - 静かな部屋で、スマホを口から20〜30cm離す。
 - 見本の再生が終わってから Record を押す（見本の音が録音に入らないように）。
+
+## 見本音声をすぐ入れる（Mac の音声で作る）
+
+Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行するだけで、全項目の見本音声（イギリス英語 Daniel、アメリカ英語 Samantha、ヒンディー語 Lekha、日本語 Kyoko）が `media/audio/` と `media/audio-us/` に WAV で作られる。GitHub Desktop なら「Repository」→「Open in Terminal」で開き、実行後に Commit → Push する。合成音声なので、ネイティブ話者（N1）の録音ができたら同じ名前のファイルで置き換える。
 
 ## ネイティブの見本音声
 

@@ -30,8 +30,8 @@ AZ_REGION = os.environ["AZURE_SPEECH_REGION"]
 LOCALE = os.environ.get("LOCALE", "en-GB")
 
 SPEAKERS = {"S1", "S2", "S3", "S4", "N1"}  # N1 = ネイティブ見本
-NAME = re.compile(r"^[0-9]{1,3}[ABCDLN]-[a-z]+(-[a-z]+){0,5}$")
-TEXT = re.compile(r"^[A-Za-z' ]{1,60}$")
+NAME = re.compile(r"^[0-9]{1,3}[ABCDLNS]-[a-z0-9]+(-[a-z0-9]+){0,7}$")  # 例：1A-stop、2B-must-have-bought、1S-s01
+TEXT = re.compile(r"^[A-Za-z',.?! ]{1,120}$")  # 単語・フレーズ・文（STEP 5）
 MAX_BYTES = 960_000  # 16kHz・16bit・モノラルで約30秒（発音評価の上限）
 
 
