@@ -213,7 +213,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <div class="scale"><span>Listening</span><select name="self_listening" aria-label="Listening"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
 <fieldset class="q"><legend>10. How difficult was each STEP? (1 = easy, 5 = very difficult)</legend>
 <div class="scale"><span>STEP 1 · Words: text &amp; audio</span><select name="diff_step1" aria-label="STEP 1 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-<div class="scale"><span>STEP 2 · Words: videos</span><select name="diff_step2" aria-label="STEP 2 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div class="scale"><span>STEP 2 · Words: animations</span><select name="diff_step2" aria-label="STEP 2 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>STEP 3 · Listening test</span><select name="diff_step3" aria-label="STEP 3 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>STEP 4 · Listen only</span><select name="diff_step4" aria-label="STEP 4 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>STEP 5 · Phrases &amp; sentences</span><select name="diff_step5" aria-label="STEP 5 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
@@ -393,7 +393,7 @@ let step = 1;
 const step2Cache = {};
 const listFor = (sp, st = step) => {
   if (sp.native) return NATIVE_TRIALS;
-  if (st === 2 && CONFIG.STEP2_SHUFFLE) return step2Cache[sp.code] || (step2Cache[sp.code] = shuffle([...STEP_LISTS[2]], seeded("step2-" + sp.code)));
+  if (st === 2 && CONFIG.STEP2_SHUFFLE) { if (!step2Cache[sp.code]) { const L = shuffle([...STEP_LISTS[2]], seeded("step2-" + sp.code)); const j = L.findIndex(x => x.p !== "E"); if (L[0].p === "E" && j > 0) [L[0], L[j]] = [L[j], L[0]]; step2Cache[sp.code] = L; } return step2Cache[sp.code]; }
   return STEP_LISTS[st] || STEP_LISTS[1];
 };
 let TR = TRIALS;
@@ -534,7 +534,8 @@ function renderStart(){
   const onlyNative = params.get("s") === "N1" || location.hash === "#native";
   $("speakers").textContent = ""; $("nativeBox").textContent = "";
   $("speakers").hidden = onlyNative;
-  for (const sp of (onlyNative ? [NATIVE] : [...SPEAKERS, NATIVE])) {
+  $("nativeSection").hidden = !onlyNative;   /* ネイティブ欄は通常は表示しない（?s=N1 のときだけ） */
+  for (const sp of (onlyNative ? [NATIVE] : SPEAKERS)) {
     const box = sp.native ? $("nativeBox") : $("speakers");
     const n = sp.native ? countDone(sp, NATIVE_TRIALS) : [1,2,4,5].reduce((a, k) => a + countDone(sp, STEP_LISTS[k]), 0);
     const wrap = document.createElement("div");
@@ -564,7 +565,7 @@ function renderStart(){
       const ps = percState(sp), sv = store.get("survey_" + sp.code);
       wrap.append(b,
         stepBtn("STEP 1 · Words: text & audio", countDone(sp, STEP_LISTS[1]), STEP_LISTS[1].length, () => { step = 1; startSession(sp); }),
-        stepBtn("STEP 2 · Words: videos", countDone(sp, STEP_LISTS[2]), STEP_LISTS[2].length, () => { step = 2; startSession(sp); }),
+        stepBtn("STEP 2 · Words: animations", countDone(sp, STEP_LISTS[2]), STEP_LISTS[2].length, () => { step = 2; startSession(sp); }),
         stepBtn("STEP 3 · Listening test", ps.answers.length, percTrials(sp).length, () => startPerc(sp)),
         (() => { const percDone = ps.answers.length >= percTrials(sp).length;
           const x = stepBtn(percDone ? "STEP 4 · Listen only" : "STEP 4 · Listen only — after STEP 3", countDone(sp, STEP_LISTS[4]), STEP_LISTS[4].length, () => { step = 4; startSession(sp); });
