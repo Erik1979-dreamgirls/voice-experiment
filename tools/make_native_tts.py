@@ -43,6 +43,9 @@ ITEMS = [
     "cart", "heart", "park", "pack", "march", "match", "barn", "ban",
     "harm", "ham", "cut", "hut", "bark", "buck", "bun", "much",  # cat・hat は上の音素の語と共通
     "car", "star", "farm", "arm",
+    # STEP 3 の /iː/–/ɪ/ と /ɔː/–/ɒ/（sit は上の音素の語と共通）
+    "sheep", "ship", "seat", "feel", "fill", "heel", "hill", "beat", "bit",
+    "caught", "cot", "stalk", "stock", "caller", "collar", "dawn", "don", "taught", "tot",
 ]
 # STEP 4 の「rの有無」用：アメリカ英語（rを発音する）の声で作る語
 US_VOICE = "en-US-JennyNeural"

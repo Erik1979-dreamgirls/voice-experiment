@@ -156,10 +156,10 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <div class="bar" aria-hidden="true"><i id="percBar" style="width:0"></i></div>
 
 <div id="percIntro" class="card" style="margin-top:16px">
-<span class="badge">STEP 3 · Listening test · 知覚実験（ar）</span>
+<span class="badge">STEP 3 · Listening test · 知覚実験（ar・i・o）</span>
 <h2 style="margin-top:12px">Listen and choose</h2>
 <ul style="margin:0 0 12px;padding-left:20px">
-<li><b>Part 1.</b> You hear one word. Choose the word you heard (for example <i>cart</i> or <i>cat</i>).</li>
+<li><b>Part 1.</b> You hear one word. Choose the word you heard (for example <i>cart</i> or <i>cat</i>, <i>sheep</i> or <i>ship</i>, <i>caught</i> or <i>cot</i>).</li>
 <li><b>Part 2.</b> You hear a word such as <i>car</i>. Choose whether you heard an <b>R sound</b> at the end.</li>
 <li>Use headphones if you can. Each word can be played up to <span id="maxPlays"></span> times.</li>
 <li>Answer as quickly and accurately as you can. There are no scores until the end.</li>
@@ -349,7 +349,9 @@ const AR_LISTEN = [
   { word: "cut", target: "/ʌ/", choices: ["cart","cat","cut"] }, { word: "heart", target: "ar /ɑː/", choices: ["heart","hat","hut"] },
   { word: "hat", target: "/æ/", choices: ["heart","hat","hut"] }, { word: "hut", target: "/ʌ/", choices: ["heart","hat","hut"] },
   { word: "park", target: "ar /ɑː/", choices: ["park","pack"] }, { word: "pack", target: "/æ/", choices: ["park","pack"] },
-  { word: "march", target: "ar /ɑː/", choices: ["march","much"] }, { word: "much", target: "/ʌ/", choices: ["march","much"] }
+  { word: "march", target: "ar /ɑː/", choices: ["march","much"] }, { word: "much", target: "/ʌ/", choices: ["march","much"] },
+  { word: "sheep", target: "/iː/", choices: ["sheep","ship"] }, { word: "ship", target: "/ɪ/", choices: ["sheep","ship"] },
+  { word: "caught", target: "/ɔː/", choices: ["caught","cot"] }, { word: "cot", target: "/ɒ/", choices: ["caught","cot"] }
 ];
 /* STEP 4 の「rのまね」（付属2）：イギリス英語（rなし）とアメリカ英語（rあり）の見本をまねる */
 const R_IMITATE = [
@@ -382,11 +384,13 @@ const TRIALS = STEP_LISTS[1];
 /* STEP 3 知覚実験（ar）の刺激語 */
 const PERC_PAIRS = {
   "ar-a": [["cart","cat"],["heart","hat"],["park","pack"],["march","match"],["barn","ban"],["harm","ham"]],  // /ɑː/ vs /æ/
-  "ar-u": [["cart","cut"],["heart","hut"],["bark","buck"],["barn","bun"],["march","much"]]                  // /ɑː/ vs /ʌ/
+  "ar-u": [["cart","cut"],["heart","hut"],["bark","buck"],["barn","bun"],["march","much"]],                 // /ɑː/ vs /ʌ/
+  "i":    [["sheep","ship"],["seat","sit"],["feel","fill"],["heel","hill"],["beat","bit"]],                 // /iː/ vs /ɪ/
+  "o":    [["caught","cot"],["stalk","stock"],["caller","collar"],["dawn","don"],["taught","tot"]]           // /ɔː/ vs /ɒ/（r を含まない語）
 };
 const RHOTIC = ["car","star","park","farm","arm"];  // イギリス式（rなし）とアメリカ式（rあり）
 const PERC_WORDS = [...new Set([...Object.values(PERC_PAIRS).flat(2), ...RHOTIC])];
-const NATIVE_TRIALS = [...[...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...MODALS, ...PERC_WORDS.map(w => [w, "listening test (ar)"])]
+const NATIVE_TRIALS = [...[...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...MODALS, ...PERC_WORDS.map(w => [w, "listening test (ar, i, o)"])]
   .filter((e, i, a) => a.findIndex(x => x[0] === e[0]) === i)
   .map(([w, target]) => ({ step: 0, p: "N", word: w, target, vid: "" })),
   ...SENTENCES.map(([id, text, target]) => ({ step: 0, p: "N", id, word: text, target, vid: "" }))];
@@ -1009,7 +1013,7 @@ async function finishPerc(){
   $("percBar").style.width = "100%"; $("percProgress").textContent = `${speaker.code} · done`;
   const pct = list => list.length ? Math.round(100 * list.filter(x => x.correct).length / list.length) + "%" : "–";
   const rt = list => list.length ? (list.reduce((s, x) => s + x.rt_ms, 0) / list.length / 1000).toFixed(1) + " s" : "–";
-  const rows = [["All", a], ["ar vs a (cart–cat)", a.filter(x => x.contrast === "ar-a")], ["ar vs u (cart–cut)", a.filter(x => x.contrast === "ar-u")], ["R sound (car)", a.filter(x => x.contrast === "rhotic")]];
+  const rows = [["All", a], ["ar vs a (cart–cat)", a.filter(x => x.contrast === "ar-a")], ["ar vs u (cart–cut)", a.filter(x => x.contrast === "ar-u")], ["ee vs i (sheep–ship)", a.filter(x => x.contrast === "i")], ["or vs o (caught–cot)", a.filter(x => x.contrast === "o")], ["R sound (car)", a.filter(x => x.contrast === "rhotic")]];
   const box = $("percStats"); box.textContent = "";
   for (const [name, list] of rows) {
     const d = document.createElement("div"); d.className = "card stat";

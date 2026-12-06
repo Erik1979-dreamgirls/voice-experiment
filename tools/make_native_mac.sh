@@ -44,7 +44,8 @@ ENGLISH=(
   # 音節
   competition information education station decision television picture future possible comfortable curious glamorous colorful
   # STEP 4 知覚実験（ar）
-  cart heart park pack march match barn ban harm ham cut hut bark buck bun much car star farm arm
+  cart heart park pack march match barn ban harm ham cut hut bark buck bun much car star farm arm \
+  sheep ship seat sit feel fill heel hill beat bit caught cot stalk stock caller collar dawn don taught tot
 )
 for w in "${ENGLISH[@]}"; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
 
