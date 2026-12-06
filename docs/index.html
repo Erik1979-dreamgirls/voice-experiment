@@ -51,6 +51,10 @@ th{color:var(--muted);font-weight:600}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:13px;border:1.5px solid}
 .small{min-height:40px;padding:0 12px;font-size:14px}
+.anim{width:220px;height:200px;background:#FBFAF7;border:1px solid var(--line);border-radius:12px}
+.anim svg{width:100%;height:100%;display:block}
+.chip{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .q{display:flex;flex-direction:column;gap:6px;margin:0 0 18px;border:0;padding:0}
 .q legend,.q>label:first-child{font-weight:600;margin-bottom:4px;padding:0}
 fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
@@ -255,7 +259,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 </div>
 <div class="card tbl" style="padding:8px 12px">
 <table>
-<thead><tr><th>No.</th><th>Pattern</th><th>Item</th><th>Quality</th><th>Pron.</th><th>Status</th><th>Note</th><th></th></tr></thead>
+<thead><tr><th>No.</th><th>Pattern</th><th>Item</th><th>Quality</th><th>Pron.</th><th>Vowel (ms, est.)</th><th>Status</th><th>Note</th><th></th></tr></thead>
 <tbody id="scoreRows"></tbody>
 </table>
 </div>
@@ -272,10 +276,10 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 const CONFIG = {
   API_URL: "",          // 例: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/upload-url"（空ならデモモード）
   ASSESS_URL: "",       // 発音評価（Azure）: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/assess"（空なら発音評価なし）
-  LISTEN_IN: ["B","C","D","L"], // 録音画面に「Listen」ボタンを出すパターン（Aは文字だけの条件なので出さない）
+  LISTEN_IN: ["B","L"], // 録音画面に「Listen」ボタンを出すパターン（Aは文字だけの条件なので出さない）
   VOICE_LANG: "en-GB",  // 見本音声ファイルがないときの読み上げの英語
   MEDIA_BASE: "media/", // 見本音声 media/audio/<word>.mp3、調音動画 media/articulation/<cluster>.mp4
-  OXFORD_URL: "https://elt.oup.com/student/oxfordphonicsworld/level04/watch?cc=jp&selLanguage=ja#tracktitle"
+  STEP2_SHUFFLE: true   // STEP 2 の C・D・E を話者ごとにシャッフル（プライミングの順番の偏りを防ぐ）
 };
 
 /* 話者と実験番号（エクセルの番号） */
@@ -291,8 +295,9 @@ const NATIVE = { code: "N1", exp: 0, label: "Native speaker · model voice", nat
 const PATTERNS = {
   A: { name: "Pattern A · Text", ja: "文字を見て録音", say: "Read the word aloud." },
   B: { name: "Pattern B · Audio", ja: "音声を聞いて録音", say: "Play the audio, then say the word." },
-  C: { name: "Pattern C · Pronunciation video", ja: "発音動画を見て録音", say: "Watch the pronunciation video, then say the word." },
-  D: { name: "Pattern D · Articulation video", ja: "調音動画を見て録音", say: "Watch the tongue movement, then say the word." },
+  C: { name: "Pattern C · Lips animation", ja: "唇のアニメーションを見て録音", say: "Press ▶ Play and watch the lips. Then say the word." },
+  D: { name: "Pattern D · Tongue animation", ja: "舌のアニメーションを見て録音", say: "Press ▶ Play and watch the tongue. Then say the word." },
+  E: { name: "Pattern E · Still picture (control)", ja: "静止画を見て録音（統制条件）", say: "Press ▶ Play and look at the picture. Then say the word." },
   N: { name: "Model voice", ja: "ネイティブ見本", say: "Say the item once, clearly and at a natural speed." },
   L: { name: "Listen only", ja: "音声のみを聞いて録音", say: "No text this time. Press ♪ Listen, then say what you heard." },
   S: { name: "Sentence", ja: "文を読んで録音", say: "Read the sentence aloud at a natural speed." }
@@ -365,7 +370,7 @@ const mk = (step, p, list) => list.map(e => Array.isArray(e) ? { step, p, word: 
 const STEP_LISTS = {
   1: [...mk(1, "A", [...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE]),
       ...mk(1, "B", [...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE])],                // 単語：全音素＋子音連結＋音節＋ヒンディー語＋日本語
-  2: [...mk(2, "C", CLUSTERS.filter(x => x[2])), ...mk(2, "D", CLUSTERS.filter(x => x[2]))],          // 単語：発音動画・調音動画
+  2: [...mk(2, "C", CLUSTERS), ...mk(2, "D", CLUSTERS), ...mk(2, "E", CLUSTERS)],                      // 単語：唇・舌のアニメーションと静止画（統制）
   4: [...mk(4, "L", [...CLUSTERS, ...SYLLABLES, ...HINDI, ...JAPANESE]),                             // 単語：音声のみ（STEP 3 の知覚実験のあと）
       ...mk(4, "L", AR_LISTEN), ...mk(4, "L", R_IMITATE)],
   5: [...mk(5, "A", MODALS), ...mk(5, "B", MODALS),
@@ -385,7 +390,12 @@ const NATIVE_TRIALS = [...[...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...MODALS, ..
   .map(([w, target]) => ({ step: 0, p: "N", word: w, target, vid: "" })),
   ...SENTENCES.map(([id, text, target]) => ({ step: 0, p: "N", id, word: text, target, vid: "" }))];
 let step = 1;
-const listFor = (sp, st = step) => sp.native ? NATIVE_TRIALS : (STEP_LISTS[st] || STEP_LISTS[1]);
+const step2Cache = {};
+const listFor = (sp, st = step) => {
+  if (sp.native) return NATIVE_TRIALS;
+  if (st === 2 && CONFIG.STEP2_SHUFFLE) return step2Cache[sp.code] || (step2Cache[sp.code] = shuffle([...STEP_LISTS[2]], seeded("step2-" + sp.code)));
+  return STEP_LISTS[st] || STEP_LISTS[1];
+};
 let TR = TRIALS;
 const countDone = (sp, list) => { const d = doneSet(sp); return list.filter(t => d.has(fileName(sp, t))).length; };
 
@@ -423,7 +433,19 @@ function analyze(parts, rate){
   const sorted = [...rms].sort((a, b) => a - b);
   const floor = sorted.length ? db(sorted[Math.floor(sorted.length * 0.1)]) : -90;
   const voiced = rms.filter(r => db(r) > Math.max(floor + 15, -45)).length * 0.02;
-  return { dur: n / rate, peak, clipRatio: n ? clip / n : 0, floor, voiced };
+  /* 母音の長さの推定：10ms ごとに、十分大きく（床+20dB）、ゼロ交差率が低い（<0.12）区間の最長の連続 */
+  const f10 = Math.max(1, Math.round(rate * 0.01)), all = new Float32Array(n);
+  { let o = 0; for (const p of parts) { all.set(p, o); o += p.length; } }
+  let run = 0, best = 0, gap = 0;
+  for (let i = 0; i + f10 <= n; i += f10) {
+    let e = 0, z = 0;
+    for (let k = i; k < i + f10; k++) { e += all[k] * all[k]; if (k > i && (all[k] >= 0) !== (all[k-1] >= 0)) z++; }
+    const vowelish = db(Math.sqrt(e / f10)) > Math.max(floor + 20, -40) && z / f10 < 0.12;
+    if (vowelish) { run += 1 + gap; gap = 0; if (run > best) best = run; }
+    else if (run > 0 && gap < 1) gap++;
+    else { run = 0; gap = 0; }
+  }
+  return { dur: n / rate, peak, clipRatio: n ? clip / n : 0, floor, voiced, vowelMs: best * 10 };
 }
 function grade(m){
   let s = 100; const issues = [];
@@ -433,7 +455,8 @@ function grade(m){
   if (m.floor > -45) { s -= 25; issues.push("Background noise is high. Move to a quieter place and turn off fans or TV."); }
   if (m.dur > 12) { s -= 10; issues.push("The recording is long. Press Stop right after you finish speaking."); }
   s = Math.max(0, s);
-  return { score: s, issues, level: s >= 80 ? "good" : s >= 60 ? "check" : "retake" };
+  return { score: s, issues, level: s >= 80 ? "good" : s >= 60 ? "check" : "retake",
+    durMs: Math.round(m.dur * 1000), voicedMs: Math.round(m.voiced * 1000), vowelMs: m.vowelMs };
 }
 const LEVEL = { good: "Good", check: "Check", retake: "Record again" };
 const levelOf = s => s >= 80 ? "good" : s >= 60 ? "check" : "retake";
@@ -591,9 +614,9 @@ function renderScores(){
     const tr = document.createElement("tr");
     const heard = r && r.heard ? `Heard: ${r.heard}${r.heardCorrect ? " ✓" : " ✗"}` : "";
     const note = r ? [heard, r.issues.length ? r.issues[0] : (r.pronNote || "")].filter(Boolean).join(" · ") : (d.has(name) ? "" : "Not recorded");
-    const cells = [String(i + 1), t.p, t.word, r ? String(r.score) : "–", r && typeof r.pron === "number" ? String(r.pron) : "–", "", note];
-    cells.forEach((c, k) => { const td = document.createElement("td"); if (k === 0 || k === 3 || k === 4) td.className = "n"; td.textContent = c; tr.appendChild(td); });
-    if (r) { const pill = document.createElement("span"); pill.className = "pill " + r.level; pill.textContent = LEVEL[r.level]; tr.children[5].appendChild(pill); }
+    const cells = [String(i + 1), t.p, t.word, r ? String(r.score) : "–", r && typeof r.pron === "number" ? String(r.pron) : "–", r && r.vowelMs ? String(r.vowelMs) : "–", "", note];
+    cells.forEach((c, k) => { const td = document.createElement("td"); if (k === 0 || k === 3 || k === 4 || k === 5) td.className = "n"; td.textContent = c; tr.appendChild(td); });
+    if (r) { const pill = document.createElement("span"); pill.className = "pill " + r.level; pill.textContent = LEVEL[r.level]; tr.children[6].appendChild(pill); }
     const td = document.createElement("td"), btn = document.createElement("button");
     btn.type = "button"; btn.className = "small" + (r && r.level === "retake" ? " primary" : "");
     btn.textContent = d.has(name) ? "Record again" : "Record";
@@ -624,6 +647,7 @@ function renderTrial(){
   $("word").setAttribute("aria-label", hide ? "Hidden word" : (t.display || t.word));
   $("cluster").textContent = hide ? (t.accent ? (t.accent === "US" ? "Copy this speaker exactly (American model)" : "Copy this speaker exactly (British model)") : "Listen and repeat") : t.target;
   $("heardBox").hidden = true; heardChoice = null;
+  prime = { plays: 0, listens: 0, lastAt: 0, recStartAt: 0 };
   $("prevBtn").disabled = idx === 0;
 
   $("listenBtn").hidden = !CONFIG.LISTEN_IN.includes(t.p);
@@ -637,22 +661,8 @@ function renderTrial(){
     const n = document.createElement("p"); n.className = "note";
     n.textContent = "You can listen as many times as you like. Then press Record and say it.";
     stim.append(n);
-  } else if (t.p === "C") {
-    const a = document.createElement("a");
-    a.className = "btn primary"; a.href = CONFIG.OXFORD_URL; a.target = "_blank"; a.rel = "noopener";
-    a.textContent = "Open Oxford Phonics World ↗";
-    const n = document.createElement("p"); n.className = "note";
-    n.textContent = `In the new tab, choose ${t.target} and play the video for “${t.word}”. Then come back here and record.`;
-    stim.append(a, n);
-  } else if (t.p === "D") {
-    const v = document.createElement("video");
-    v.controls = true; v.playsInline = true; v.preload = "metadata";
-    v.src = CONFIG.MEDIA_BASE + "articulation/" + t.vid + ".mp4";
-    const err = document.createElement("p"); err.className = "err"; err.hidden = true;
-    v.onerror = () => { err.hidden = false; err.textContent = "Video not found: articulation/" + t.vid + ".mp4"; };
-    const n = document.createElement("p"); n.className = "note";
-    n.textContent = "Watch the position and movement of the tongue, then record.";
-    stim.append(v, err, n);
+  } else if (t.p === "C" || t.p === "D" || t.p === "E") {
+    stim.append(buildPrime(t));
   }
 }
 
@@ -700,9 +710,67 @@ function speak(text, lang = CONFIG.VOICE_LANG){
   if (v) u.voice = v;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
-$("listenBtn").onclick = () => {
-  if (recording) return;
-  const t = TR[idx];
+/* ===== STEP 2：唇・舌のアニメーション（模式図）と静止画（統制条件） ===== */
+let prime = { plays: 0, listens: 0, lastAt: 0, recStartAt: 0 };
+const SEG = {
+  rest: { tip:[150,104], blade:[128,98],  dor:[100,94],  gap:6,  round:0, jaw:0,  mw:44, mh:6,  teeth:0, tt:0 },
+  s:    { tip:[158,82],  blade:[140,87],  dor:[104,92],  gap:3,  round:0, jaw:0,  mw:52, mh:5,  teeth:1, tt:0 },
+  t:    { tip:[162,74],  blade:[143,80],  dor:[104,90],  gap:5,  round:0, jaw:2,  mw:44, mh:9,  teeth:1, tt:1 },
+  p:    { tip:[150,102], blade:[128,96],  dor:[100,92],  gap:0,  round:0, jaw:0,  mw:40, mh:0,  teeth:0, tt:0 },
+  l:    { tip:[162,74],  blade:[142,88],  dor:[100,100], gap:7,  round:0, jaw:3,  mw:44, mh:13, teeth:1, tt:1 },
+  r:    { tip:[147,80],  blade:[134,78],  dor:[106,86],  gap:4,  round:6, jaw:2,  mw:28, mh:11, teeth:0, tt:0 },
+  V:    { tip:[148,114], blade:[126,112], dor:[96,104],  gap:16, round:0, jaw:10, mw:46, mh:26, teeth:0, tt:0 }
+};
+const SEG_OF = { stamp:["s","t","V"], stop:["s","t","V"], test:["t","V","s","t"], fast:["V","s","t"],
+  string:["s","t","r","V"], strong:["s","t","r","V"], spoon:["s","p","V"], slide:["s","l","V"],
+  plate:["p","l","V"], splash:["s","p","l","V"], spray:["s","p","r","V"] };
+const SEG_NAME = { s:"/s/", t:"/t/", p:"/p/", l:"/l/", r:"/r/", V:"vowel" };
+const mixSeg = (a, b, u) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, i) => v + (b[k][i] - v) * u) : a[k] + (b[k] - a[k]) * u; return o; };
+function sideSVG(k){
+  const [tx,ty] = k.tip, [bx,by] = k.blade, [dx,dy] = k.dor, j = k.jaw;
+  const tongue = `M62 ${178+j} Q${dx} ${dy+j*.4} ${bx} ${by+j*.5} Q${(bx+tx)/2} ${Math.min(by,ty)-3+j*.3} ${tx} ${ty+j*.3} L${tx-5} ${ty+9+j*.3} Q${bx-6} ${by+26+j*.6} 82 ${184+j} Z`;
+  const ul = 84 - k.gap/2, ll = 84 + k.gap/2 + j;
+  return `<svg viewBox="0 0 220 200" role="img" aria-label="Side view of the mouth (schematic)">
+<path d="M66 88 Q80 64 110 58 Q140 54 158 66 Q164 70 168 74" fill="none" stroke="#6B7280" stroke-width="3"/>
+<path d="M58 92 L54 196" stroke="#9AA3B2" stroke-width="3" fill="none"/>
+<rect x="168" y="70" width="8" height="12" rx="2" fill="#FAFAF7" stroke="#9AA3B2"/>
+<rect x="166" y="${ll-2}" width="8" height="12" rx="2" fill="#FAFAF7" stroke="#9AA3B2"/>
+<path d="M120 ${196+j} Q160 ${194+j} 178 ${ll+12}" fill="none" stroke="#9AA3B2" stroke-width="3"/>
+<path d="${tongue}" fill="#E9A0A0" stroke="#B4646A" stroke-width="1.5"/>
+<rect x="${178+k.round}" y="${ul-12}" width="16" height="12" rx="6" fill="#D98A8A"/>
+<rect x="${178+k.round}" y="${ll}" width="16" height="12" rx="6" fill="#D98A8A"/>
+<text x="10" y="18" font-size="10" fill="#6B7280">tongue · side view</text></svg>`;
+}
+function frontSVG(k){
+  const w = k.mw, h = k.mh + k.jaw * .6, cx = 110, cy = 100, rx = w/2, ry = Math.max(h/2, .4);
+  const teeth = k.teeth && h > 2 ? `<rect x="${cx-rx+6}" y="${cy-ry}" width="${w-12}" height="${Math.min(6, ry)}" fill="#FAFAF7"/><rect x="${cx-rx+8}" y="${cy+ry-Math.min(5, ry)}" width="${w-16}" height="${Math.min(5, ry)}" fill="#FAFAF7"/>` : "";
+  const tip = k.tt && h > 6 ? `<ellipse cx="${cx}" cy="${cy-ry+5}" rx="7" ry="3.5" fill="#E9A0A0"/>` : "";
+  return `<svg viewBox="0 0 220 200" role="img" aria-label="Front view of the lips (schematic)">
+<ellipse cx="${cx}" cy="${cy}" rx="${rx+12+(k.round?2:0)}" ry="${ry+10}" fill="#D98A8A"/>
+<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#3B2A2E"/>${teeth}${tip}
+<text x="10" y="18" font-size="10" fill="#6B7280">lips · front view</text></svg>`;
+}
+function makeAnim(box, view, chips){
+  let raf = 0;
+  const draw = st => { box.innerHTML = view === "side" ? sideSVG(st) : frontSVG(st); };
+  const mark = key => { for (const c of chips.children) c.className = "chip" + (c.dataset.k === key ? " on" : ""); };
+  draw(SEG.rest);
+  return (segs, totalMs) => {
+    cancelAnimationFrame(raf);
+    const keys = ["rest", ...segs, "rest"], per = totalMs / (keys.length - 1), hold = per * .55, move = per - hold, t0 = performance.now();
+    const tick = now => {
+      const e = now - t0;
+      if (e >= totalMs) { draw(SEG.rest); mark(""); return; }
+      const i = Math.floor(e / per), f = e - i * per, u = f < hold ? 0 : (f - hold) / move;
+      const ease = u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2) / 2;
+      draw(mixSeg(SEG[keys[i]], SEG[keys[i+1]], ease)); mark(keys[i]);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  };
+}
+/* 見本の音声を流す：wav → mp3 → 読み上げ。長さ（ms）が分かれば onDur に渡す */
+function playSample(t, onDur){
   if (sample) sample.pause();
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   const folder = t.accent === "US" ? "audio-us/" : "audio/";
@@ -711,14 +779,42 @@ $("listenBtn").onclick = () => {
   let k = 0, done = false;
   const tryNext = () => {
     if (done) return;
-    if (k >= files.length) { done = true; speak((t.display || t.word).replace(/\s*\(.*\)$/, ""), lang); return; }
+    if (k >= files.length) { done = true; speak((t.display || t.word).replace(/\s*\(.*\)$/, ""), lang); if (onDur) onDur(null); return; }
     const a = new Audio(files[k++]); sample = a;
     let failed = false;
     const fail = () => { if (!failed) { failed = true; tryNext(); } };
     a.onerror = fail;
+    a.addEventListener("playing", () => { if (onDur) onDur(isFinite(a.duration) ? a.duration * 1000 : null); }, { once: true });
     a.play().then(() => { done = true; }).catch(fail);
   };
   tryNext();
+}
+function buildPrime(t){
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:10px;width:100%";
+  const segs = SEG_OF[t.word] || ["V"];
+  const chips = document.createElement("div"); chips.className = "row"; chips.style.justifyContent = "center";
+  for (const k of segs) { const c = document.createElement("span"); c.className = "chip"; c.dataset.k = k; c.textContent = SEG_NAME[k]; chips.appendChild(c); }
+  const pics = document.createElement("div"); pics.className = "row"; pics.style.justifyContent = "center";
+  const views = t.p === "C" ? ["front"] : t.p === "D" ? ["side"] : ["front", "side"];
+  const anims = views.map(v => { const b = document.createElement("div"); b.className = "anim"; pics.appendChild(b); return makeAnim(b, v, chips); });
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "primary"; btn.textContent = "▶ Play";
+  btn.onclick = () => {
+    if (recording) return;
+    prime.plays++; prime.lastAt = performance.now();
+    playSample(t, ms => { if (t.p !== "E") { const total = Math.max(900, (ms || 900) + 500); for (const a of anims) a(segs, total); } });
+  };
+  const note = document.createElement("p"); note.className = "note";
+  note.textContent = t.p === "E" ? "A still picture. Listen, then say the word." : "Schematic animation, timed to the sample voice. Watch, then say the word.";
+  if (t.p === "E") chips.hidden = true;
+  wrap.append(pics, chips, btn, note);
+  return wrap;
+}
+
+$("listenBtn").onclick = () => {
+  if (recording) return;
+  prime.listens++; prime.lastAt = performance.now();
+  playSample(TR[idx]);
 };
 
 /* 付属1：録音のあと「どの語に聞こえたか」を選ぶ */
@@ -744,6 +840,7 @@ $("recBtn").onclick = async () => {
   if (!recording) {
     if (sample) sample.pause();
     if ("speechSynthesis" in window) speechSynthesis.cancel();
+    prime.recStartAt = performance.now();
     try { await startRec(); } catch (e) { $("status").textContent = "Microphone not available. Allow microphone access and try again."; return; }
     recording = true; $("recBtn").innerHTML = '<span class="recdot"></span> Stop';
     $("status").textContent = "Recording… say the word."; $("nextBtn").disabled = true;
@@ -781,7 +878,17 @@ $("nextBtn").onclick = async () => {
   if (lastResult) {
     const t = TR[idx];
     if (t.choices) { lastResult.heard = heardChoice; lastResult.heardCorrect = heardChoice === t.word; }
+    lastResult.primePlays = prime.plays; lastResult.listens = prime.listens;
+    lastResult.msPrimeToRec = prime.lastAt && prime.recStartAt > prime.lastAt ? Math.round(prime.recStartAt - prime.lastAt) : null;
+    lastResult.order = idx + 1;
     res[name] = lastResult; store.set("res_" + speaker.code, res);
+    if (!DEMO) {
+      const meta = { file: name + ".wav", speaker: speaker.code, exp: speaker.exp, step: t.step, pattern: t.p, word: t.word, target: t.target,
+        order: idx + 1, prime_plays: prime.plays, listens: prime.listens, ms_prime_to_record: lastResult.msPrimeToRec,
+        dur_ms: lastResult.durMs, voiced_ms: lastResult.voicedMs, vowel_est_ms: lastResult.vowelMs,
+        quality: lastResult.score, pron: lastResult.pron ?? null, heard: lastResult.heard ?? null, at: new Date().toISOString() };
+      saveJson(`${speaker.exp}M-${name.split("-").slice(1).join("-")}-${t.p.toLowerCase()}`, meta).catch(() => {});
+    }
   }
   if (backToScores) { renderScores(); return; }
   const next = TR.findIndex((t, i) => i > idx && !d.has(fileName(speaker, t)));

@@ -22,9 +22,9 @@ TOKEN = os.environ["TOKEN"]
 SPEAKERS = {"S1", "S2", "S3", "S4", "N1"}  # N1 = ネイティブ見本
 # 資料の形式「実験番号 + 録音パターン - 単語」例：1A-stop、1B-must-have-bought
 NAME = re.compile(r"^[0-9]{1,3}[ABCDLNS]-[a-z0-9]+(-[a-z0-9]+){0,7}$")  # 例：1A-stop、2B-must-have-bought、1S-s01
-# JSON：STEP 4 知覚実験の結果（例：1P-ar）、アンケート（例：1Q-survey）
-NAME_JSON = re.compile(r"^[0-9]{1,3}[PQ]-[a-z]{1,20}$")
-JSON_FOLDER = {"P": "perception", "Q": "survey"}
+# JSON：知覚実験の結果（例：1P-ar）、アンケート（例：1Q-survey）、録音ごとの記録（例：1M-stop-c）
+NAME_JSON = re.compile(r"^[0-9]{1,3}[PQM]-[a-z0-9]+(-[a-z0-9]+){0,8}$")
+JSON_FOLDER = {"P": "perception", "Q": "survey", "M": "meta"}
 
 
 def resp(code, obj):

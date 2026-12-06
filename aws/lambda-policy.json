@@ -8,7 +8,8 @@
         "arn:aws:s3:::YOUR-RECORDINGS-BUCKET/raw/*",
         "arn:aws:s3:::YOUR-RECORDINGS-BUCKET/scores/*",
         "arn:aws:s3:::YOUR-RECORDINGS-BUCKET/perception/*",
-        "arn:aws:s3:::YOUR-RECORDINGS-BUCKET/survey/*"
+        "arn:aws:s3:::YOUR-RECORDINGS-BUCKET/survey/*",
+        "arn:aws:s3:::YOUR-RECORDINGS-BUCKET/meta/*"
       ]
     }
   ]
