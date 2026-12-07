@@ -27,6 +27,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .between{justify-content:space-between}
 .badge{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:#163F5C;font-weight:600;font-size:14px}
 .word{font-size:56px;font-weight:700;text-align:center;margin:12px 0 4px;letter-spacing:.01em}
+.word.long{font-size:22px;font-weight:500;line-height:1.55;text-align:left;letter-spacing:0}
+.word.mid{font-size:30px;line-height:1.35}
 .cluster{text-align:center;color:var(--muted);margin:0 0 12px}
 .stim{display:flex;flex-direction:column;align-items:center;gap:12px;margin:8px 0 4px}
 video{width:100%;max-width:560px;border-radius:12px;background:#111}
@@ -139,8 +141,8 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <!-- Finished -->
 <section id="done" hidden>
 <div class="card" style="margin-top:16px;text-align:center">
-<h2>All items recorded. Thank you!</h2>
-<p class="muted">録音はすべて終わりました。ご協力ありがとうございました。</p>
+<h2 id="doneTitle">All items recorded. Thank you!</h2>
+<p id="doneSub" class="muted">録音はすべて終わりました。ご協力ありがとうございました。</p>
 <div class="row" style="justify-content:center;margin-top:12px">
 <button id="doneScores" class="primary" type="button">See scores</button>
 <button id="doneHome" type="button">Back to speakers</button>
@@ -305,7 +307,8 @@ const PATTERNS = {
   E: { name: "Pattern E · Still picture (control)", ja: "静止画を見て録音（統制条件）", say: "Press ▶ Play and look at the picture. Then say the word." },
   N: { name: "Model voice", ja: "ネイティブ見本", say: "Say the item once, clearly and at a natural speed." },
   L: { name: "Listen only", ja: "音声のみを聞いて録音", say: "No text this time. Press ♪ Listen, then say what you heard." },
-  S: { name: "Sentence", ja: "文を読んで録音", say: "Read the sentence aloud at a natural speed." }
+  S: { name: "Sentence", ja: "文を読んで録音", say: "Read the sentence aloud at a natural speed." },
+  F: { name: "Free talk", ja: "自由発話", say: "Talk about this topic for 1–2 minutes. Speak naturally, as you would to a friend. Press Stop when you finish." }
 };
 
 /* 録音語彙（案）
@@ -410,8 +413,69 @@ const STEP_LISTS = {
   5: [...mk(5, "A", [...MODALS, ...CONNECTED]), ...mk(5, "B", [...MODALS, ...CONNECTED]),
       ...SENTENCES.map(([id, text, target]) => ({ step: 5, p: "S", id, word: text, target, vid: "" }))] // フレーズ・文
 };
-/* STEP 6 事後テスト：STEP 1 と同じ子音連結の語を、同じ「文字のみ」で録り直す（学習効果・保持） */
-STEP_LISTS[6] = CLUSTERS.map(([w, target]) => ({ step: 6, p: "A", id: w.toLowerCase().replace(/[^a-z]+/g, "-") + "-post", word: w, target: "post-test · " + target, vid: "" }));
+/* ===== 12回（14日間、1回約60分）の構成 ===== */
+const idOf = w => w.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/* 標準の文章（IPA の音声記述で使われる寓話。Day 1・事後・保持で読む） */
+const PASSAGE = "The North Wind and the Sun were disputing which was the stronger, when a traveller came along wrapped in a warm cloak. They agreed that the one who first succeeded in making the traveller take his cloak off should be considered stronger than the other. Then the North Wind blew as hard as he could, but the more he blew the more closely did the traveller fold his cloak around him; and at last the North Wind gave up the attempt. Then the Sun shone out warmly, and immediately the traveller took off his cloak. And so the North Wind was obliged to confess that the Sun was the stronger of the two.";
+const passageItem = (sfx, lbl) => ({ step: lbl, p: "S", id: "north-wind-" + sfx, word: PASSAGE, target: "passage · The North Wind and the Sun", vid: "", long: true, noAssess: true });  // 30秒を超えるので Azure の発音評価はしない
+/* 自由発話の題（1〜2分）。ファイル名は S パターン（例 1S-talk01）、発音評価はしない */
+const TALKS = [
+  "Introduce yourself and your family.",
+  "Describe your home and the area where you live.",
+  "Talk about your best friend. How did you meet?",
+  "Talk about your favourite food. How is it made?",
+  "Describe a typical day for you, from morning to night.",
+  "Talk about a festival you enjoy. What do people do?",
+  "Describe a trip or a place you have visited.",
+  "Talk about your school, college or work.",
+  "Describe a film, TV show or song you like, and why.",
+  "What would you like to do next year?",
+  "Tell a story about something funny or surprising that happened to you."
+];
+const talkItem = (n, lbl) => ({ step: lbl, p: "S", free: true, noAssess: true, id: "talk" + String(n).padStart(2, "0"), word: TALKS[n - 1], target: "free talk · 1–2 minutes", vid: "" });
+/* 事後テスト（Day 11）と保持テスト（Day 12）：事前テストと同じ内容
+   単語24（Day 1 と同じ子音連結11＋多音節13、文字のみ）＋聞いてまねる51（Day 2 と同じ）＋文15（Day 3 と同じ）＋文章 */
+const TEST_WORDS = [...CLUSTERS, ...SYLLABLES];
+const testList = (sfx, lbl) => [
+  ...TEST_WORDS.map(([w, target]) => ({ step: lbl, p: "A", id: idOf(w) + "-" + sfx, word: w, target: lbl.split(" · ")[1].toLowerCase() + " · " + target, vid: "" })),
+  ...STEP_LISTS[4].map(t => ({ ...t, step: lbl, id: idOf(t.id || t.word) + "-" + sfx })),
+  ...SENTENCES.map(([id, text, target]) => ({ step: lbl, p: "S", id: id + "-" + sfx, word: text, target, vid: "" })),
+  passageItem(sfx, lbl)
+];
+STEP_LISTS.post = testList("post", "Day 11 · Post-test");
+STEP_LISTS.ret  = testList("ret",  "Day 12 · Retention test");
+/* Day 1〜3 の文章と自由発話 */
+STEP_LISTS.x1 = [passageItem("pre", "Day 1 · Passage and talk"), talkItem(1, "Day 1 · Passage and talk")];
+STEP_LISTS.x2 = [talkItem(2, "Day 2 · Free talk"), talkItem(3, "Day 2 · Free talk")];
+STEP_LISTS.x3 = [talkItem(4, "Day 3 · Free talk")];
+/* 練習（Day 4–10、7回）：聞いてまねる60項目＋自由発話1。日ごとに語を入れ替える */
+const PRACTICE_N = 7;
+const PR_CONTRAST = ["sheep","ship","seat","sit","caught","cot","stalk","stock","cart","cat","cut","heart","hat","hut","park","pack","march","much","beat","bit","feel","fill"];
+const PR_STRESS = ["photograph","photography","photographic","economy","economic","comfortable","competition","information","education","decision","television","possible","curious","glamorous"];
+const PR_PHRASES = [...MODALS, ...CONNECTED];
+for (let n = 1; n <= PRACTICE_N; n++) {
+  const pick = (arr, k, off) => Array.from({ length: k }, (_, i) => arr[(off + i) % arr.length]);
+  const lbl = `Day ${n + 3} · Practice ${n}`;
+  STEP_LISTS["t" + n] = [
+    ...pick(PR_CONTRAST, 20, (n - 1) * 20).map(w => ({ step: lbl, p: "B", id: idOf(w) + "-t" + n, word: w, target: "practice · vowel contrast", vid: "" })),
+    ...pick(CLUSTERS, 10, (n - 1) * 10).map(([w, target]) => ({ step: lbl, p: "B", id: idOf(w) + "-t" + n, word: w, target: "practice · " + target, vid: "" })),
+    ...pick(PR_STRESS, 14, (n - 1) * 3).map(w => ({ step: lbl, p: "B", id: idOf(w) + "-t" + n, word: w, target: "practice · word stress", vid: "" })),
+    ...pick(PR_PHRASES, 10, (n - 1) * 10).map(([w, target]) => ({ step: lbl, p: "B", id: idOf(w) + "-t" + n, word: w, target: "practice · " + target, vid: "" })),
+    ...pick(SENTENCES, 6, (n - 1) * 6).map(([id, text, target]) => ({ step: lbl, p: "B", id: id + "-t" + n, audio: id, word: text, target: "practice · " + target, vid: "" }))
+  ];
+  STEP_LISTS["x" + (n + 3)] = [talkItem(n + 4, lbl)];
+}
+/* 1日分の内容。rec = 録音のリスト、perc = 聞き分け、survey = アンケート */
+const DAY_PAY_INR = 1300;   // 1回あたりの謝礼（約2,240円）
+const DAYS = [
+  { day: 1,  title: "Pre-test · Words, passage, talk",      parts: [{ rec: 1 }, { rec: "x1" }] },
+  { day: 2,  title: "Pre-test · Listening and imitation",  parts: [{ perc: "pre" }, { rec: 4 }, { rec: "x2" }] },
+  { day: 3,  title: "Animations · Phrases and sentences",   parts: [{ rec: 2 }, { rec: 5 }, { rec: "x3" }] },
+  ...Array.from({ length: PRACTICE_N }, (_, i) => ({ day: i + 4, title: `Practice ${i + 1}`, parts: [{ perc: "t" + (i + 1) }, { rec: "t" + (i + 1) }, { rec: "x" + (i + 4) }] })),
+  { day: 11, title: "Post-test and survey",                parts: [{ rec: "post" }, { perc: "post" }, { survey: true }] },
+  { day: 12, title: "Retention test (3+ days after Day 11)", parts: [{ rec: "ret" }, { perc: "ret" }], gapAfter: { day: 11, days: 3 } }
+];
+const REC_KEYS = DAYS.flatMap(d => d.parts.filter(x => x.rec !== undefined).map(x => x.rec));
 const TRIALS = STEP_LISTS[1];
 /* ネイティブ見本：各語彙を1回ずつ */
 /* STEP 3 知覚実験（ar）の刺激語 */
@@ -422,7 +486,7 @@ const PERC_PAIRS = {
   "o":    [["caught","cot"],["stalk","stock"],["caller","collar"],["dawn","don"],["taught","tot"]]           // /ɔː/ vs /ɒ/（r を含まない語）
 };
 const RHOTIC = ["car","star","park","farm","arm"];  // イギリス式（rなし）とアメリカ式（rあり）
-const PERC_WORDS = [...new Set([...Object.values(PERC_PAIRS).flat(2), ...RHOTIC])];
+const PERC_WORDS = [...new Set([...Object.values(PERC_PAIRS).flat(2), ...RHOTIC, "photograph", "photography", "photographic", "economy", "economic"])];
 const NATIVE_TRIALS = [...[...PHONEMES, ...CLUSTERS, ...SYLLABLES, ...MODALS, ...PERC_WORDS.map(w => [w, "listening test (ar, i, o)"])]
   .filter((e, i, a) => a.findIndex(x => x[0] === e[0]) === i)
   .map(([w, target]) => ({ step: 0, p: "N", word: w, target, vid: "" })),
@@ -575,7 +639,7 @@ function renderStart(){
   $("nativeSection").hidden = !onlyNative;   /* ネイティブ欄は通常は表示しない（?s=N1 のときだけ） */
   for (const sp of (onlyNative ? [NATIVE] : SPEAKERS)) {
     const box = sp.native ? $("nativeBox") : $("speakers");
-    const n = sp.native ? countDone(sp, NATIVE_TRIALS) : [1,2,4,5].reduce((a, k) => a + countDone(sp, STEP_LISTS[k]), 0);
+    const n = sp.native ? countDone(sp, NATIVE_TRIALS) : DAYS.filter(d => dayDone(sp, d)).length;
     const wrap = document.createElement("div");
     wrap.style.cssText = "display:flex;flex-direction:column;gap:8px";
     const sb = document.createElement("button");
@@ -587,42 +651,71 @@ function renderStart(){
     b.children[0].textContent = sp.code;
     b.children[1].textContent = sp.label;
     const total = listFor(sp, 1).length;
-    b.children[2].textContent = sp.native ? `${n} / ${total} recorded · model voice` : `Exp. no. ${sp.exp} · tap a STEP below`;
-    const all = sp.native ? total : [1,2,4,5].reduce((a, k) => a + STEP_LISTS[k].length, 0);
+    b.children[2].textContent = sp.native ? `${n} / ${total} recorded · model voice` : `${n} / ${DAYS.length} days done · tap today's Day below`;
+    const all = sp.native ? total : DAYS.length;
     b.querySelector("i").style.width = (100 * n / all) + "%";
-    b.onclick = () => { step = 1; startSession(sp); };
+    b.onclick = () => { if (sp.native) { step = 1; startSession(sp); } else { const d = DAYS.find(x => !dayDone(sp, x)); if (d && dayOpen(sp, d).ok) runDay(sp, d); } };
     sb.onclick = () => { step = 1; speaker = sp; renderScores(); };
     if (sp.native) { wrap.append(b, sb); }
     else {
-      const stepBtn = (label, done, total, go) => {
-        const x = document.createElement("button");
-        x.type = "button"; x.className = "small" + (done >= total ? "" : " primary");
-        x.textContent = `${label} (${done} / ${total})${done >= total ? " ✓" : ""}`;
-        x.onclick = go; return x;
-      };
-      percPhase = "pre";
-      const ps = percState(sp), sv = store.get("survey_" + sp.code), pps = percStateOf(sp, "post");
-      const step5Done = countDone(sp, STEP_LISTS[5]) >= STEP_LISTS[5].length;
-      wrap.append(b,
-        stepBtn("STEP 1 · Words: text & audio", countDone(sp, STEP_LISTS[1]), STEP_LISTS[1].length, () => { step = 1; startSession(sp); }),
-        stepBtn("STEP 2 · Words: animations", countDone(sp, STEP_LISTS[2]), STEP_LISTS[2].length, () => { step = 2; startSession(sp); }),
-        stepBtn("STEP 3 · Listening test", ps.answers.length, percTrials(sp).length, () => startPerc(sp)),
-        (() => { const percDone = ps.answers.length >= percTrials(sp).length;
-          const x = stepBtn(percDone ? "STEP 4 · Listen only" : "STEP 4 · Listen only — after STEP 3", countDone(sp, STEP_LISTS[4]), STEP_LISTS[4].length, () => { step = 4; startSession(sp); });
-          x.disabled = !percDone; return x; })(),
-        stepBtn("STEP 5 · Phrases & sentences", countDone(sp, STEP_LISTS[5]), STEP_LISTS[5].length, () => { step = 5; startSession(sp); }),
-        (() => { const x = stepBtn(step5Done ? "STEP 6 · Post-test: words" : "STEP 6 · Post-test: words — after STEP 5", countDone(sp, STEP_LISTS[6]), STEP_LISTS[6].length, () => { step = 6; startSession(sp); });
-          x.disabled = !step5Done; return x; })(),
-        (() => { const x = stepBtn(step5Done ? "STEP 6 · Post-test: listening" : "STEP 6 · Post-test: listening — after STEP 5", pps.answers.length, percTrialsPost(sp).length, () => startPerc(sp, "post"));
-          x.disabled = !step5Done; return x; })(),
-        (() => { const x = document.createElement("button"); x.type = "button";
-          x.className = "small" + (sv ? "" : " primary"); x.textContent = sv ? "Survey · アンケート ✓" : "Survey · アンケート（STEP 6 のあと）";
-          x.onclick = () => showSurvey(sp); return x; })(),
+      wrap.append(b, ...DAYS.map(d => dayButton(sp, d)),
         sb);
     }
     box.appendChild(wrap);
   }
   show("start");
+}
+
+/* ===== 12回の進行 ===== */
+let DAY = null;   // いま進めている日（なければ null）
+const TEST = params.get("test") === "1";   // ?test=1 で日付の制限なし（確認用）
+const ymd = dt => { const x = new Date(dt); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+const dayLog = sp => store.get("daydone_" + sp.code) || {};
+function partDone(sp, x){
+  if (x.rec !== undefined) return countDone(sp, listFor(sp, x.rec)) >= listFor(sp, x.rec).length;
+  if (x.perc) return percStateOf(sp, x.perc).answers.length >= percTrials(sp, x.perc).length;
+  if (x.survey) return !!store.get("survey_" + sp.code);
+  return true;
+}
+const dayDone = (sp, d) => d.parts.every(x => partDone(sp, x));
+function dayOpen(sp, d){
+  if (d.day === 1 || TEST) return { ok: true };
+  const prev = DAYS.find(x => x.day === d.day - 1);
+  if (!dayDone(sp, prev)) return { ok: false, why: `after Day ${prev.day}` };
+  const log = dayLog(sp);
+  if (d.gapAfter && log[d.gapAfter.day]) {
+    const open = new Date(log[d.gapAfter.day]); open.setDate(open.getDate() + d.gapAfter.days);
+    if (new Date() < open) return { ok: false, why: "opens " + ymd(open) };
+  }
+  if (log[prev.day] && ymd(log[prev.day]) === ymd(new Date())) return { ok: false, why: "opens tomorrow" };
+  return { ok: true };
+}
+function dayButton(sp, d){
+  const x = document.createElement("button"), done = dayDone(sp, d), o = dayOpen(sp, d);
+  x.type = "button"; x.className = "small" + (done ? "" : o.ok ? " primary" : "");
+  x.textContent = `Day ${d.day} · ${d.title}` + (done ? " ✓" : o.ok ? "" : ` — ${o.why}`);
+  x.disabled = !done && !o.ok;
+  x.onclick = () => runDay(sp, d);
+  return x;
+}
+function runDay(sp, d){
+  speaker = sp; DAY = d;
+  const x = d.parts.find(p => !partDone(sp, p));
+  if (!x) { finishDay(); return; }
+  if (x.rec !== undefined) { step = x.rec; startSession(sp); }
+  else if (x.perc) startPerc(sp, x.perc);
+  else if (x.survey) showSurvey(sp);
+}
+function continueDay(){ if (DAY) runDay(speaker, DAY); else renderStart(); }
+function finishDay(){
+  const sp = speaker, d = DAY, log = dayLog(sp);
+  if (!log[d.day]) { log[d.day] = new Date().toISOString(); store.set("daydone_" + sp.code, log);
+    if (!DEMO) saveJson(`${sp.exp}Q-days`, { speaker: sp.code, exp: sp.exp, days: log }).catch(() => {}); }
+  const next = DAYS.find(x => x.day === d.day + 1);
+  $("doneTitle").textContent = `Day ${d.day} finished. Thank you!`;
+  $("doneSub").textContent = next ? (next.gapAfter ? `Day ${next.day} opens ${next.gapAfter.days} days after Day ${next.gapAfter.day}. ${next.day}回目は${next.gapAfter.day}回目の${next.gapAfter.days}日後から開きます。`
+    : `Please do Day ${next.day} tomorrow or later. ${next.day}回目は明日以降に行ってください。`) : "All 12 sessions are finished. Thank you very much! 12回すべて終わりました。";
+  DAY = null; show("done");
 }
 
 function startSession(sp, at){
@@ -639,12 +732,13 @@ function renderScores(){
   TR = listFor(speaker);
   const sp = speaker, res = results(sp), d = doneSet(sp), filter = $("scoreFilter").value;
   const scored = TR.map(t => res[fileName(sp, t)]).filter(Boolean);
-  $("scoresTitle").textContent = sp.native ? `Scores · ${sp.code} (${sp.label})` : `Scores · ${sp.code} (${sp.label}) · STEP ${step}`;
+  const LBL = k => ({ 1: "D1 · STEP 1", x1: "D1 · Passage & talk", 4: "D2 · STEP 4", x2: "D2 · Talk", 2: "D3 · STEP 2", 5: "D3 · STEP 5", x3: "D3 · Talk", post: "D11 · Post", ret: "D12 · Retention" }[k]
+    || (String(k)[0] === "x" ? "D" + String(k).slice(1) + " · Talk" : "D" + (Number(String(k).slice(1)) + 3) + " · Practice " + String(k).slice(1)));
+  $("scoresTitle").textContent = sp.native ? `Scores · ${sp.code} (${sp.label})` : `Scores · ${sp.code} (${sp.label}) · ${LBL(step)}`;
   const ss = $("scoresSteps"); ss.textContent = "";
-  if (!sp.native) for (const k of [1, 2, 4, 5]) {
-    const x = document.createElement("button"); x.type = "button"; x.className = "small" + (step === k ? " primary" : "");
-    x.textContent = "STEP " + k; x.onclick = () => { step = k; renderScores(); }; ss.appendChild(x);
-  }
+  if (!sp.native) { const sel = document.createElement("select");
+    for (const k of REC_KEYS) { const o = document.createElement("option"); o.value = String(k); o.textContent = LBL(k); if (String(step) === String(k)) o.selected = true; sel.appendChild(o); }
+    sel.onchange = () => { const v = sel.value; step = isNaN(Number(v)) ? v : Number(v); renderScores(); }; ss.appendChild(sel); }
   $("stRec").textContent = `${countDone(sp, TR)} / ${TR.length}`;
   $("stAvg").textContent = scored.length ? Math.round(scored.reduce((a, r) => a + r.score, 0) / scored.length) : "–";
   const pr = scored.filter(r => typeof r.pron === "number");
@@ -684,11 +778,14 @@ function renderTrial(){
   $("recBtn").textContent = "● Record";
   $("progressText").textContent = `${speaker.code} · ${idx + 1} / ${TR.length}`;
   $("progressBar").style.width = (100 * idx / TR.length) + "%";
-  $("patternBadge").textContent = `${t.step ? "STEP " + t.step + " · " : ""}${P.name} · ${P.ja}`;
+  const PP = t.free ? PATTERNS.F : P;
+  $("patternBadge").textContent = `${t.step ? (typeof t.step === "number" ? "STEP " + t.step : t.step) + " · " : ""}${PP.name} · ${PP.ja}`;
   const hide = t.p === "L";
   $("fileName").textContent = hide ? `Item ${idx + 1}` : fileName(speaker, t) + ".wav";
-  $("instruction").textContent = P.say;
-  $("word").textContent = hide ? "?" : (t.display || t.word);
+  $("instruction").textContent = t.free ? PATTERNS.F.say : t.long ? "Read the whole passage aloud at a natural speed. Press Stop when you finish." : P.say;
+  const txt = hide ? "?" : (t.display || t.word);
+  $("word").className = "word" + (txt.length > 90 ? " long" : txt.length > 24 ? " mid" : "");
+  $("word").textContent = txt;
   $("word").setAttribute("aria-label", hide ? "Hidden word" : (t.display || t.word));
   $("cluster").textContent = hide ? (t.accent ? (t.accent === "US" ? "Copy this speaker exactly (American model)" : "Copy this speaker exactly (British model)") : "Listen and repeat") : t.target;
   $("heardBox").hidden = true; heardChoice = null;
@@ -819,7 +916,7 @@ function playSample(t, onDur){
   if (sample) sample.pause();
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   const folder = t.accent === "US" ? "audio-us/" : "audio/";
-  const files = ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + folder + slug(t.word) + "." + x);
+  const files = ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + folder + (t.audio || slug(t.word)) + "." + x);
   const lang = t.accent === "US" ? "en-US" : (t.lang || CONFIG.VOICE_LANG);
   let k = 0, done = false;
   const tryNext = () => {
@@ -863,7 +960,7 @@ $("listenBtn").onclick = () => {
 };
 
 /* 付属1：録音のあと「どの語に聞こえたか」を選ぶ */
-let heardChoice = null;
+let heardChoice = null, recTimer = 0;
 function showHeard(t){
   if (!t.choices) return;
   const box = $("heardChoices"); box.textContent = "";
@@ -888,7 +985,12 @@ $("recBtn").onclick = async () => {
     prime.recStartAt = performance.now();
     try { await startRec(); } catch (e) { $("status").textContent = "Microphone not available. Allow microphone access and try again."; return; }
     recording = true; $("recBtn").innerHTML = '<span class="recdot"></span> Stop';
-    $("status").textContent = "Recording… say the word."; $("nextBtn").disabled = true;
+    const tt = TR[idx], t0 = Date.now();
+    const msg = tt.free ? "Recording… talk for 1–2 minutes" : tt.long ? "Recording… read the passage" : tt.p === "S" ? "Recording… read the sentence" : "Recording… say the word";
+    $("status").textContent = msg + "."; $("nextBtn").disabled = true;
+    clearInterval(recTimer);
+    if (tt.free || tt.long) recTimer = setInterval(() => { if (!recording) { clearInterval(recTimer); return; }
+      const e = Math.floor((Date.now() - t0) / 1000); $("status").textContent = `${msg} · ${Math.floor(e / 60)}:${String(e % 60).padStart(2, "0")}` + (tt.free && e >= 60 ? " · you can stop when you finish" : ""); }, 1000);
   } else {
     stopRec(); recording = false; $("recBtn").textContent = "↻ Record again";
     const t = TR[idx];
@@ -937,11 +1039,11 @@ $("nextBtn").onclick = async () => {
   }
   if (backToScores) { renderScores(); return; }
   const next = TR.findIndex((t, i) => i > idx && !d.has(fileName(speaker, t)));
-  if (next < 0) show("done"); else { idx = next; renderTrial(); }
+  if (next < 0) { if (DAY) continueDay(); else show("done"); } else { idx = next; renderTrial(); }
 };
 $("prevBtn").onclick = () => { if (idx > 0 && !recording) { idx--; renderTrial(); } };
-$("backHome").onclick = () => { if (!recording) renderStart(); };
-$("doneHome").onclick = renderStart;
+$("backHome").onclick = () => { if (!recording) { DAY = null; renderStart(); } };
+$("doneHome").onclick = () => { DAY = null; renderStart(); };
 $("doneScores").onclick = renderScores;
 
 function renderLocal(){
@@ -958,22 +1060,29 @@ const MAX_PLAYS = 2;
 function seeded(str){ let h = 1779033703; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 3432918353); return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
 function shuffle(a, rnd){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const percCache = {};
-let percPhase = "pre";   // "pre" = STEP 3、"post" = STEP 6 の事後テスト
-const percKey = (sp, ph = percPhase) => (ph === "post" ? "percpost_" : "perc_") + sp.code;
+let percPhase = "pre";   // "pre" = Day 2、"t1"〜"t7" = 練習、"post" = Day 11、"ret" = Day 12
+const percKey = (sp, ph = percPhase) => (ph === "pre" ? "perc_" : "perc" + ph + "_") + sp.code;
 const percStateOf = (sp, ph) => store.get(percKey(sp, ph)) || { answers: [] };
-const percTrials = (sp, ph = percPhase) => ph === "post" ? percTrialsPost(sp) : percTrialsPre(sp);
-const percCachePost = {};
-function percTrialsPost(sp){   // 事後テスト：ar・i・o の各対立から2対ずつ（16問）
-  if (percCachePost[sp.code]) return percCachePost[sp.code];
-  const rnd = seeded("post-" + sp.code), id = [];
-  for (const contrast of ["ar-a", "ar-u", "i", "o"])
-    for (const pair of PERC_PAIRS[contrast].slice(0, 2)) for (const target of pair)
-      id.push({ task: "id", contrast, target, accent: "GB", options: shuffle([...pair], rnd) });
-  return (percCachePost[sp.code] = shuffle(id, rnd));
+const percTrials = (sp, ph = percPhase) => ph.startsWith("t") ? percTrialsTrain(sp, ph) : percTrialsPre(sp, ph);
+const isTrain = (ph = percPhase) => ph.startsWith("t");
+const percCacheT = {};
+function percTrialsTrain(sp, ph){   // 練習：ar・i・o から各8問、強勢6問、イントネーション8問（46問）を2周、計92問。答えを表示
+  const key = sp.code + ph; if (percCacheT[key]) return percCacheT[key];
+  const full = percTrialsPre(sp, "pre"), rnd = seeded("train-" + ph + "-" + sp.code), all = [];
+  for (let round = 0; round < 2; round++) {
+    const out = [];
+    for (const c of ["ar-a", "ar-u", "i", "o", "stress", "into"])
+      out.push(...shuffle(full.filter(t => t.contrast === c), rnd).slice(0, 8));
+    all.push(...shuffle(out, rnd));
+  }
+  return (percCacheT[key] = all);
 }
-function percTrialsPre(sp){
-  if (percCache[sp.code]) return percCache[sp.code];
-  const rnd = seeded("ar-" + sp.code), id = [], r = [], stress = [], into = [];
+const percCachePh = {};
+function percTrialsPre(sp, ph = "pre"){
+  const key = sp.code + ph;
+  if (ph === "pre" && percCache[sp.code]) return percCache[sp.code];
+  if (ph !== "pre" && percCachePh[key]) return percCachePh[key];
+  const rnd = seeded((ph === "pre" ? "ar-" : ph + "-") + sp.code), id = [], r = [], stress = [], into = [];
   for (const [contrast, pairs] of Object.entries(PERC_PAIRS))
     for (const pair of pairs) for (const target of pair)
       id.push({ task: "id", contrast, target, accent: "GB", options: shuffle([...pair], rnd) });
@@ -988,7 +1097,9 @@ function percTrialsPre(sp){
     into.push({ task: "into", contrast: "into", target: "into-" + id_ + "-" + kind, say: text + (kind === "q" ? "?" : "."),
       accent: "GB", show: text, labels: { rise: "↗ Question (rising)", fall: "↘ Statement (falling)" },
       options: ["rise", "fall"], answer: kind === "q" ? "rise" : "fall" });
-  return (percCache[sp.code] = [...shuffle(id, rnd), ...shuffle(stress, rnd), ...shuffle(into, rnd), ...shuffle(r, rnd)]);
+  const list = [...shuffle(id, rnd), ...shuffle(stress, rnd), ...shuffle(into, rnd), ...shuffle(r, rnd)];
+  if (ph === "pre") percCache[sp.code] = list; else percCachePh[key] = list;
+  return list;
 }
 const percState = sp => percStateOf(sp, percPhase);
 let percT0 = 0, percPlaysN = 0;
@@ -1015,8 +1126,9 @@ function playStim(t){
 
 function startPerc(sp, phase = "pre"){
   speaker = sp; percPhase = phase;
-  document.querySelector("#percIntro .badge").textContent = phase === "post"
-    ? "STEP 6 · Post-test · Listening · 事後テスト（聞き分け）" : "STEP 3 · Listening test · 知覚実験（ar・i・o・強勢・イントネーション）";
+  document.querySelector("#percIntro .badge").textContent = {
+    pre: "Day 2 · Listening test · 聞き分けテスト（事前）", post: "Day 11 · Post-test · Listening · 聞き分け（事後）",
+    ret: "Day 12 · Retention test · Listening · 聞き分け（保持）" }[phase] || `Day ${Number(phase.slice(1)) + 3} · Practice ${phase.slice(1)} · Listening with answers · 答えつきの聞き分け練習`;
   $("maxPlays").textContent = MAX_PLAYS;
   const st = percState(sp), list = percTrials(sp);
   show("perc");
@@ -1040,7 +1152,7 @@ function renderPercTrial(){
     stress: ["Word stress", "Press Play. Which part of the word is strongest?"],
     into: ["Intonation", "Press Play. Is it a question (voice goes up) or a statement (voice goes down)?"],
     r: ["R sound or not?", "Press Play. Did you hear an R sound at the end?"] }[t.task];
-  $("percBadge").textContent = (percPhase === "post" ? "Post-test · " : "") + TXT[0];
+  $("percBadge").textContent = ({ post: "Post-test · ", ret: "Retention · " }[percPhase] || (isTrain() ? "Practice · " : "")) + TXT[0];
   $("percQ").textContent = TXT[1];
   $("percWord").hidden = !(t.task === "r" || t.show); $("percWord").textContent = t.show || t.target;
   $("percPlays").textContent = `Plays left: ${MAX_PLAYS}`;
@@ -1072,8 +1184,16 @@ function answerPerc(t, choice){
     options: t.options, choice, correct, rt_ms: Math.round(performance.now() - percT0), plays: percPlaysN, at: new Date().toISOString() });
   store.set(percKey(speaker), st);
   for (const b of $("percChoices").children) b.disabled = true;
-  if (st.answers.length >= percTrials(speaker).length) finishPerc();
-  else setTimeout(renderPercTrial, 400);
+  let wait = 400;
+  if (isTrain()) {   // 練習：正解を示し、正しい答えをもう一度聞かせる
+    const label = o => t.labels ? t.labels[o] : o === "r" ? "With R sound" : o === "no-r" ? "No R sound" : o;
+    const right = t.answer !== undefined ? t.answer : t.task === "id" ? t.target : (t.accent === "US" ? "r" : "no-r");
+    for (const b of $("percChoices").children) if (b.firstChild.textContent === label(right)) b.style.outline = "3px solid #2f7d4f";
+    $("percPlays").textContent = correct ? "✓ Correct" : "✗ The answer is: " + label(right);
+    setTimeout(() => playStim(t), 300); wait = 2200;
+  }
+  if (st.answers.length >= percTrials(speaker).length) setTimeout(finishPerc, isTrain() ? wait : 0);
+  else setTimeout(renderPercTrial, wait);
 }
 async function finishPerc(){
   const st = percState(speaker), a = st.answers;
@@ -1089,24 +1209,25 @@ async function finishPerc(){
     d.children[0].textContent = name; d.children[1].textContent = pct(list); d.children[2].textContent = "Avg. time " + rt(list);
     box.appendChild(d);
   }
+  $("percBack").textContent = DAY ? "Continue ▶" : "Back to speakers";
   if (st.saved) { $("percSaved").textContent = "Results saved."; return; }
   if (DEMO) { $("percSaved").textContent = "Demo mode: results are kept on this device."; return; }
   $("percSaved").textContent = "Saving results…";
   try {
-    const name = `${speaker.exp}P-ar` + (percPhase === "post" ? "-post" : "");
+    const name = `${speaker.exp}P-ar` + (percPhase === "pre" ? "" : "-" + percPhase);
     const r = await fetch(CONFIG.API_URL, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: name, kind: "json" }) });
     if (!r.ok) throw new Error("server " + r.status);
     const { url } = await r.json();
-    const body = JSON.stringify({ speaker: speaker.code, exp: speaker.exp, test: percPhase === "post" ? "post-test" : "ar-i-o-stress-intonation", answers: a }, null, 1);
+    const body = JSON.stringify({ speaker: speaker.code, exp: speaker.exp, test: { pre: "pre-test", post: "post-test", ret: "retention-test" }[percPhase] || "practice-" + percPhase, answers: a }, null, 1);
     const put = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body });
     if (!put.ok) throw new Error("upload " + put.status);
     st.saved = true; store.set(percKey(speaker), st);
     $("percSaved").textContent = "Results saved.";
   } catch (e) { $("percSaved").textContent = "Could not save results (" + e.message + "). Open STEP 3 again to retry."; }
 }
-$("percHome").onclick = renderStart;
-$("percBack").onclick = renderStart;
+$("percHome").onclick = () => { DAY = null; renderStart(); };
+$("percBack").onclick = () => DAY ? continueDay() : renderStart();
 
 /* ===== アンケート（STEP 5 のあと、別枠） ===== */
 async function saveJson(name, obj){
@@ -1126,7 +1247,6 @@ function showSurvey(sp){
     const els = f.elements[k]; if (!els) continue;
     if (els instanceof RadioNodeList) { for (const el of els) if (el.value === v) el.checked = true; } else els.value = v;
   }
-  if (countDone(sp, STEP_LISTS[5]) < STEP_LISTS[5].length) $("surveyMsg").textContent = "Please finish STEP 5 first if you can. You can still answer now.";
   show("survey");
 }
 $("surveyForm").onsubmit = async e => {
@@ -1134,12 +1254,12 @@ $("surveyForm").onsubmit = async e => {
   const answers = Object.fromEntries(new FormData($("surveyForm")).entries());
   const rec = { speaker: speaker.code, exp: speaker.exp, at: new Date().toISOString(), answers };
   store.set("survey_" + speaker.code, rec);
-  if (DEMO) { $("surveyMsg").textContent = "Thank you! (Demo mode: answers are kept on this device.)"; return; }
+  if (DEMO) { $("surveyMsg").textContent = "Thank you! (Demo mode: answers are kept on this device.)"; if (DAY) setTimeout(continueDay, 1200); return; }
   $("surveyMsg").textContent = "Saving…";
-  try { await saveJson(`${speaker.exp}Q-survey`, rec); $("surveyMsg").textContent = "Thank you! Your answers were saved."; }
+  try { await saveJson(`${speaker.exp}Q-survey`, rec); $("surveyMsg").textContent = "Thank you! Your answers were saved."; if (DAY) setTimeout(continueDay, 1200); }
   catch (err) { $("surveyMsg").textContent = "Could not save (" + err.message + "). Please press Submit again."; }
 };
-$("surveyHome").onclick = renderStart;
+$("surveyHome").onclick = () => { DAY = null; renderStart(); };
 
 $("demoNote").hidden = !DEMO;
 /* この端末の進み具合・スコア・聞き分け・アンケートの記録を消す（サーバーに保存した録音は消えない）。?reset=1 でも同じ */
@@ -1148,7 +1268,7 @@ function resetDevice(ask = true){
   const keys = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (/^(done_|res_|perc_|percpost_|survey_)/.test(k)) keys.push(k);
+    if (/^(done_|res_|perc|survey_|daydone_)/.test(k)) keys.push(k);
   }
   keys.forEach(k => localStorage.removeItem(k));
   location.href = location.pathname;

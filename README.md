@@ -111,21 +111,27 @@ API_URL が空のときはデモモードになり、録音は端末内に残っ
 - **パターンDの調音動画**：USB の「Hayami Lab Experiment → Video」の動画を、音ごとに名前を付けて mp4 で置く。研究室に公開・配信の権利があるか確認すること。
 - **パターンC**：Oxford Phonics World の動画はリンクで開くだけにする。ダウンロード、埋め込み、再配布はしない。
 
-## AWS の設定手順
+## AWS の設定手順（サイトは GitHub Pages のまま）
 
-1. **録音保存用バケット**（例：`voice-exp-recordings`）を作る。
-   - パブリックアクセスのブロック：すべてオン
-   - デフォルト暗号化：オン、バージョニング：オン（撮り直しても前の録音が残る）
-   - CORS：`aws/s3-cors.json`（`YOUR-SITE-DOMAIN` を差し替え）
-2. **Lambda** を作る（Python 3.12、ハンドラ `upload_url.handler`）。
-   - 環境変数：`BUCKET`＝録音保存用バケット名、`TOKEN`＝長いランダムな文字列
-   - 実行ロールに `aws/lambda-policy.json` の権限を付ける
-3. **API Gateway（HTTP API）**：`POST /upload-url` を Lambda につなぐ。CORS でサイトのドメインだけ許可（メソッド POST、ヘッダー content-type）。
-4. **サイト配信**：サイト用バケットに `docs/` の中身を置き、CloudFront（OAC）で HTTPS 配信する。
-5. `index.html` の `CONFIG.API_URL` に手順3のURLを入れて、もう一度アップロードする。
-6. 現地の取りまとめ役に渡すリンク：`https://<サイトのドメイン>/?t=<TOKEN>`
-7. 本番前に、協力者の家族のスマホ（iPhone の Safari、Android の Chrome）で、マイク許可・録音・保存ができるか試す。
-8. 録音が終わったら、TOKEN を変えてリンクを無効にする。
+サイトは GitHub Pages で配信し、AWS には録音の保存先だけを置く。リージョンはすべて東京（ap-northeast-1）。
+
+1. **録音保存用の S3 バケット**（例：`voice-exp-recordings-kondo`）を作る。
+   - パブリックアクセスをすべてブロック：オン。バージョニング：有効。デフォルト暗号化：SSE-S3
+   - 「アクセス許可」→「CORS」に `aws/s3-cors.json` を貼り、（サイトのドメイン `https://erik1979-dreamgirls.github.io` は記入済み）
+2. **Lambda 関数 `voice-upload-url`** を作る（Python 3.12、「基本的な Lambda アクセス権限で新しいロールを作成」）。
+   - コードエディタでファイル名を `upload_url.py` にして `lambda/upload_url.py` の中身を貼り、Deploy
+   - 「ランタイム設定」→ ハンドラを `upload_url.handler` にする
+   - 「設定」→「環境変数」：`BUCKET`＝手順1のバケット名、`TOKEN`＝長いランダムな文字列（例：`openssl rand -hex 16` の結果）
+   - 「設定」→「アクセス権限」→ 実行ロールを開き、インラインポリシーとして `aws/lambda-policy.json` を追加（`YOUR-RECORDINGS-BUCKET` をバケット名に）
+3. **API Gateway（HTTP API）** を作る。統合＝手順2の Lambda、ルート＝`POST /upload-url`、ステージ＝`$default`（自動デプロイ）。
+   - CORS：Allow origin `https://erik1979-dreamgirls.github.io`、Allow methods `POST`、Allow headers `content-type`
+   - 表示される「呼び出し URL」を控える
+4. **（任意）発音評価**：Lambda `voice-assess` を同じ手順で作る（`lambda/assess.py`、ハンドラ `assess.handler`、タイムアウト30秒）。環境変数は `BUCKET`、`TOKEN`（手順2と同じ値）、`AZURE_SPEECH_KEY`、`AZURE_SPEECH_REGION`。同じ API に `POST /assess` を追加する。
+5. **サイトの設定**：`docs/index.html` の `CONFIG.API_URL` に `<呼び出し URL>/upload-url`、使う場合は `CONFIG.ASSESS_URL` に `<呼び出し URL>/assess` を入れ、commit・push する。TOKEN と Azure のキーはコードに書かない。
+6. **参加者に送るリンク**：`https://erik1979-dreamgirls.github.io/voice-experiment/?t=<TOKEN>&v=5`（S1 だけの画面にするときは `&s=S1`）
+7. **動作確認**：そのリンクで1語録音し、S3 の `raw/S1/`（録音）と `meta/S1/`（記録）にファイルができるか確かめる。インドの家族のスマホ（Android の Chrome、iPhone の Safari）でも試す。
+8. **費用の見張り**：Billing →「Budgets」で月 $5 の予算アラートを設定する。録音は4人で数GB程度。
+9. **終わったら**：Lambda の `TOKEN` を別の値に変えて、リンクを無効にする。
 
 ## 録音のしかた（現地の取りまとめ役への説明用）
 
@@ -159,3 +165,20 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 ## 日本語版（日本語学習者用）
 
 日本語版は別のリポジトリ `voice-experiment-ja` にあります（https://erik1979-dreamgirls.github.io/voice-experiment-ja/）。録音の保存先（AWS の Lambda）は英語版と共通で、話者 J1〜J8・JN と locale=ja-JP の発音評価に対応しています。
+
+## 12回（2週間、1回約60分）の構成
+
+参加者は Day 1〜12 を1日1回ずつ行う（前の回の翌日以降に開く。Day 12 は Day 11 の3日後から）。確認用に日付の制限を外すときは URL に `?test=1` を付ける。
+
+| 日（14日間） | 回 | 内容 | 録音 | 聞き分け |
+| --- | --- | --- | --- | --- |
+| 1 | Day 1 | 事前テスト：単語91、文章「The North Wind and the Sun」、自由発話1 | 93 | ― |
+| 2 | Day 2 | 聞き分け66 → 聞いてまねる51、自由発話2 | 53 | 66 |
+| 3 | Day 3 | アニメーション33、句と文47、自由発話1 | 81 | ― |
+| 4–10 | Day 4–10 | 練習×7：答えつきの聞き分け92 → 聞いてまねる60、自由発話1 | 各61 | 各92 |
+| 11 | Day 11 | 事後テスト：単語24＋まね51＋文15＋文章（事前と同じ）、聞き分け66、アンケート | 91 | 66 |
+| 12–13 | ― | 休み | | |
+| 14 | Day 12 | 保持テスト：Day 11 と同じ | 91 | 66 |
+
+1人あたり録音836（うち自由発話11、各1〜2分）、聞き分け842問。謝礼は1回 ₹1,300（約2,240円）。
+自由発話はファイル名 `1S-talk01` など、文章は `1S-north-wind-pre`／`-post`／`-ret`。どちらも Azure の発音評価はしない（文章は30秒を超えるため）。
