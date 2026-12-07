@@ -168,6 +168,81 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 
 ## 12回（2週間、1回約60分）の構成
 
+参加者は Day 1〜12 を1日1回ずつ行う（前の回の翌日以降に開く。Day 12 は Day 11 の3日後から）。実施は2027年1月12日〜26日。確認用に日付の制限を外すときは URL に `?test=1` を付ける。
+
+| 日（14日間） | 回 | 内容 | 録音 | 聞き分け |
+| --- | --- | --- | --- | --- |
+| 1 | Day 1 | 事前テスト：単語91、文章「The North Wind and the Sun」を9つに区切って音声だけでまねる | 100 | ― |
+| 2 | Day 2 | 聞き分け66、聞き比べ24、聞いてまねる51 | 51 | 90 |
+| 3 | Day 3 | アニメーション33、句と文47 | 80 | ― |
+| 4–10 | Day 4–10 | 調音講座1〜7 → 答えつきの聞き分け46 → 答えつきの聞き比べ24 → 聞いてまねる60 | 各60 | 各70 |
+| 11 | Day 11 | 事後テスト：単語24＋まね21＋文15＋文章9、聞き分け66、聞き比べ24、アンケート | 69 | 90 |
+| 12–13 | ― | 休み | | |
+| 14 | Day 12 | 保持テスト：Day 11 と同じ（アンケートなし） | 69 | 90 |
+
+1人あたり録音789、聞き分け・聞き比べ760問。謝礼は1回 ₹1,300（約2,240円）。
+
+- **調音講座**（Day 4〜10 の最初）：口と舌の模式図と見本の音声で、cart/cat/cut、sheep/ship、caught/cot、子音連結（母音を入れない）、語の強勢、リズムと弱形、イントネーションを1回に1つずつ示す。見た回数を `survey/S1/1Q-lesson1.json` などに保存する。
+- **聞き比べ**：同じ文を、1つの要因（リズム、抑揚、文の強勢、速さ、子音連結への母音挿入、弱形）だけ変えた A・B で聞き、どちらが英語らしいかを選ぶ。文字は出さない。音声は `media/audio/pref/<要因>-<ID>-good|bad.wav`（`tools/make_native_mac.sh` で作る）。
+- 文章は `1L-nw1-pre` など（音声のみ、Azure の評価なし）。
+
+## AWS の設定手順（サイトは GitHub Pages のまま）
+
+サイトは GitHub Pages で配信し、AWS には録音の保存先だけを置く。リージョンはすべて東京（ap-northeast-1）。
+
+1. **録音保存用の S3 バケット**（例：`voice-exp-recordings-kondo`）を作る。
+   - パブリックアクセスをすべてブロック：オン。バージョニング：有効。デフォルト暗号化：SSE-S3
+   - 「アクセス許可」→「CORS」に `aws/s3-cors.json` を貼り、（サイトのドメイン `https://erik1979-dreamgirls.github.io` は記入済み）
+2. **Lambda 関数 `voice-upload-url`** を作る（Python 3.12、「基本的な Lambda アクセス権限で新しいロールを作成」）。
+   - コードエディタでファイル名を `upload_url.py` にして `lambda/upload_url.py` の中身を貼り、Deploy
+   - 「ランタイム設定」→ ハンドラを `upload_url.handler` にする
+   - 「設定」→「環境変数」：`BUCKET`＝手順1のバケット名、`TOKEN`＝長いランダムな文字列（例：`openssl rand -hex 16` の結果）
+   - 「設定」→「アクセス権限」→ 実行ロールを開き、インラインポリシーとして `aws/lambda-policy.json` を追加（`YOUR-RECORDINGS-BUCKET` をバケット名に）
+3. **API Gateway（HTTP API）** を作る。統合＝手順2の Lambda、ルート＝`POST /upload-url`、ステージ＝`$default`（自動デプロイ）。
+   - CORS：Allow origin `https://erik1979-dreamgirls.github.io`、Allow methods `POST`、Allow headers `content-type`
+   - 表示される「呼び出し URL」を控える
+4. **（任意）発音評価**：Lambda `voice-assess` を同じ手順で作る（`lambda/assess.py`、ハンドラ `assess.handler`、タイムアウト30秒）。環境変数は `BUCKET`、`TOKEN`（手順2と同じ値）、`AZURE_SPEECH_KEY`、`AZURE_SPEECH_REGION`。同じ API に `POST /assess` を追加する。
+5. **サイトの設定**：`docs/index.html` の `CONFIG.API_URL` に `<呼び出し URL>/upload-url`、使う場合は `CONFIG.ASSESS_URL` に `<呼び出し URL>/assess` を入れ、commit・push する。TOKEN と Azure のキーはコードに書かない。
+6. **参加者に送るリンク**：`https://erik1979-dreamgirls.github.io/voice-experiment/?t=<TOKEN>&v=5`（S1 だけの画面にするときは `&s=S1`）
+7. **動作確認**：そのリンクで1語録音し、S3 の `raw/S1/`（録音）と `meta/S1/`（記録）にファイルができるか確かめる。インドの家族のスマホ（Android の Chrome、iPhone の Safari）でも試す。
+8. **費用の見張り**：Billing →「Budgets」で月 $5 の予算アラートを設定する。録音は4人で数GB程度。
+9. **終わったら**：Lambda の `TOKEN` を別の値に変えて、リンクを無効にする。
+
+## 録音のしかた（現地の取りまとめ役への説明用）
+
+- 2人1組（話者と補助）で行う。補助が見本を再生し、話者が単語を言う。
+- 静かな部屋で、スマホを口から20〜30cm離す。
+- 見本の再生が終わってから Record を押す（見本の音が録音に入らないように）。
+
+## 見本音声をすぐ入れる（Mac の音声で作る）
+
+Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行するだけで、全項目の見本音声（イギリス英語 Daniel、アメリカ英語 Samantha、ヒンディー語 Lekha、日本語 Kyoko）が `media/audio/` と `media/audio-us/` に WAV で作られる。GitHub Desktop なら「Repository」→「Open in Terminal」で開き、実行後に Commit → Push する。合成音声なので、ネイティブ話者（N1）の録音ができたら同じ名前のファイルで置き換える。
+
+## ネイティブの見本音声
+
+「♪ Listen」で流れる見本は、`media/audio/<語彙>.wav` → `.mp3` → ブラウザの読み上げ、の順で探して再生する。ネイティブの見本は次のどちらかで用意する。
+
+### 方法1：ネイティブ話者に録音サイトで録ってもらう（研究におすすめ）
+
+1. トップ画面の下の「Model voice · native speaker」にある N1 のカードから録音する。ネイティブ話者に渡すときは、リンク `https://<サイトのドメイン>/?t=<TOKEN>&s=N1` を使うと、N1 のカードだけが出る。
+2. 27の語彙を1回ずつ録音する。品質スコアと発音スコアも出るので、取り直しもできる。録音は `raw/N1/0N-stop.wav` のように保存される。
+3. 録り終えたら、`bash tools/copy_native_to_site.sh <録音用バケット> <サイト用バケット>` で、サイトの `media/audio/stop.wav` などにコピーする。CloudFront で `/media/audio/*` を無効化する。
+4. ネイティブ話者にも同意書（録音、公開、外部サービスでの処理）と謝礼が必要。
+
+### 方法2：Azure の音声合成で作る（すぐ用意できる代わりの方法）
+
+1. `AZURE_SPEECH_KEY` と `AZURE_SPEECH_REGION` を設定し、`python3 tools/make_native_tts.py` を実行する。
+2. `docs/media/audio/` に `stop.mp3` などができるので、サイト用バケットの `media/audio/` にアップロードする。
+3. 合成音声なので、公開ページでは「合成音声（Azure Neural TTS, en-GB）」と明記する。
+
+両方ある場合は、ネイティブ話者の録音（.wav）が優先される。
+
+## 日本語版（日本語学習者用）
+
+日本語版は別のリポジトリ `voice-experiment-ja` にあります（https://erik1979-dreamgirls.github.io/voice-experiment-ja/）。録音の保存先（AWS の Lambda）は英語版と共通で、話者 J1〜J8・JN と locale=ja-JP の発音評価に対応しています。
+
+## 12回（2週間、1回約60分）の構成
+
 参加者は Day 1〜12 を1日1回ずつ行う（前の回の翌日以降に開く。Day 12 は Day 11 の3日後から）。確認用に日付の制限を外すときは URL に `?test=1` を付ける。
 
 | 日（14日間） | 回 | 内容 | 録音 | 聞き分け |

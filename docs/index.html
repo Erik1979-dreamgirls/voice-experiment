@@ -57,6 +57,16 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .anim svg{width:100%;height:100%;display:block}
 .chip{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--muted)}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.lessonGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.lpanel{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#fff}
+.lpanel .views{display:flex;gap:6px;justify-content:center}
+.lpanel .anim{width:120px;height:110px}
+.lpanel .lab{font-size:22px;font-weight:700;margin:6px 0 2px}
+.lpanel .note{font-size:14px;color:var(--muted);min-height:2.6em}
+.lpanel.played{border-color:#2f7d4f}
+.dots{display:flex;gap:8px;justify-content:center;align-items:center;height:110px}
+.dots i{display:block;border-radius:50%;background:var(--accent)}
+.arrow{font-size:72px;line-height:110px;color:var(--accent)}
 .q{display:flex;flex-direction:column;gap:6px;margin:0 0 18px;border:0;padding:0}
 .q legend,.q>label:first-child{font-weight:600;margin-bottom:4px;padding:0}
 fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
@@ -160,8 +170,8 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 
 <div id="percIntro" class="card" style="margin-top:16px">
 <span class="badge">STEP 3 · Listening test · 知覚実験（ar・i・o）</span>
-<h2 style="margin-top:12px">Listen and choose</h2>
-<ul style="margin:0 0 12px;padding-left:20px">
+<h2 id="percIntroTitle" style="margin-top:12px">Listen and choose</h2>
+<ul id="percIntroList" style="margin:0 0 12px;padding-left:20px">
 <li><b>Words.</b> You hear one word. Choose the word you heard (for example <i>cart</i> or <i>cat</i>, <i>sheep</i> or <i>ship</i>, <i>caught</i> or <i>cot</i>).</li>
 <li><b>Word stress.</b> You hear a word such as <i>photography</i>. Choose the strongest part (<i>pho · TO · gra · phy</i>).</li>
 <li><b>Intonation.</b> You hear a sentence such as <i>You're coming</i>. Choose question (voice goes up ↗) or statement (voice goes down ↘).</li>
@@ -190,6 +200,24 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <p id="percSaved" class="muted"></p>
 <div class="stats" id="percStats"></div>
 <button id="percBack" class="primary" type="button">Back to speakers</button>
+</div>
+</section>
+
+<section id="lesson" hidden>
+<div class="row between" style="margin:16px 0 12px">
+<button id="lessonHome" type="button">← Speakers</button>
+<span id="lessonPage" class="muted"></span>
+</div>
+<div class="card">
+<span id="lessonBadge" class="badge"></span>
+<h2 id="lessonTitle" style="margin-top:12px"></h2>
+<p id="lessonTip" class="muted" style="margin:4px 0 0"></p>
+<div id="lessonPanels" class="lessonGrid"></div>
+<p id="lessonMsg" class="muted" style="text-align:center"></p>
+<div class="row between">
+<button id="lessonPrev" type="button">◀ Back</button>
+<button id="lessonNext" class="primary" type="button">Next ▶</button>
+</div>
 </div>
 </section>
 
@@ -415,40 +443,34 @@ const STEP_LISTS = {
 };
 /* ===== 12回（14日間、1回約60分）の構成 ===== */
 const idOf = w => w.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-/* 標準の文章（IPA の音声記述で使われる寓話。Day 1・事後・保持で読む） */
-const PASSAGE = "The North Wind and the Sun were disputing which was the stronger, when a traveller came along wrapped in a warm cloak. They agreed that the one who first succeeded in making the traveller take his cloak off should be considered stronger than the other. Then the North Wind blew as hard as he could, but the more he blew the more closely did the traveller fold his cloak around him; and at last the North Wind gave up the attempt. Then the Sun shone out warmly, and immediately the traveller took off his cloak. And so the North Wind was obliged to confess that the Sun was the stronger of the two.";
-const passageItem = (sfx, lbl) => ({ step: lbl, p: "S", id: "north-wind-" + sfx, word: PASSAGE, target: "passage · The North Wind and the Sun", vid: "", long: true, noAssess: true });  // 30秒を超えるので Azure の発音評価はしない
-/* 自由発話の題（1〜2分）。ファイル名は S パターン（例 1S-talk01）、発音評価はしない */
-const TALKS = [
-  "Introduce yourself and your family.",
-  "Describe your home and the area where you live.",
-  "Talk about your best friend. How did you meet?",
-  "Talk about your favourite food. How is it made?",
-  "Describe a typical day for you, from morning to night.",
-  "Talk about a festival you enjoy. What do people do?",
-  "Describe a trip or a place you have visited.",
-  "Talk about your school, college or work.",
-  "Describe a film, TV show or song you like, and why.",
-  "What would you like to do next year?",
-  "Tell a story about something funny or surprising that happened to you."
+/* 標準の文章（IPA の音声記述で使われる寓話）：文字は見せず、9つに区切って音声だけを聞いてまねる（Day 1・事後・保持） */
+const PASSAGE_PARTS = [
+  "The North Wind and the Sun were disputing which was the stronger,",
+  "when a traveller came along wrapped in a warm cloak.",
+  "They agreed that the one who first succeeded in making the traveller take his cloak off",
+  "should be considered stronger than the other.",
+  "Then the North Wind blew as hard as he could,",
+  "but the more he blew the more closely did the traveller fold his cloak around him;",
+  "and at last the North Wind gave up the attempt.",
+  "Then the Sun shone out warmly, and immediately the traveller took off his cloak.",
+  "And so the North Wind was obliged to confess that the Sun was the stronger of the two."
 ];
-const talkItem = (n, lbl) => ({ step: lbl, p: "S", free: true, noAssess: true, id: "talk" + String(n).padStart(2, "0"), word: TALKS[n - 1], target: "free talk · 1–2 minutes", vid: "" });
-/* 事後テスト（Day 11）と保持テスト（Day 12）：事前テストと同じ内容
-   単語24（Day 1 と同じ子音連結11＋多音節13、文字のみ）＋聞いてまねる51（Day 2 と同じ）＋文15（Day 3 と同じ）＋文章 */
+const passageItems = (sfx, lbl) => PASSAGE_PARTS.map((text, i) => ({ step: lbl, p: "L", id: `nw${i + 1}-${sfx}`, audio: `nw${i + 1}`, word: text,
+  target: `passage ${i + 1}/9 · The North Wind and the Sun · listen and repeat`, vid: "", noAssess: true }));  // 120字・30秒の上限があるので Azure の評価はしない
+/* 事後テスト（Day 11）と保持テスト（Day 12）
+   単語24（Day 1 と同じ、文字のみ）＋聞いてまねる21（Day 2 の対立語14・r 4・強勢3）＋文15（Day 3 と同じ）＋文章9（音声のみ） */
 const TEST_WORDS = [...CLUSTERS, ...SYLLABLES];
+const L_TARGETS = STEP_LISTS[4].filter(t => t.choices || t.accent || /^word stress/.test(t.target));
 const testList = (sfx, lbl) => [
   ...TEST_WORDS.map(([w, target]) => ({ step: lbl, p: "A", id: idOf(w) + "-" + sfx, word: w, target: lbl.split(" · ")[1].toLowerCase() + " · " + target, vid: "" })),
-  ...STEP_LISTS[4].map(t => ({ ...t, step: lbl, id: idOf(t.id || t.word) + "-" + sfx })),
+  ...L_TARGETS.map(t => ({ ...t, step: lbl, id: idOf(t.id || t.word) + "-" + sfx })),
   ...SENTENCES.map(([id, text, target]) => ({ step: lbl, p: "S", id: id + "-" + sfx, word: text, target, vid: "" })),
-  passageItem(sfx, lbl)
+  ...passageItems(sfx, lbl)
 ];
 STEP_LISTS.post = testList("post", "Day 11 · Post-test");
 STEP_LISTS.ret  = testList("ret",  "Day 12 · Retention test");
-/* Day 1〜3 の文章と自由発話 */
-STEP_LISTS.x1 = [passageItem("pre", "Day 1 · Passage and talk"), talkItem(1, "Day 1 · Passage and talk")];
-STEP_LISTS.x2 = [talkItem(2, "Day 2 · Free talk"), talkItem(3, "Day 2 · Free talk")];
-STEP_LISTS.x3 = [talkItem(4, "Day 3 · Free talk")];
-/* 練習（Day 4–10、7回）：聞いてまねる60項目＋自由発話1。日ごとに語を入れ替える */
+STEP_LISTS.x1 = passageItems("pre", "Day 1 · Passage");
+/* 練習（Day 4–10、7回）：調音講座 → 答えつきの聞き分け46 → 聞き比べ24（答えつき）→ 聞いてまねる60。日ごとに語を入れ替える */
 const PRACTICE_N = 7;
 const PR_CONTRAST = ["sheep","ship","seat","sit","caught","cot","stalk","stock","cart","cat","cut","heart","hat","hut","park","pack","march","much","beat","bit","feel","fill"];
 const PR_STRESS = ["photograph","photography","photographic","economy","economic","comfortable","competition","information","education","decision","television","possible","curious","glamorous"];
@@ -463,17 +485,17 @@ for (let n = 1; n <= PRACTICE_N; n++) {
     ...pick(PR_PHRASES, 10, (n - 1) * 10).map(([w, target]) => ({ step: lbl, p: "B", id: idOf(w) + "-t" + n, word: w, target: "practice · " + target, vid: "" })),
     ...pick(SENTENCES, 6, (n - 1) * 6).map(([id, text, target]) => ({ step: lbl, p: "B", id: id + "-t" + n, audio: id, word: text, target: "practice · " + target, vid: "" }))
   ];
-  STEP_LISTS["x" + (n + 3)] = [talkItem(n + 4, lbl)];
 }
-/* 1日分の内容。rec = 録音のリスト、perc = 聞き分け、survey = アンケート */
+/* 1日分の内容。rec = 録音、perc = 聞き分け（pf… = 聞き比べ）、lesson = 調音講座、survey = アンケート */
 const DAY_PAY_INR = 1300;   // 1回あたりの謝礼（約2,240円）
 const DAYS = [
-  { day: 1,  title: "Pre-test · Words, passage, talk",      parts: [{ rec: 1 }, { rec: "x1" }] },
-  { day: 2,  title: "Pre-test · Listening and imitation",  parts: [{ perc: "pre" }, { rec: 4 }, { rec: "x2" }] },
-  { day: 3,  title: "Animations · Phrases and sentences",   parts: [{ rec: 2 }, { rec: 5 }, { rec: "x3" }] },
-  ...Array.from({ length: PRACTICE_N }, (_, i) => ({ day: i + 4, title: `Practice ${i + 1}`, parts: [{ perc: "t" + (i + 1) }, { rec: "t" + (i + 1) }, { rec: "x" + (i + 4) }] })),
-  { day: 11, title: "Post-test and survey",                parts: [{ rec: "post" }, { perc: "post" }, { survey: true }] },
-  { day: 12, title: "Retention test (3+ days after Day 11)", parts: [{ rec: "ret" }, { perc: "ret" }], gapAfter: { day: 11, days: 3 } }
+  { day: 1,  title: "Pre-test · Words and passage",          parts: [{ rec: 1 }, { rec: "x1" }] },
+  { day: 2,  title: "Pre-test · Listening and imitation",    parts: [{ perc: "pre" }, { perc: "pfpre" }, { rec: 4 }] },
+  { day: 3,  title: "Animations · Phrases and sentences",    parts: [{ rec: 2 }, { rec: 5 }] },
+  ...Array.from({ length: PRACTICE_N }, (_, i) => ({ day: i + 4, title: `Lesson ${i + 1} and practice`,
+    parts: [{ lesson: i + 1 }, { perc: "t" + (i + 1) }, { perc: "pft" + (i + 1) }, { rec: "t" + (i + 1) }] })),
+  { day: 11, title: "Post-test and survey",                  parts: [{ rec: "post" }, { perc: "post" }, { perc: "pfpost" }, { survey: true }] },
+  { day: 12, title: "Retention test (3+ days after Day 11)", parts: [{ rec: "ret" }, { perc: "ret" }, { perc: "pfret" }], gapAfter: { day: 11, days: 3 } }
 ];
 const REC_KEYS = DAYS.flatMap(d => d.parts.filter(x => x.rec !== undefined).map(x => x.rec));
 const TRIALS = STEP_LISTS[1];
@@ -518,7 +540,7 @@ const doneSet = sp => new Set(store.get("done_" + sp.code) || []);
 const slug = w => w.toLowerCase().replace(/[^a-z]+/g, "-");
 const fileName = (sp, t) => `${sp.exp}${t.p}-${t.id || slug(t.word)}`;
 
-function show(id){ for (const s of ["start","session","done","scores","perc","survey"]) $(s).hidden = s !== id; window.scrollTo(0, 0); }
+function show(id){ for (const s of ["start","session","done","scores","perc","survey","lesson"]) $(s).hidden = s !== id; window.scrollTo(0, 0); }
 const results = sp => store.get("res_" + sp.code) || {};
 let lastResult = null, backToScores = false;
 
@@ -675,6 +697,7 @@ function partDone(sp, x){
   if (x.rec !== undefined) return countDone(sp, listFor(sp, x.rec)) >= listFor(sp, x.rec).length;
   if (x.perc) return percStateOf(sp, x.perc).answers.length >= percTrials(sp, x.perc).length;
   if (x.survey) return !!store.get("survey_" + sp.code);
+  if (x.lesson) return !!store.get(`lesson_${sp.code}_${x.lesson}`);
   return true;
 }
 const dayDone = (sp, d) => d.parts.every(x => partDone(sp, x));
@@ -705,6 +728,7 @@ function runDay(sp, d){
   if (x.rec !== undefined) { step = x.rec; startSession(sp); }
   else if (x.perc) startPerc(sp, x.perc);
   else if (x.survey) showSurvey(sp);
+  else if (x.lesson) startLesson(sp, x.lesson);
 }
 function continueDay(){ if (DAY) runDay(speaker, DAY); else renderStart(); }
 function finishDay(){
@@ -732,8 +756,8 @@ function renderScores(){
   TR = listFor(speaker);
   const sp = speaker, res = results(sp), d = doneSet(sp), filter = $("scoreFilter").value;
   const scored = TR.map(t => res[fileName(sp, t)]).filter(Boolean);
-  const LBL = k => ({ 1: "D1 · STEP 1", x1: "D1 · Passage & talk", 4: "D2 · STEP 4", x2: "D2 · Talk", 2: "D3 · STEP 2", 5: "D3 · STEP 5", x3: "D3 · Talk", post: "D11 · Post", ret: "D12 · Retention" }[k]
-    || (String(k)[0] === "x" ? "D" + String(k).slice(1) + " · Talk" : "D" + (Number(String(k).slice(1)) + 3) + " · Practice " + String(k).slice(1)));
+  const LBL = k => ({ 1: "D1 · STEP 1", x1: "D1 · Passage", 4: "D2 · STEP 4", 2: "D3 · STEP 2", 5: "D3 · STEP 5", post: "D11 · Post", ret: "D12 · Retention" }[k]
+    || "D" + (Number(String(k).slice(1)) + 3) + " · Practice " + String(k).slice(1));
   $("scoresTitle").textContent = sp.native ? `Scores · ${sp.code} (${sp.label})` : `Scores · ${sp.code} (${sp.label}) · ${LBL(step)}`;
   const ss = $("scoresSteps"); ss.textContent = "";
   if (!sp.native) { const sel = document.createElement("select");
@@ -861,12 +885,21 @@ const SEG = {
   p:    { tip:[150,102], blade:[128,96],  dor:[100,92],  gap:0,  round:0, jaw:0,  mw:40, mh:0,  teeth:0, tt:0 },
   l:    { tip:[162,74],  blade:[142,88],  dor:[100,100], gap:7,  round:0, jaw:3,  mw:44, mh:13, teeth:1, tt:1 },
   r:    { tip:[147,80],  blade:[134,78],  dor:[106,86],  gap:4,  round:6, jaw:2,  mw:28, mh:11, teeth:0, tt:0 },
-  V:    { tip:[148,114], blade:[126,112], dor:[96,104],  gap:16, round:0, jaw:10, mw:46, mh:26, teeth:0, tt:0 }
+  V:    { tip:[148,114], blade:[126,112], dor:[96,104],  gap:16, round:0, jaw:10, mw:46, mh:26, teeth:0, tt:0 },
+  /* 調音講座の母音（模式図） */
+  aa:   { tip:[146,122], blade:[124,118], dor:[90,96],   gap:18, round:0, jaw:12, mw:46, mh:30, teeth:0, tt:0 },  // /ɑː/ cart：大きく開け、舌は低く後ろ
+  ae:   { tip:[156,112], blade:[136,104], dor:[106,108], gap:16, round:0, jaw:11, mw:58, mh:24, teeth:1, tt:0 },  // /æ/ cat：唇を横に、舌は低く前
+  uh:   { tip:[149,114], blade:[128,108], dor:[100,100], gap:11, round:0, jaw:6,  mw:42, mh:15, teeth:0, tt:0 },  // /ʌ/ cut：半分開け、力を抜く
+  ii:   { tip:[156,102], blade:[142,86],  dor:[110,92],  gap:4,  round:0, jaw:1,  mw:60, mh:6,  teeth:1, tt:0 },  // /iː/ sheep：唇を横に引き、舌は高く前
+  ih:   { tip:[153,106], blade:[138,94],  dor:[106,97],  gap:7,  round:0, jaw:3,  mw:50, mh:9,  teeth:1, tt:0 },  // /ɪ/ ship：少し低く、ゆるめる
+  oo:   { tip:[146,116], blade:[124,110], dor:[90,92],   gap:10, round:9, jaw:6,  mw:22, mh:18, teeth:0, tt:0 },  // /ɔː/ caught：唇を丸めて前へ
+  o:    { tip:[146,122], blade:[124,118], dor:[90,100],  gap:16, round:4, jaw:11, mw:32, mh:26, teeth:0, tt:0 },  // /ɒ/ cot：あごを下げ、軽く丸める
+  schwa:{ tip:[150,110], blade:[128,104], dor:[100,100], gap:9,  round:0, jaw:4,  mw:42, mh:11, teeth:0, tt:0 }   // /ə/ 弱い母音
 };
 const SEG_OF = { stamp:["s","t","V"], stop:["s","t","V"], test:["t","V","s","t"], fast:["V","s","t"],
   string:["s","t","r","V"], strong:["s","t","r","V"], spoon:["s","p","V"], slide:["s","l","V"],
   plate:["p","l","V"], splash:["s","p","l","V"], spray:["s","p","r","V"] };
-const SEG_NAME = { s:"/s/", t:"/t/", p:"/p/", l:"/l/", r:"/r/", V:"vowel" };
+const SEG_NAME = { s:"/s/", t:"/t/", p:"/p/", l:"/l/", r:"/r/", V:"vowel", schwa:"/ə/" };
 const mixSeg = (a, b, u) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, i) => v + (b[k][i] - v) * u) : a[k] + (b[k] - a[k]) * u; return o; };
 function sideSVG(k){
   const [tx,ty] = k.tip, [bx,by] = k.blade, [dx,dy] = k.dor, j = k.jaw;
@@ -1063,13 +1096,53 @@ const percCache = {};
 let percPhase = "pre";   // "pre" = Day 2、"t1"〜"t7" = 練習、"post" = Day 11、"ret" = Day 12
 const percKey = (sp, ph = percPhase) => (ph === "pre" ? "perc_" : "perc" + ph + "_") + sp.code;
 const percStateOf = (sp, ph) => store.get(percKey(sp, ph)) || { answers: [] };
-const percTrials = (sp, ph = percPhase) => ph.startsWith("t") ? percTrialsTrain(sp, ph) : percTrialsPre(sp, ph);
-const isTrain = (ph = percPhase) => ph.startsWith("t");
+const percTrials = (sp, ph = percPhase) => ph.startsWith("pf") ? prefTrials(sp, ph) : ph.startsWith("t") ? percTrialsTrain(sp, ph) : percTrialsPre(sp, ph);
+/* ===== 聞き比べ「どちらが英語らしく聞こえるか」：1つの要因だけを変えた A・B（文字は出さない） =====
+   音声は media/audio/pref/<要因>-<ID>-good|bad.wav（tools/make_native_mac.sh で作る）。ない場合はブラウザの読み上げで近似する */
+const PREF_ITEMS = [
+  ["rhythm", "s01", "She must have bought a new car."], ["rhythm", "s02", "You should have gone to the station."],
+  ["rhythm", "s05", "We would have done the test faster."], ["rhythm", "s07", "It will rain tomorrow."],
+  ["intonation", "s14", "You're coming?"], ["intonation", "s15", "Where are you going?"],
+  ["intonation", "s09", "She may not come to the party."], ["intonation", "s06", "Stop the cart near the park."],
+  ["stress", "car", "She didn't take the car."], ["stress", "station", "You should have gone to the station."],
+  ["stress", "park", "We can't park the car here."], ["stress", "tv", "He might have seen the picture on television."],
+  ["rate", "s03", "It could have been a big decision."], ["rate", "s09", "She may not come to the party."],
+  ["rate", "s10", "We can't park the car here."], ["rate", "s06", "Stop the cart near the park."],
+  ["vowel", "stop", "stop"], ["vowel", "string", "string"], ["vowel", "splash", "splash"], ["vowel", "spray", "spray"],
+  ["weak", "must", "must have bought"], ["weak", "should", "should have gone"], ["weak", "could", "could have been"], ["weak", "would", "would have done"]
+];
+const PREF_NAME = { rhythm: "Rhythm (even vs stress-timed)", intonation: "Intonation (flat vs natural)", stress: "Sentence stress (wrong vs right word)",
+  rate: "Speaking rate (slow vs natural)", vowel: "Extra vowel in a cluster (s-u-top vs stop)", weak: "Weak forms (must HAVE vs must've)" };
+const prefCache = {};
+function prefTrials(sp, ph){
+  const key = sp.code + ph; if (prefCache[key]) return prefCache[key];
+  const rnd = seeded("pref-" + ph + "-" + sp.code);
+  const list = PREF_ITEMS.map(([factor, id, text]) => {
+    const goodFirst = rnd() < .5;
+    return { task: "pref", contrast: factor, target: `${factor}-${id}`, say: text, accent: "GB",
+      order: goodFirst ? ["good", "bad"] : ["bad", "good"], options: ["A", "B"],
+      labels: { A: "A sounds better", B: "B sounds better" }, answer: goodFirst ? "A" : "B" };
+  });
+  return (prefCache[key] = shuffle(list, rnd));
+}
+/* ブラウザ読み上げでの近似（音声ファイルがないときだけ） */
+function prefFallback(t, version){
+  const text = t.say, f = t.contrast;
+  if (version === "good") return { text, rate: .9 };
+  if (f === "rhythm") return { text: text.replace(/[.?]$/, "").split(" ").join(", "), rate: .9 };
+  if (f === "intonation") return { text: text.replace(/[?.]$/, ""), rate: .9, pitch: .6 };
+  if (f === "stress") return { text: text.replace(/\b(the|to|on)\b/i, m => m.toUpperCase() + ","), rate: .9 };
+  if (f === "rate") return { text, rate: .45 };
+  if (f === "vowel") return { text: text.replace(/^s/, "suh "), rate: .9 };
+  if (f === "weak") return { text: text.replace("have", ", HAVE,"), rate: .9 };
+  return { text, rate: .9 };
+}
+const isTrain = (ph = percPhase) => /^(t|pft)\d/.test(ph);
 const percCacheT = {};
-function percTrialsTrain(sp, ph){   // 練習：ar・i・o から各8問、強勢6問、イントネーション8問（46問）を2周、計92問。答えを表示
+function percTrialsTrain(sp, ph){   // 練習：ar・i・o から各8問、強勢6問、イントネーション8問（46問）。答えを表示
   const key = sp.code + ph; if (percCacheT[key]) return percCacheT[key];
   const full = percTrialsPre(sp, "pre"), rnd = seeded("train-" + ph + "-" + sp.code), all = [];
-  for (let round = 0; round < 2; round++) {
+  for (let round = 0; round < 1; round++) {
     const out = [];
     for (const c of ["ar-a", "ar-u", "i", "o", "stress", "into"])
       out.push(...shuffle(full.filter(t => t.contrast === c), rnd).slice(0, 8));
@@ -1104,7 +1177,35 @@ function percTrialsPre(sp, ph = "pre"){
 const percState = sp => percStateOf(sp, percPhase);
 let percT0 = 0, percPlaysN = 0;
 
-function playStim(t){
+function playOne(files, fb, onEnd){   // ファイルを順に試し、なければ読み上げ。終わったら onEnd
+  let k = 0, done = false;
+  const tryNext = () => {
+    if (done) return;
+    if (k >= files.length) { done = true;
+      if (!("speechSynthesis" in window)) { onEnd && onEnd(); return; }
+      const u = new SpeechSynthesisUtterance(fb.text); u.lang = "en-GB"; u.rate = fb.rate || .9; if (fb.pitch) u.pitch = fb.pitch;
+      const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.replace("_", "-").startsWith("en-GB")); if (v) u.voice = v;
+      u.onend = () => onEnd && onEnd(); speechSynthesis.speak(u); return; }
+    const a = new Audio(files[k++]); sample = a;
+    let failed = false;
+    const fail = () => { if (!failed) { failed = true; tryNext(); } };
+    a.onerror = fail; a.onended = () => onEnd && onEnd();
+    a.play().then(() => { done = true; }).catch(fail);
+  };
+  tryNext();
+}
+function playPref(t, only){   // 聞き比べ：A → 0.8秒 → B。only = "good" / "bad" なら片方だけ
+  if (sample) sample.pause();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  const fileOf = v => ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + "audio/pref/" + t.target + "-" + v + "." + x);
+  const seq = only ? [only] : t.order;
+  const next = i => { if (i >= seq.length) return;
+    if (!only) $("percPlays").textContent = (i === 0 ? "▶ A" : "▶ B") + " · " + $("percPlays").textContent.replace(/^▶ [AB] · /, "");
+    playOne(fileOf(seq[i]), prefFallback(t, seq[i]), () => setTimeout(() => next(i + 1), 800)); };
+  next(0);
+}
+function playStim(t, only){
+  if (t.task === "pref") { playPref(t, only); return; }
   const files = t.accent === "US"
     ? ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + "audio-us/" + t.target + "." + x)
     : ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + "audio/" + t.target + "." + x);
@@ -1124,12 +1225,22 @@ function playStim(t){
   tryNext();
 }
 
+const PERC_INTRO_HTML = $("percIntroList").innerHTML;
 function startPerc(sp, phase = "pre"){
   speaker = sp; percPhase = phase;
   document.querySelector("#percIntro .badge").textContent = {
     pre: "Day 2 · Listening test · 聞き分けテスト（事前）", post: "Day 11 · Post-test · Listening · 聞き分け（事後）",
-    ret: "Day 12 · Retention test · Listening · 聞き分け（保持）" }[phase] || `Day ${Number(phase.slice(1)) + 3} · Practice ${phase.slice(1)} · Listening with answers · 答えつきの聞き分け練習`;
-  $("maxPlays").textContent = MAX_PLAYS;
+    ret: "Day 12 · Retention test · Listening · 聞き分け（保持）",
+    pfpre: "Day 2 · Which sounds better? · 聞き比べ（事前）", pfpost: "Day 11 · Which sounds better? · 聞き比べ（事後）",
+    pfret: "Day 12 · Which sounds better? · 聞き比べ（保持）" }[phase]
+    || (phase.startsWith("pft") ? `Day ${Number(phase.slice(3)) + 3} · Practice ${phase.slice(3)} · Which sounds better? (with answers) · 聞き比べ練習`
+    : `Day ${Number(phase.slice(1)) + 3} · Practice ${phase.slice(1)} · Listening with answers · 答えつきの聞き分け練習`);
+  const pf = phase.startsWith("pf");
+  $("percIntroTitle").textContent = pf ? "Which sounds better?" : "Listen and choose";
+  if (pf) $("percIntroList").innerHTML = "<li>You hear the same word or sentence twice, <b>A</b> and then <b>B</b>. Only one thing is different: the rhythm, the melody, the strong word, the speed, an extra vowel, or how small words are said.</li><li>Choose the one that sounds <b>more like natural, clear English</b>. There is no text; just listen.</li>" + (isTrain(phase) ? "<li>After you answer, the better one is played again so you can copy it.</li>" : "") + "<li>Each pair can be played up to <span>" + MAX_PLAYS + "</span> times.</li>";
+  else $("percIntroList").innerHTML = PERC_INTRO_HTML;
+  if ($("maxPlays")) $("maxPlays").textContent = MAX_PLAYS;
+  if ($("maxPlays")) $("maxPlays").textContent = MAX_PLAYS;
   const st = percState(sp), list = percTrials(sp);
   show("perc");
   $("percDone").hidden = true;
@@ -1151,7 +1262,8 @@ function renderPercTrial(){
     id: ["Which word did you hear?", "Press Play, then choose the word you heard."],
     stress: ["Word stress", "Press Play. Which part of the word is strongest?"],
     into: ["Intonation", "Press Play. Is it a question (voice goes up) or a statement (voice goes down)?"],
-    r: ["R sound or not?", "Press Play. Did you hear an R sound at the end?"] }[t.task];
+    r: ["R sound or not?", "Press Play. Did you hear an R sound at the end?"],
+    pref: ["Which sounds better?", "Press Play to hear A, then B. Which sounds more like natural, clear English?"] }[t.task];
   $("percBadge").textContent = ({ post: "Post-test · ", ret: "Retention · " }[percPhase] || (isTrain() ? "Practice · " : "")) + TXT[0];
   $("percQ").textContent = TXT[1];
   $("percWord").hidden = !(t.task === "r" || t.show); $("percWord").textContent = t.show || t.target;
@@ -1190,7 +1302,7 @@ function answerPerc(t, choice){
     const right = t.answer !== undefined ? t.answer : t.task === "id" ? t.target : (t.accent === "US" ? "r" : "no-r");
     for (const b of $("percChoices").children) if (b.firstChild.textContent === label(right)) b.style.outline = "3px solid #2f7d4f";
     $("percPlays").textContent = correct ? "✓ Correct" : "✗ The answer is: " + label(right);
-    setTimeout(() => playStim(t), 300); wait = 2200;
+    setTimeout(() => playStim(t, t.task === "pref" ? "good" : undefined), 300); wait = t.task === "pref" ? 4200 : 2200;
   }
   if (st.answers.length >= percTrials(speaker).length) setTimeout(finishPerc, isTrain() ? wait : 0);
   else setTimeout(renderPercTrial, wait);
@@ -1201,7 +1313,7 @@ async function finishPerc(){
   $("percBar").style.width = "100%"; $("percProgress").textContent = `${speaker.code} · done`;
   const pct = list => list.length ? Math.round(100 * list.filter(x => x.correct).length / list.length) + "%" : "–";
   const rt = list => list.length ? (list.reduce((s, x) => s + x.rt_ms, 0) / list.length / 1000).toFixed(1) + " s" : "–";
-  const rows = [["All", a], ["ar vs a (cart–cat)", a.filter(x => x.contrast === "ar-a")], ["ar vs u (cart–cut)", a.filter(x => x.contrast === "ar-u")], ["ee vs i (sheep–ship)", a.filter(x => x.contrast === "i")], ["or vs o (caught–cot)", a.filter(x => x.contrast === "o")], ["Word stress (PHOtograph)", a.filter(x => x.contrast === "stress")], ["Intonation (↗ / ↘)", a.filter(x => x.contrast === "into")], ["R sound (car)", a.filter(x => x.contrast === "rhotic")]].filter(([n, l]) => n === "All" || l.length);
+  const rows = [["All", a], ["ar vs a (cart–cat)", a.filter(x => x.contrast === "ar-a")], ["ar vs u (cart–cut)", a.filter(x => x.contrast === "ar-u")], ["ee vs i (sheep–ship)", a.filter(x => x.contrast === "i")], ["or vs o (caught–cot)", a.filter(x => x.contrast === "o")], ["Word stress (PHOtograph)", a.filter(x => x.contrast === "stress")], ["Intonation (↗ / ↘)", a.filter(x => x.contrast === "into")], ["R sound (car)", a.filter(x => x.contrast === "rhotic")], ...Object.entries(PREF_NAME).map(([k, n]) => [n, a.filter(x => x.contrast === k)])].filter(([n, l]) => n === "All" || l.length);
   const box = $("percStats"); box.textContent = "";
   for (const [name, list] of rows) {
     const d = document.createElement("div"); d.className = "card stat";
@@ -1219,7 +1331,7 @@ async function finishPerc(){
       body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: name, kind: "json" }) });
     if (!r.ok) throw new Error("server " + r.status);
     const { url } = await r.json();
-    const body = JSON.stringify({ speaker: speaker.code, exp: speaker.exp, test: { pre: "pre-test", post: "post-test", ret: "retention-test" }[percPhase] || "practice-" + percPhase, answers: a }, null, 1);
+    const body = JSON.stringify({ speaker: speaker.code, exp: speaker.exp, test: { pre: "pre-test", post: "post-test", ret: "retention-test", pfpre: "preference-pre", pfpost: "preference-post", pfret: "preference-retention" }[percPhase] || "practice-" + percPhase, answers: a }, null, 1);
     const put = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body });
     if (!put.ok) throw new Error("upload " + put.status);
     st.saved = true; store.set(percKey(speaker), st);
@@ -1228,6 +1340,118 @@ async function finishPerc(){
 }
 $("percHome").onclick = () => { DAY = null; renderStart(); };
 $("percBack").onclick = () => DAY ? continueDay() : renderStart();
+
+
+/* ===== 調音講座（Day 4〜10 の最初、約5〜8分）：口と舌の動き（模式図）と見本の音声で「どう言えば英語らしいか」を示す =====
+   panel: pose = 母音の形、segs = 音のつながり、dots = 音節の強さ（大きい丸が強い）、arrow = 声の上がり下がり。
+   audio を指定しない語は media/audio/<語>.wav、音声がなければブラウザの読み上げ */
+const LESSONS = [
+  { title: "cart · cat · cut", tip: "Three different vowels. Watch the mouth, press ▶ and listen. Then say each word yourself.", cards: [
+    [{ lab: "/ɑː/ cart", word: "cart", pose: "aa", note: "Open wide. Tongue low and back. Long." },
+     { lab: "/æ/ cat", word: "cat", pose: "ae", note: "Open. Lips spread. Tongue low and front. Short." },
+     { lab: "/ʌ/ cut", word: "cut", pose: "uh", note: "Half open. Relaxed. Short." }],
+    [{ lab: "heart", word: "heart", pose: "aa", note: "/ɑː/ long" }, { lab: "hat", word: "hat", pose: "ae", note: "/æ/ spread" }, { lab: "hut", word: "hut", pose: "uh", note: "/ʌ/ relaxed" }],
+    [{ lab: "park", word: "park", pose: "aa", note: "/ɑː/" }, { lab: "pack", word: "pack", pose: "ae", note: "/æ/" }, { lab: "much", word: "much", pose: "uh", note: "/ʌ/" }]] },
+  { title: "sheep · ship", tip: "Long /iː/ and short /ɪ/ are different vowels, not only different lengths.", cards: [
+    [{ lab: "/iː/ sheep", word: "sheep", pose: "ii", note: "Lips pulled to the sides. Tongue high and front. Tense and long." },
+     { lab: "/ɪ/ ship", word: "ship", pose: "ih", note: "A little lower. Relaxed. Short." }],
+    [{ lab: "seat", word: "seat", pose: "ii", note: "/iː/" }, { lab: "sit", word: "sit", pose: "ih", note: "/ɪ/" }],
+    [{ lab: "feel", word: "feel", pose: "ii", note: "/iː/" }, { lab: "fill", word: "fill", pose: "ih", note: "/ɪ/" }]] },
+  { title: "caught · cot", tip: "Both vowels are made at the back. The lips make the difference.", cards: [
+    [{ lab: "/ɔː/ caught", word: "caught", pose: "oo", note: "Lips round and pushed forward. Long. No R sound." },
+     { lab: "/ɒ/ cot", word: "cot", pose: "o", note: "Jaw down. Lips only a little round. Short." }],
+    [{ lab: "stalk", word: "stalk", pose: "oo", note: "/ɔː/" }, { lab: "stock", word: "stock", pose: "o", note: "/ɒ/" }]] },
+  { title: "stop · string · splash", tip: "Go straight from /s/ to the next consonant. Do not put a vowel between them.", cards: [
+    [{ lab: "stop ✓", word: "stop", segs: ["s", "t", "V", "p"], note: "/s/ → /t/ directly" },
+     { lab: "s-u-top ✗", word: "suh top", audio: "lesson/stop-wrong", segs: ["s", "schwa", "t", "V", "p"], note: "An extra vowel makes two syllables" }],
+    [{ lab: "string ✓", word: "string", segs: ["s", "t", "r", "V"], note: "/str/ in one go" },
+     { lab: "s-u-tring ✗", word: "suh tring", audio: "lesson/string-wrong", segs: ["s", "schwa", "t", "r", "V"], note: "Extra vowel" }],
+    [{ lab: "splash ✓", word: "splash", segs: ["s", "p", "l", "V"], note: "/spl/ in one go" },
+     { lab: "s-u-plash ✗", word: "suh plash", audio: "lesson/splash-wrong", segs: ["s", "schwa", "p", "l", "V"], note: "Extra vowel" }]] },
+  { title: "Word stress", tip: "One syllable is strong: longer, louder and higher. The others are weak and often become /ə/.", cards: [
+    [{ lab: "PHO·to·graph", word: "photograph", dots: [1, 0, 0] }, { lab: "pho·TO·gra·phy", word: "photography", dots: [0, 1, 0, 0] },
+     { lab: "pho·to·GRA·phic", word: "photographic", dots: [0, 0, 1, 0] }],
+    [{ lab: "e·CO·no·my", word: "economy", dots: [0, 1, 0, 0] }, { lab: "e·co·NO·mic", word: "economic", dots: [0, 0, 1, 0] },
+     { lab: "/ə/ weak vowel", word: "about", pose: "schwa", note: "The weak vowel: mouth relaxed, a little open" }]] },
+  { title: "Rhythm and weak forms", tip: "English puts the strong syllables at regular times. Small words (have, to, the, a) become short and weak.", cards: [
+    [{ lab: "natural ✓", word: "She must have bought a new car.", audio: "pref/rhythm-s01-good", dots: [0, 1, 0, 1, 0, 1, 1], note: "must've BOUGHT a new CAR" },
+     { lab: "every word strong ✗", word: "She, must, have, bought, a, new, car.", audio: "pref/rhythm-s01-bad", dots: [1, 1, 1, 1, 1, 1, 1], note: "Each word equal: sounds broken" }],
+    [{ lab: "must've ✓", word: "must have bought", audio: "pref/weak-must-good", dots: [1, 0, 1], note: "have → /əv/" },
+     { lab: "must HAVE ✗", word: "must, HAVE, bought", audio: "pref/weak-must-bad", dots: [1, 1, 1], note: "Full 'have' sounds unnatural" }]] },
+  { title: "Intonation and sentence stress", tip: "The voice goes up for a yes/no question and down for a statement. The most important word is the strongest.", cards: [
+    [{ lab: "You're coming? ↗", word: "You're coming?", audio: "into-coming-q", arrow: "↗", note: "Question: up at the end" },
+     { lab: "You're coming. ↘", word: "You're coming.", audio: "into-coming-s", arrow: "↘", note: "Statement: down at the end" }],
+    [{ lab: "SHE didn't…", word: "SHE didn't take the car.", audio: "s11", dots: [1, 0, 0, 0, 0], note: "not someone else" },
+     { lab: "…TAKE the car", word: "She didn't TAKE the car.", audio: "s12", dots: [0, 0, 1, 0, 0], note: "not borrow it" },
+     { lab: "…the CAR", word: "She didn't take the CAR.", audio: "s13", dots: [0, 0, 0, 0, 1], note: "not the bus" }],
+    [{ lab: "flat ✗", word: "Where are you going", audio: "pref/intonation-s15-bad", arrow: "→", note: "No melody: sounds unfriendly" },
+     { lab: "natural ✓", word: "Where are you going?", audio: "pref/intonation-s15-good", arrow: "↘", note: "Rise on GO-, fall at the end" }]] }
+];
+let LS = null;   // 講座の状態
+function startLesson(sp, n){
+  speaker = sp;
+  const L = LESSONS[n - 1];
+  LS = { n, card: 0, plays: L.cards.map(c => c.map(() => 0)), started: new Date().toISOString() };
+  $("lessonBadge").textContent = `Day ${n + 3} · Lesson ${n} · 調音講座`;
+  $("lessonTitle").textContent = L.title; $("lessonTip").textContent = L.tip;
+  show("lesson"); renderLessonCard();
+}
+function renderLessonCard(){
+  const L = LESSONS[LS.n - 1], card = L.cards[LS.card], box = $("lessonPanels");
+  $("lessonPage").textContent = `${speaker.code} · ${LS.card + 1} / ${L.cards.length}`;
+  box.textContent = "";
+  card.forEach((pn, i) => {
+    const d = document.createElement("div"); d.className = "lpanel" + (LS.plays[LS.card][i] ? " played" : "");
+    const views = document.createElement("div"); views.className = "views";
+    let anims = [];
+    if (pn.pose || pn.segs) {
+      for (const v of ["side", "front"]) {
+        const a = document.createElement("div"); a.className = "anim"; views.appendChild(a);
+        const chips = document.createElement("div");
+        const run = makeAnim(a, v, chips);
+        if (pn.pose) a.innerHTML = v === "side" ? sideSVG(SEG[pn.pose]) : frontSVG(SEG[pn.pose]);
+        anims.push({ a, v, run });
+      }
+    } else if (pn.dots) {
+      views.className = "dots";
+      for (const x of pn.dots) { const i_ = document.createElement("i"); const z = x ? 34 : 14; i_.style.width = i_.style.height = z + "px"; views.appendChild(i_); }
+    } else if (pn.arrow) { views.className = "arrow"; views.textContent = pn.arrow; }
+    const lab = document.createElement("div"); lab.className = "lab"; lab.textContent = pn.lab;
+    const note = document.createElement("div"); note.className = "note"; note.textContent = pn.note || "";
+    const b = document.createElement("button"); b.type = "button"; b.className = "primary small"; b.textContent = "▶ Listen";
+    b.onclick = () => {
+      LS.plays[LS.card][i]++; d.classList.add("played");
+      playSample({ word: pn.word, audio: pn.audio }, ms => {
+        const dur = Math.max(700, Math.min(ms || 900, 4000));
+        for (const x of anims) {
+          if (pn.segs) x.run(pn.segs, dur);
+          else if (pn.pose) x.run([pn.pose], dur);
+        }
+      });
+      updateLessonNav();
+    };
+    d.append(views, lab, note, b); box.appendChild(d);
+  });
+  updateLessonNav();
+}
+function updateLessonNav(){
+  const L = LESSONS[LS.n - 1], all = LS.plays[LS.card].every(x => x > 0);
+  $("lessonPrev").disabled = LS.card === 0;
+  $("lessonNext").disabled = !all;
+  $("lessonNext").textContent = LS.card === L.cards.length - 1 ? "Finish lesson ✓" : "Next ▶";
+  $("lessonMsg").textContent = all ? "Say each one aloud yourself, then press Next." : "Press ▶ on every picture to continue.";
+}
+$("lessonPrev").onclick = () => { if (LS.card > 0) { LS.card--; renderLessonCard(); } };
+$("lessonNext").onclick = async () => {
+  const L = LESSONS[LS.n - 1];
+  if (LS.card < L.cards.length - 1) { LS.card++; renderLessonCard(); return; }
+  const rec = { speaker: speaker.code, exp: speaker.exp, lesson: LS.n, title: L.title, started: LS.started, finished: new Date().toISOString(),
+    plays: LS.plays.map((c, ci) => c.map((k, pi) => ({ card: ci + 1, panel: L.cards[ci][pi].lab, plays: k }))).flat() };
+  store.set(`lesson_${speaker.code}_${LS.n}`, rec);
+  if (!DEMO) saveJson(`${speaker.exp}Q-lesson${LS.n}`, rec).catch(() => {});
+  if (DAY) continueDay(); else renderStart();
+};
+$("lessonHome").onclick = () => { DAY = null; renderStart(); };
 
 /* ===== アンケート（STEP 5 のあと、別枠） ===== */
 async function saveJson(name, obj){
@@ -1268,7 +1492,7 @@ function resetDevice(ask = true){
   const keys = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (/^(done_|res_|perc|survey_|daydone_)/.test(k)) keys.push(k);
+    if (/^(done_|res_|perc|survey_|daydone_|lesson_)/.test(k)) keys.push(k);
   }
   keys.forEach(k => localStorage.removeItem(k));
   location.href = location.pathname;

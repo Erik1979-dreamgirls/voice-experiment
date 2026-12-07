@@ -91,5 +91,57 @@ make "Kyoko" "$GB_DIR/tsukue.wav" "つくえ"
 make "Kyoko" "$GB_DIR/kitte.wav" "きって"
 make "Kyoko" "$GB_DIR/kyuuri.wav" "きゅうり"
 
+# ===== 文章「The North Wind and the Sun」：9つに区切って、文字なしでまねる（Day 1・事後・保持） =====
+NW=("The North Wind and the Sun were disputing which was the stronger,"
+ "when a traveller came along wrapped in a warm cloak."
+ "They agreed that the one who first succeeded in making the traveller take his cloak off"
+ "should be considered stronger than the other."
+ "Then the North Wind blew as hard as he could,"
+ "but the more he blew the more closely did the traveller fold his cloak around him;"
+ "and at last the North Wind gave up the attempt."
+ "Then the Sun shone out warmly, and immediately the traveller took off his cloak."
+ "And so the North Wind was obliged to confess that the Sun was the stronger of the two.")
+for i in "${!NW[@]}"; do make "$GB_VOICE" "$GB_DIR/nw$((i+1)).wav" "${NW[$i]}"; done
+
+# ===== 聞き比べ「どちらが英語らしいか」：good（自然）と bad（1つの要因だけ変える） =====
+# [[rate n]] 速さ、[[pmod 0]] 抑揚なし、[[slnc n]] n ミリ秒の無音、[[emph +]] 強調。
+# 声によっては効かないことがあるので、作ったあと必ず聞いて、good と bad の違いが1つだけか確かめる。
+PREF_DIR="$GB_DIR/pref"; mkdir -p "$PREF_DIR"
+even() { echo "$1" | sed -E 's/[.?]$//; s/ / [[slnc 180]] [[emph +]]/g; s/^/[[emph +]]/'; }   # 1語ずつ同じ強さ・同じ間隔
+pair() {  # pair <要因-ID> <自然な文> <変えた文>
+  make "$GB_VOICE" "$PREF_DIR/$1-good.wav" "$2"
+  make "$GB_VOICE" "$PREF_DIR/$1-bad.wav" "$3"
+}
+# リズム：自然（強勢拍）／1語ずつ均等（音節拍）
+for x in "s01|She must have bought a new car." "s02|You should have gone to the station." "s05|We would have done the test faster." "s07|It will rain tomorrow."; do
+  id="${x%%|*}"; t="${x#*|}"; pair "rhythm-$id" "$t" "$(even "$t")"; done
+# 抑揚：自然／平ら
+for x in "s14|You're coming?" "s15|Where are you going?" "s09|She may not come to the party." "s06|Stop the cart near the park."; do
+  id="${x%%|*}"; t="${x#*|}"; pair "intonation-$id" "$t" "[[pmod 0]]$t"; done
+# 文の強勢：自然／機能語（the, to, on）を強調
+pair "stress-car" "She didn't take the car." "She didn't take [[emph +]]the[[emph -]] car."
+pair "stress-station" "You should have gone to the station." "You should have gone [[emph +]]to[[emph -]] the station."
+pair "stress-park" "We can't park the car here." "We can't park [[emph +]]the[[emph -]] car here."
+pair "stress-tv" "He might have seen the picture on television." "He might have seen the picture [[emph +]]on[[emph -]] television."
+# 速さ：自然（150）／とても遅い（[[rate 85]]）
+for x in "s03|It could have been a big decision." "s09|She may not come to the party." "s10|We can't park the car here." "s06|Stop the cart near the park."; do
+  id="${x%%|*}"; t="${x#*|}"; pair "rate-$id" "$t" "[[rate 85]]$t"; done
+# 子音連結：自然／母音を入れる（s-u-top）
+pair "vowel-stop" "stop" "suh top"
+pair "vowel-string" "string" "suh tring"
+pair "vowel-splash" "splash" "suh plash"
+pair "vowel-spray" "spray" "suh pray"
+# 弱形：must've／must HAVE（have を強く、前後に間）
+pair "weak-must" "must have bought" "must [[slnc 120]] [[emph +]]have[[emph -]] [[slnc 120]] bought"
+pair "weak-should" "should have gone" "should [[slnc 120]] [[emph +]]have[[emph -]] [[slnc 120]] gone"
+pair "weak-could" "could have been" "could [[slnc 120]] [[emph +]]have[[emph -]] [[slnc 120]] been"
+pair "weak-would" "would have done" "would [[slnc 120]] [[emph +]]have[[emph -]] [[slnc 120]] done"
+
+# ===== 調音講座：「よくない例」（子音連結に母音を入れた形） =====
+LESSON_DIR="$GB_DIR/lesson"; mkdir -p "$LESSON_DIR"
+make "$GB_VOICE" "$LESSON_DIR/stop-wrong.wav" "suh top"
+make "$GB_VOICE" "$LESSON_DIR/string-wrong.wav" "suh tring"
+make "$GB_VOICE" "$LESSON_DIR/splash-wrong.wav" "suh plash"
+
 echo
 echo "完了。GitHub Desktop で Commit to main → Push origin を押すと、サイトの「♪ Listen」で流れます。"
