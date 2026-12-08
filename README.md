@@ -166,25 +166,48 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 
 日本語版は別のリポジトリ `voice-experiment-ja` にあります（https://erik1979-dreamgirls.github.io/voice-experiment-ja/）。録音の保存先（AWS の Lambda）は英語版と共通で、話者 J1〜J8・JN と locale=ja-JP の発音評価に対応しています。
 
-## 12回（2週間、1回約60分）の構成
+## 28回（2セット×14回、1回60分・1,000円）の構成
 
-参加者は Day 1〜12 を1日1回ずつ行う（前の回の翌日以降に開く。Day 12 は Day 11 の3日後から）。実施は2027年1月12日〜26日。確認用に日付の制限を外すときは URL に `?test=1` を付ける。
+各セットは13回の実験＋1回のアンケート。参加者は1日1回ずつ行う（前の回の翌日以降に開く。Day 13 は Day 11 の3日後から、Day 26 は Day 24 の3日後から）。実施は2026年12月28日〜2027年1月末。確認用に日付の制限を外すときは URL に `?test=1` を付ける。
 
-| 日（14日間） | 回 | 内容 | 録音 | 聞き分け |
-| --- | --- | --- | --- | --- |
-| 1 | Day 1 | 事前テスト：単語91、文章「The North Wind and the Sun」を9つに区切って音声だけでまねる | 100 | ― |
-| 2 | Day 2 | 聞き分け66、聞き比べ24、聞いてまねる51 | 51 | 90 |
-| 3 | Day 3 | アニメーション33、句と文47 | 80 | ― |
-| 4–10 | Day 4–10 | 調音講座1〜7 → 答えつきの聞き分け46 → 答えつきの聞き比べ24 → 聞いてまねる60 | 各60 | 各70 |
-| 11 | Day 11 | 事後テスト：単語24＋まね21＋文15＋文章9、聞き分け66、聞き比べ24、アンケート | 69 | 90 |
-| 12–13 | ― | 休み | | |
-| 14 | Day 12 | 保持テスト：Day 11 と同じ（アンケートなし） | 69 | 90 |
+| 回 | 内容 | 4条件 | 講座 | 絵（命名・描写） | 録音 | 聞き分け・聞き比べ |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Set 1 · Pre-test · Words | ○ |  | 8・0 | 123 | ― |
+| 2 | Set 1 · Pre-test · Listening and imitation |  |  | 0・0 | 51 | 90 |
+| 3 | Set 1 · Animations, passage and pictures |  |  | 9・2 | 100 | ― |
+| 4 | Set 1 · Lesson 1 and practice | ○ | 1 | 8・0 | 72 | 70 |
+| 5 | Set 1 · Lesson 2 and practice |  | 2 | 0・0 | 60 | 70 |
+| 6 | Set 1 · Lesson 3 and practice |  | 3 | 0・0 | 60 | 70 |
+| 7 | Set 1 · Lesson 4 and practice | ○ | 4 | 8・0 | 72 | 70 |
+| 8 | Set 1 · Lesson 5 and practice |  | 5 | 0・0 | 60 | 70 |
+| 9 | Set 1 · Lesson 6 and practice |  | 6 | 0・0 | 60 | 70 |
+| 10 | Set 1 · Lesson 7 and practice | ○ | 7 | 8・0 | 72 | 70 |
+| 11 | Set 1 · Post-test | ○ |  | 17・2 | 112 | 90 |
+| 12 | Set 1 · Transfer test (new words and pictures) |  |  | 12・1 | 59 | ― |
+| 13 | Set 1 · Retention test (3+ days after Day 11) | ○ |  | 17・2 | 112 | 90 |
+| 14 | Set 1 · Survey and picture talk |  |  | 24・3 | 27 | 48 |
+| 15 | Set 2 · Pre-test · Words, passage and pictures | ○ |  | 17・2 | 97 | ― |
+| 16 | Set 2 · Pre-test · Listening and imitation |  |  | 0・0 | 42 | 106 |
+| 17 | Set 2 · Lesson 8 · v and w |  | 8 | 0・0 | 44 | 42 |
+| 18 | Set 2 · Lesson 9 · th | ○ | 9 | 8・0 | 80 | 66 |
+| 19 | Set 2 · Lesson 10 · s, sh, z, j and the sound in 'measure' |  | 10 | 0・0 | 44 | 54 |
+| 20 | Set 2 · Lesson 11 · p, t, k: a puff of air |  | 11 | 0・0 | 46 | 48 |
+| 21 | Set 2 · Lesson 12 · Vowels: heard, full, bed, day, go | ○ | 12 | 8・0 | 80 | 72 |
+| 22 | Set 2 · Lesson 13 · Stress, weak forms and intonation |  | 13 | 0・0 | 42 | 36 |
+| 23 | Set 2 · Review of Lessons 8–13 |  |  | 12・0 | 54 | 106 |
+| 24 | Set 2 · Post-test | ○ |  | 17・2 | 97 | 106 |
+| 25 | Set 2 · Transfer test (new words and pictures) |  |  | 8・1 | 55 | ― |
+| 26 | Set 2 · Retention test (3+ days after Day 24) | ○ |  | 17・2 | 97 | 106 |
+| 27 | Set 2 · Final test (Set 1 and Set 2) | ○ |  | 29・2 | 87 | 90 |
+| 28 | Set 2 · Survey and picture talk |  |  | 20・3 | 23 | 36 |
 
-1人あたり録音789、聞き分け・聞き比べ760問。謝礼は1回 ₹1,300（約2,240円）。
+1人あたり録音1928、聞き分け・聞き比べ1676問。謝礼は1回1,000円×28回＝28,000円（4人で112,000円）。
 
-- **調音講座**（Day 4〜10 の最初）：口と舌の模式図と見本の音声で、cart/cat/cut、sheep/ship、caught/cot、子音連結（母音を入れない）、語の強勢、リズムと弱形、イントネーションを1回に1つずつ示す。見た回数を `survey/S1/1Q-lesson1.json` などに保存する。
-- **聞き比べ**：同じ文を、1つの要因（リズム、抑揚、文の強勢、速さ、子音連結への母音挿入、弱形）だけ変えた A・B で聞き、どちらが英語らしいかを選ぶ。文字は出さない。音声は `media/audio/pref/<要因>-<ID>-good|bad.wav`（`tools/make_native_mac.sh` で作る）。
-- 文章は `1L-nw1-pre` など（音声のみ、Azure の評価なし）。
+- **4条件の比較**（Day 1・4・7・10・11・13・15・18・21・24・26・27 の最初）：同じ8語を、G 絵のみ → A 文字のみ → L 音声のみ → B 文字＋音声 の順に録音する（文字あり／なし × 音声あり／なし の2×2）。police・banana・refrigerator・toilet・suitcase の5語は全12時点で共通、残り3語はセットごと。ファイル名は `1G-police-pr4`、`1A-police-pr4` など（条件はパターンの文字、時点は `pr<回>`）。
+- **絵の命名・描写**：絵はこのサイトのために描いたもので、文字は入れない。描写は30秒の準備のあと最大45秒（45秒で自動的に止まる）。ファイル名は `1G-pic-hat-post`、`1G-scene-kitchen-post` など。Azure の評価はしない。
+- **転移テスト**（Day 12・25）：練習していない新しい語・文・絵・場面で、学んだことが広がるかを見る。
+- **アンケート**：Day 14 は `survey/S1/1Q-survey.json`、Day 28 は `1Q-survey2.json`。講座ごとの役立ち度、絵の課題の難しさ、1回にかかった時間などを聞く。
+- Lambda のファイル名チェックは `[ABCDEGLNS]`（G = 絵）。`lambda/upload_url.py` と `lambda/assess.py` を更新してから AWS に上げ直す。
 
 ## AWS の設定手順（サイトは GitHub Pages のまま）
 

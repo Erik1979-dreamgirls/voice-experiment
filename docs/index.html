@@ -27,6 +27,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .between{justify-content:space-between}
 .badge{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:#163F5C;font-weight:600;font-size:14px}
 .word{font-size:56px;font-weight:700;text-align:center;margin:12px 0 4px;letter-spacing:.01em}
+.pic svg{display:block;width:100%;max-width:260px;margin:10px auto;background:#fff;border:1px solid #ddd;border-radius:12px}
+.pic.scene svg{max-width:560px}
+#surveyForm [hidden]{display:none!important}
+#surveyForm{counter-reset:q}
+#surveyForm .q>label:first-child::before,#surveyForm .q>legend::before{counter-increment:q;content:counter(q) ". "}
 .word.long{font-size:22px;font-weight:500;line-height:1.55;text-align:left;letter-spacing:0}
 .word.mid{font-size:30px;line-height:1.35}
 .cluster{text-align:center;color:var(--muted);margin:0 0 12px}
@@ -221,7 +226,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 </div>
 </section>
 
-<!-- Survey (after STEP 5) -->
+<!-- Survey (Day 14 and Day 28) -->
 <section id="survey" hidden>
 <div class="row between" style="margin:16px 0 12px">
 <button id="surveyHome" type="button">← Speakers</button>
@@ -230,37 +235,47 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <form id="surveyForm" class="card" novalidate>
 <span class="badge">Survey · アンケート</span>
 <h2 style="margin-top:12px">About you and your English</h2>
-<p class="muted" style="margin-top:-6px">About 5 minutes. A parent may help a younger speaker. Your name is not asked.</p>
-<div class="q"><label for="q_age">1. Age</label><input id="q_age" name="age" type="number" min="5" max="99" inputmode="numeric"></div>
-<div class="q"><label for="q_gender">2. Gender</label><select id="q_gender" name="gender"><option value="">Choose</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>
-<div class="q"><label for="q_l1">3. First language(s)</label><input id="q_l1" name="first_language" type="text" placeholder="e.g. Hindi"></div>
-<div class="q"><label for="q_other">4. Other languages you speak</label><input id="q_other" name="other_languages" type="text" placeholder="e.g. English, Bhojpuri"></div>
-<div class="q"><label for="q_start">5. Age when you started learning English</label><input id="q_start" name="english_start_age" type="number" min="0" max="99" inputmode="numeric"></div>
-<div class="q"><label for="q_school">6. Main language of teaching at your school</label><select id="q_school" name="school_language"><option value="">Choose</option><option>English</option><option>Hindi</option><option>Both</option><option>Other</option></select></div>
-<fieldset class="q"><legend>7. How often do you use English in daily life?</legend>
+<p class="muted" style="margin-top:-6px">About 15 minutes. A parent may help a younger speaker. Your name is not asked.</p>
+<div class="q" data-set="1"><label for="q_age">Age</label><input id="q_age" name="age" type="number" min="5" max="99" inputmode="numeric"></div>
+<div class="q" data-set="1"><label for="q_gender">Gender</label><select id="q_gender" name="gender"><option value="">Choose</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>
+<div class="q" data-set="1"><label for="q_l1">First language(s)</label><input id="q_l1" name="first_language" type="text" placeholder="e.g. Hindi"></div>
+<div class="q" data-set="1"><label for="q_other">Other languages you speak</label><input id="q_other" name="other_languages" type="text" placeholder="e.g. English, Bhojpuri"></div>
+<div class="q" data-set="1"><label for="q_start">Age when you started learning English</label><input id="q_start" name="english_start_age" type="number" min="0" max="99" inputmode="numeric"></div>
+<div class="q" data-set="1"><label for="q_school">Main language of teaching at your school</label><select id="q_school" name="school_language"><option value="">Choose</option><option>English</option><option>Hindi</option><option>Both</option><option>Other</option></select></div>
+<fieldset class="q"><legend>How often do you use English in daily life?</legend>
 <label><input type="radio" name="english_use" value="1"> Almost never</label><label><input type="radio" name="english_use" value="2"> Sometimes</label><label><input type="radio" name="english_use" value="3"> Often</label><label><input type="radio" name="english_use" value="4"> Every day</label></fieldset>
-<fieldset class="q"><legend>8. Which English do you hear most (TV, films, videos)?</legend>
+<fieldset class="q" data-set="1"><legend>Which English do you hear most (TV, films, videos)?</legend>
 <label><input type="radio" name="english_media" value="indian"> Indian English</label><label><input type="radio" name="english_media" value="british"> British English</label><label><input type="radio" name="english_media" value="american"> American English</label><label><input type="radio" name="english_media" value="mixed"> Mixed / not sure</label></fieldset>
-<fieldset class="q"><legend>9. Rate your English (1 = weak, 5 = very good)</legend>
+<fieldset class="q"><legend>Rate your English (1 = weak, 5 = very good)</legend>
 <div class="scale"><span>Pronunciation</span><select name="self_pronunciation" aria-label="Pronunciation"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>Listening</span><select name="self_listening" aria-label="Listening"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
-<fieldset class="q"><legend>10. How difficult was each STEP? (1 = easy, 5 = very difficult)</legend>
+<fieldset class="q" data-set="1"><legend>How difficult was each STEP? (1 = easy, 5 = very difficult)</legend>
 <div class="scale"><span>STEP 1 · Words: text &amp; audio</span><select name="diff_step1" aria-label="STEP 1 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>STEP 2 · Words: animations</span><select name="diff_step2" aria-label="STEP 2 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>STEP 3 · Listening test</span><select name="diff_step3" aria-label="STEP 3 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>STEP 4 · Listen only</span><select name="diff_step4" aria-label="STEP 4 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>STEP 5 · Phrases &amp; sentences</span><select name="diff_step5" aria-label="STEP 5 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
-<div class="q"><label for="q_hard">11. Which words or sounds were hardest?</label><input id="q_hard" name="hardest_items" type="text" placeholder="e.g. strong, -tion, must have bought"></div>
-<fieldset class="q"><legend>12. Did you know these Japanese words before? (tsukue, kitte, kyūri)</legend>
+<div class="q"><label for="q_hard">Which words or sounds were hardest?</label><input id="q_hard" name="hardest_items" type="text" placeholder="e.g. strong, -tion, must have bought"></div>
+<fieldset class="q" data-set="1"><legend>Did you know these Japanese words before? (tsukue, kitte, kyūri)</legend>
 <label><input type="radio" name="knew_japanese" value="none"> None</label><label><input type="radio" name="knew_japanese" value="some"> Some</label><label><input type="radio" name="knew_japanese" value="all"> All</label></fieldset>
-<fieldset class="q"><legend>13. Where did you record?</legend>
+<fieldset class="q"><legend>Where did you record?</legend>
 <label><input type="radio" name="environment" value="quiet"> Quiet room</label><label><input type="radio" name="environment" value="some-noise"> Some noise</label><label><input type="radio" name="environment" value="noisy"> Noisy</label></fieldset>
-<div class="q"><label for="q_device">14. Phone used (model)</label><input id="q_device" name="device" type="text" placeholder="e.g. iPhone 13, Redmi Note 12"></div>
-<fieldset class="q"><legend>15. Any hearing or speech difficulty?</legend>
+<div class="q"><label for="q_device">Phone used (model)</label><input id="q_device" name="device" type="text" placeholder="e.g. iPhone 13, Redmi Note 12"></div>
+<fieldset class="q" data-set="1"><legend>Any hearing or speech difficulty?</legend>
 <label><input type="radio" name="hearing_speech" value="no"> No</label><label><input type="radio" name="hearing_speech" value="yes"> Yes</label><label><input type="radio" name="hearing_speech" value="prefer-not"> Prefer not to say</label></fieldset>
-<fieldset class="q"><legend>16. How well do you know these words? (1 = I have never seen it · 3 = I know it · 5 = I use it often)</legend>
+<fieldset class="q" data-set="1"><legend>How well do you know these words? (1 = I have never seen it · 3 = I know it · 5 = I use it often)</legend>
 <div class="scale"><span>competition</span><select name="fam_competition" aria-label="competition"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>decision</span><select name="fam_decision" aria-label="decision"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>comfortable</span><select name="fam_comfortable" aria-label="comfortable"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>curious</span><select name="fam_curious" aria-label="curious"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>glamorous</span><select name="fam_glamorous" aria-label="glamorous"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>colorful</span><select name="fam_colorful" aria-label="colorful"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>photograph</span><select name="fam_photograph" aria-label="photograph"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>economy</span><select name="fam_economy" aria-label="economy"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>string</span><select name="fam_string" aria-label="string"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>splash</span><select name="fam_splash" aria-label="splash"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>caught</span><select name="fam_caught" aria-label="caught"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>march</span><select name="fam_march" aria-label="march"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
-<div class="q"><label for="q_comment">17. Comments</label><textarea id="q_comment" name="comments" rows="3"></textarea></div>
+<fieldset class="q" data-set="2"><legend>How well do you know these words? (1 = I have never seen it · 3 = I know it · 5 = I use it often)</legend>
+<div class="scale"><span>village</span><select name="fam_village" aria-label="village"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>vote</span><select name="fam_vote" aria-label="vote"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>thought</span><select name="fam_thought" aria-label="thought"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>breathe</span><select name="fam_breathe" aria-label="breathe"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>pleasure</span><select name="fam_pleasure" aria-label="pleasure"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>measure</span><select name="fam_measure" aria-label="measure"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>vision</span><select name="fam_vision" aria-label="vision"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>usual</span><select name="fam_usual" aria-label="usual"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>scope</span><select name="fam_scope" aria-label="scope"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>firm</span><select name="fam_firm" aria-label="firm"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>development</span><select name="fam_development" aria-label="development"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>permit</span><select name="fam_permit" aria-label="permit"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
+<fieldset class="q"><legend>How useful was each articulation lesson? (1 = not useful · 5 = very useful)</legend><div id="lessonRatings"></div></fieldset>
+<fieldset class="q"><legend>How difficult were the picture tasks? (1 = easy · 5 = very difficult)</legend>
+<div class="scale"><span>Saying the name of a picture</span><select name="diff_pic_name" aria-label="Picture naming difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div class="scale"><span>Describing a picture (45 seconds)</span><select name="diff_pic_scene" aria-label="Picture description difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
+<fieldset class="q"><legend>What helped your pronunciation most?</legend>
+<label><input type="radio" name="helped_most" value="lessons"> Mouth and tongue lessons</label><label><input type="radio" name="helped_most" value="listening"> Listening with answers</label><label><input type="radio" name="helped_most" value="ab"> Choosing A or B</label><label><input type="radio" name="helped_most" value="repeat"> Listening and repeating</label><label><input type="radio" name="helped_most" value="pictures"> Picture tasks</label></fieldset>
+<div class="q"><label for="q_good">In your own words, what makes English pronunciation sound good?</label><textarea id="q_good" name="what_sounds_good" rows="3" placeholder="e.g. the rhythm, clear vowels, not too fast"></textarea></div>
+<div class="q"><label for="q_minutes">About how many minutes did one session take you?</label><input id="q_minutes" name="minutes_per_session" type="number" min="5" max="240" inputmode="numeric"></div>
+<div class="q"><label for="q_comment">Comments</label><textarea id="q_comment" name="comments" rows="3"></textarea></div>
 <p id="surveyMsg" class="status" role="status"></p>
 <button class="primary" type="submit">Submit survey</button>
 </form>
@@ -314,7 +329,8 @@ const CONFIG = {
   LISTEN_IN: ["B","L"], // 録音画面に「Listen」ボタンを出すパターン（Aは文字だけの条件なので出さない）
   VOICE_LANG: "en-GB",  // 見本音声ファイルがないときの読み上げの英語
   MEDIA_BASE: "media/", // 見本音声 media/audio/<word>.mp3、調音動画 media/articulation/<cluster>.mp4
-  STEP2_SHUFFLE: true   // STEP 2 の C・D・E を話者ごとにシャッフル（プライミングの順番の偏りを防ぐ）
+  STEP2_SHUFFLE: true,  // STEP 2 の C・D・E を話者ごとにシャッフル（プライミングの順番の偏りを防ぐ）
+  // 2セット×14回（Day 1–14 = セット1、Day 15–28 = セット2）。1回60分・1,000円
 };
 
 /* 話者と実験番号（エクセルの番号） */
@@ -336,6 +352,7 @@ const PATTERNS = {
   N: { name: "Model voice", ja: "ネイティブ見本", say: "Say the item once, clearly and at a natural speed." },
   L: { name: "Listen only", ja: "音声のみを聞いて録音", say: "No text this time. Press ♪ Listen, then say what you heard." },
   S: { name: "Sentence", ja: "文を読んで録音", say: "Read the sentence aloud at a natural speed." },
+  G: { name: "Picture", ja: "絵を見て話す", say: "Look at the picture and say what it is in English. One or two words is enough." },
   F: { name: "Free talk", ja: "自由発話", say: "Talk about this topic for 1–2 minutes. Speak naturally, as you would to a friend. Press Stop when you finish." }
 };
 
@@ -441,7 +458,7 @@ const STEP_LISTS = {
   5: [...mk(5, "A", [...MODALS, ...CONNECTED]), ...mk(5, "B", [...MODALS, ...CONNECTED]),
       ...SENTENCES.map(([id, text, target]) => ({ step: 5, p: "S", id, word: text, target, vid: "" }))] // フレーズ・文
 };
-/* ===== 12回（14日間、1回約60分）の構成 ===== */
+/* ===== 28回（2セット×14回、1回60分）の構成 ===== */
 const idOf = w => w.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 /* 標準の文章（IPA の音声記述で使われる寓話）：文字は見せず、9つに区切って音声だけを聞いてまねる（Day 1・事後・保持） */
 const PASSAGE_PARTS = [
@@ -457,19 +474,119 @@ const PASSAGE_PARTS = [
 ];
 const passageItems = (sfx, lbl) => PASSAGE_PARTS.map((text, i) => ({ step: lbl, p: "L", id: `nw${i + 1}-${sfx}`, audio: `nw${i + 1}`, word: text,
   target: `passage ${i + 1}/9 · The North Wind and the Sun · listen and repeat`, vid: "", noAssess: true }));  // 120字・30秒の上限があるので Azure の評価はしない
-/* 事後テスト（Day 11）と保持テスト（Day 12）
-   単語24（Day 1 と同じ、文字のみ）＋聞いてまねる21（Day 2 の対立語14・r 4・強勢3）＋文15（Day 3 と同じ）＋文章9（音声のみ） */
+/* ===== 絵（このサイトのために描いた模式的な絵。文字は入れない） ===== */
+const P = (x, y, c = "#3B6EA5", s = 1, o = {}) => {   // 人：頭・胴・腕・脚。o.arm = "up" | "point" | "hold"、o.sit = true
+  const h = `<circle cx="${x}" cy="${y}" r="${9 * s}" fill="#E8B89A" stroke="#7A5240" stroke-width="1.2"/>`;
+  const body = `<path d="M${x - 9 * s} ${y + 12 * s} Q${x} ${y + 8 * s} ${x + 9 * s} ${y + 12 * s} L${x + 11 * s} ${y + 40 * s} L${x - 11 * s} ${y + 40 * s} Z" fill="${c}"/>`;
+  const armL = o.arm === "up" ? `M${x - 8 * s} ${y + 15 * s} L${x - 16 * s} ${y - 6 * s}` : `M${x - 8 * s} ${y + 15 * s} L${x - 18 * s} ${y + 34 * s}`;
+  const armR = o.arm === "point" ? `M${x + 8 * s} ${y + 15 * s} L${x + 30 * s} ${y + 6 * s}` : o.arm === "hold" ? `M${x + 8 * s} ${y + 15 * s} L${x + 22 * s} ${y + 26 * s}` : o.arm === "up" ? `M${x + 8 * s} ${y + 15 * s} L${x + 16 * s} ${y - 6 * s}` : `M${x + 8 * s} ${y + 15 * s} L${x + 18 * s} ${y + 34 * s}`;
+  const legs = o.sit ? `M${x - 6 * s} ${y + 40 * s} L${x + 12 * s} ${y + 42 * s} L${x + 12 * s} ${y + 60 * s} M${x + 4 * s} ${y + 40 * s} L${x + 20 * s} ${y + 42 * s} L${x + 20 * s} ${y + 60 * s}`
+    : `M${x - 6 * s} ${y + 40 * s} L${x - 8 * s} ${y + 66 * s} M${x + 6 * s} ${y + 40 * s} L${x + 8 * s} ${y + 66 * s}`;
+  return `<g stroke="#3A3A3A" stroke-width="${3 * s}" stroke-linecap="round" fill="none"><path d="${armL} ${armR} ${legs}"/></g>${body}${h}`;
+};
+const ICONS = {
+  sheep: `<g fill="#fff" stroke="#8A8A8A" stroke-width="2"><circle cx="85" cy="75" r="22"/><circle cx="110" cy="70" r="24"/><circle cx="130" cy="80" r="20"/><circle cx="100" cy="92" r="22"/><circle cx="122" cy="96" r="18"/></g><ellipse cx="62" cy="78" rx="14" ry="11" fill="#333"/><g stroke="#333" stroke-width="5"><path d="M90 110v26M104 112v26M120 110v26M132 106v26"/></g>`,
+  ship: `<path d="M30 100 H170 L150 130 H50 Z" fill="#B23A3A"/><rect x="70" y="72" width="60" height="28" fill="#F2F2F2" stroke="#666"/><rect x="104" y="48" width="14" height="26" fill="#333"/><g fill="#BBB"><circle cx="114" cy="38" r="7"/><circle cx="124" cy="28" r="9"/></g><path d="M10 138 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#3B6EA5" stroke-width="4" fill="none"/><g fill="#9CC3E6"><circle cx="82" cy="86" r="5"/><circle cx="100" cy="86" r="5"/></g>`,
+  cat: `<path d="M70 140 Q60 90 95 80 Q130 90 120 140 Z" fill="#E59A3A"/><circle cx="95" cy="62" r="24" fill="#E59A3A"/><path d="M75 48 L78 26 L92 42 Z M115 48 L112 26 L98 42 Z" fill="#E59A3A"/><path d="M120 130 Q160 120 150 85" stroke="#E59A3A" stroke-width="9" fill="none" stroke-linecap="round"/><g fill="#333"><circle cx="86" cy="60" r="3"/><circle cx="104" cy="60" r="3"/></g><path d="M95 68 l-4 4 h8 z" fill="#C55"/><g stroke="#333" stroke-width="1.5"><path d="M70 70h14M70 76h14M106 70h14M106 76h14"/></g>`,
+  cart: `<path d="M40 50 H160 L145 105 H58 Z" fill="none" stroke="#555" stroke-width="5"/><g stroke="#555" stroke-width="2.5"><path d="M70 50 L75 105 M100 50 V105 M130 50 L125 105 M47 72 H155 M53 90 H150"/></g><path d="M20 35 H40 L58 105 L60 118 H150" stroke="#555" stroke-width="5" fill="none"/><g fill="#333"><circle cx="72" cy="130" r="9"/><circle cx="138" cy="130" r="9"/></g>`,
+  cup: `<ellipse cx="100" cy="132" rx="60" ry="10" fill="#DDD" stroke="#999"/><path d="M60 70 H140 L132 125 H68 Z" fill="#fff" stroke="#3B6EA5" stroke-width="4"/><path d="M140 82 q24 0 20 20 q-4 16 -26 14" stroke="#3B6EA5" stroke-width="4" fill="none"/><path d="M85 58 q-8 -12 0 -24 M100 58 q-8 -12 0 -24 M115 58 q-8 -12 0 -24" stroke="#AAA" stroke-width="3" fill="none"/>`,
+  hat: `<ellipse cx="100" cy="112" rx="80" ry="18" fill="#6B4A2A"/><path d="M60 110 Q60 50 100 48 Q140 50 140 110 Z" fill="#8A6236"/><rect x="60" y="92" width="80" height="12" fill="#B23A3A"/>`,
+  heart: `<path d="M100 140 C40 100 30 60 60 45 C80 35 95 48 100 60 C105 48 120 35 140 45 C170 60 160 100 100 140 Z" fill="#D9363E"/>`,
+  car: `<path d="M20 110 V90 Q22 78 40 76 L65 52 Q72 46 85 46 H125 Q138 46 146 54 L168 76 Q182 78 182 92 V110 Z" fill="#2F7D4F"/><path d="M72 76 L88 56 H112 V76 Z M120 76 V56 H130 Q138 56 142 62 L154 76 Z" fill="#CFE6F7"/><g fill="#333"><circle cx="58" cy="112" r="16"/><circle cx="146" cy="112" r="16"/></g><g fill="#999"><circle cx="58" cy="112" r="6"/><circle cx="146" cy="112" r="6"/></g>`,
+  star: `<path d="M100 20 L119 64 L167 68 L131 99 L142 146 L100 121 L58 146 L69 99 L33 68 L81 64 Z" fill="#F2C230" stroke="#C89A10" stroke-width="3"/>`,
+  spoon: `<ellipse cx="100" cy="48" rx="22" ry="30" fill="#C9CED6" stroke="#8A8F99" stroke-width="3"/><path d="M96 76 L92 145 Q100 152 108 145 L104 76 Z" fill="#C9CED6" stroke="#8A8F99" stroke-width="3"/>`,
+  plate: `<ellipse cx="100" cy="82" rx="78" ry="50" fill="#fff" stroke="#999" stroke-width="3"/><ellipse cx="100" cy="82" rx="52" ry="32" fill="none" stroke="#CCC" stroke-width="3"/>`,
+  television: `<rect x="30" y="38" width="140" height="92" rx="10" fill="#444"/><rect x="42" y="48" width="116" height="72" rx="6" fill="#7FB2E0"/><path d="M80 38 L60 12 M120 38 L140 12" stroke="#444" stroke-width="4"/><path d="M80 130 L72 148 M120 130 L128 148" stroke="#444" stroke-width="5"/>`,
+  van: `<path d="M15 112 V50 Q15 40 25 40 H120 V112 Z" fill="#E8E8E8" stroke="#666" stroke-width="3"/><path d="M120 60 H150 Q160 60 168 76 L182 90 V112 H120 Z" fill="#D9D9D9" stroke="#666" stroke-width="3"/><path d="M128 66 H150 L164 86 H128 Z" fill="#CFE6F7"/><g fill="#333"><circle cx="50" cy="114" r="14"/><circle cx="150" cy="114" r="14"/></g>`,
+  whale: `<path d="M20 95 Q40 50 110 55 Q160 58 170 85 Q172 110 120 115 Q60 120 20 95 Z" fill="#3B6EA5"/><path d="M165 82 L190 60 L185 95 Z" fill="#3B6EA5"/><path d="M60 50 q-4 -22 -14 -30 M60 50 q4 -22 14 -30 M60 50 v-30" stroke="#7FB2E0" stroke-width="3" fill="none"/><circle cx="50" cy="88" r="4" fill="#fff"/><path d="M30 100 Q60 112 100 108" stroke="#CFE6F7" stroke-width="3" fill="none"/>`,
+  vest: `<path d="M65 25 L85 30 Q100 60 115 30 L135 25 L150 60 L145 140 H55 L50 60 Z" fill="#7A4FA0"/><path d="M100 60 V140" stroke="#5A3780" stroke-width="3"/><g fill="#F2C230"><circle cx="106" cy="80" r="3"/><circle cx="106" cy="100" r="3"/><circle cx="106" cy="120" r="3"/></g>`,
+  tree: `<rect x="90" y="95" width="20" height="50" fill="#7A5240"/><circle cx="100" cy="65" r="40" fill="#3E8E4E"/><circle cx="70" cy="80" r="25" fill="#3E8E4E"/><circle cx="130" cy="80" r="25" fill="#3E8E4E"/>`,
+  thumb: `<path d="M70 75 H100 L95 45 Q95 25 110 28 Q118 32 118 50 L120 75 H140 Q150 78 148 90 Q150 100 142 104 Q150 110 142 118 Q148 128 138 132 H75 Z" fill="#E8B89A" stroke="#7A5240" stroke-width="3"/><rect x="45" y="72" width="28" height="64" fill="#3B6EA5"/>`,
+  shoe: `<path d="M25 115 V85 Q25 72 40 72 L80 74 Q95 92 125 96 L165 102 Q182 106 180 122 V128 H25 Z" fill="#D9363E"/><rect x="25" y="122" width="155" height="10" fill="#fff" stroke="#999"/><g stroke="#fff" stroke-width="3"><path d="M70 82 l12 6 M80 78 l12 6 M90 74 l12 6"/></g>`,
+  fish: `<path d="M30 80 Q80 30 140 80 Q80 130 30 80 Z" fill="#F08A3A"/><path d="M140 80 L180 50 L172 80 L180 110 Z" fill="#F08A3A"/><circle cx="60" cy="74" r="5" fill="#333"/><path d="M90 60 Q100 80 90 100" stroke="#C86A20" stroke-width="3" fill="none"/>`,
+  bird: `<ellipse cx="100" cy="90" rx="45" ry="32" fill="#4A90C2"/><circle cx="140" cy="62" r="20" fill="#4A90C2"/><path d="M158 60 L178 66 L158 70 Z" fill="#F2C230"/><circle cx="145" cy="58" r="3" fill="#333"/><path d="M70 82 Q100 60 115 90 Q90 100 70 82 Z" fill="#2F6F9F"/><path d="M58 92 L28 82 L40 100 Z" fill="#2F6F9F"/><path d="M95 120 v18 M110 120 v18" stroke="#C89A10" stroke-width="3"/>`,
+  boat: `<path d="M30 110 H170 L150 135 H50 Z" fill="#7A5240"/><path d="M100 20 V110" stroke="#555" stroke-width="4"/><path d="M104 25 L160 100 H104 Z" fill="#fff" stroke="#999" stroke-width="2"/><path d="M96 40 L50 100 H96 Z" fill="#F2C230"/><path d="M10 142 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#3B6EA5" stroke-width="4" fill="none"/>`,
+  key: `<circle cx="60" cy="80" r="30" fill="none" stroke="#C89A10" stroke-width="12"/><path d="M88 80 H175 M150 80 V100 M168 80 V96" stroke="#C89A10" stroke-width="12" stroke-linecap="square"/>`,
+  pen: `<path d="M40 130 L150 30 L170 50 L60 150 Z" fill="#3B6EA5"/><path d="M40 130 L60 150 L30 160 Z" fill="#333"/><rect x="138" y="28" width="30" height="12" transform="rotate(45 153 34)" fill="#C9CED6"/>`,
+  pan: `<ellipse cx="85" cy="85" rx="65" ry="38" fill="#444"/><ellipse cx="85" cy="80" rx="55" ry="28" fill="#666"/><path d="M148 80 L195 70 L197 82 L150 92 Z" fill="#7A5240"/>`,
+  jar: `<rect x="62" y="25" width="76" height="16" rx="3" fill="#B23A3A"/><path d="M58 45 H142 Q150 50 150 62 V135 Q150 145 140 145 H60 Q50 145 50 135 V62 Q50 50 58 45 Z" fill="#E7F1FB" stroke="#7FA6C9" stroke-width="3"/><rect x="60" y="85" width="80" height="58" rx="6" fill="#F2A33A"/>`,
+  bag: `<path d="M70 60 Q70 25 100 25 Q130 25 130 60" stroke="#6B4A2A" stroke-width="7" fill="none"/><path d="M40 60 H160 L150 145 H50 Z" fill="#B5763A"/><rect x="88" y="80" width="24" height="14" rx="3" fill="#F2C230"/>`,
+  bus: `<rect x="15" y="40" width="170" height="80" rx="12" fill="#F2C230" stroke="#B88A10" stroke-width="3"/><g fill="#CFE6F7"><rect x="28" y="52" width="28" height="26"/><rect x="62" y="52" width="28" height="26"/><rect x="96" y="52" width="28" height="26"/><rect x="138" y="52" width="36" height="40"/></g><g fill="#333"><circle cx="50" cy="122" r="14"/><circle cx="150" cy="122" r="14"/></g>`,
+  bee: `<ellipse cx="100" cy="90" rx="48" ry="32" fill="#F2C230"/><g fill="#333"><rect x="78" y="58" width="12" height="64"/><rect x="104" y="58" width="12" height="64"/><circle cx="150" cy="88" r="16"/></g><ellipse cx="85" cy="50" rx="22" ry="16" fill="#E7F1FB" stroke="#9AB" stroke-width="2"/><ellipse cx="112" cy="48" rx="22" ry="16" fill="#E7F1FB" stroke="#9AB" stroke-width="2"/><path d="M50 90 L32 90" stroke="#333" stroke-width="4"/>`,
+  ball: `<circle cx="100" cy="82" r="58" fill="#D9363E"/><path d="M42 82 Q100 40 158 82 M42 82 Q100 124 158 82" stroke="#fff" stroke-width="6" fill="none"/>`,
+  clock: `<circle cx="100" cy="82" r="62" fill="#fff" stroke="#444" stroke-width="6"/><path d="M100 82 V44 M100 82 L128 98" stroke="#333" stroke-width="6" stroke-linecap="round"/><g fill="#444"><circle cx="100" cy="28" r="4"/><circle cx="154" cy="82" r="4"/><circle cx="100" cy="136" r="4"/><circle cx="46" cy="82" r="4"/></g>`,
+  snake: `<path d="M30 130 Q60 100 90 120 T150 110 Q175 100 160 70 Q145 45 120 60" stroke="#3E8E4E" stroke-width="18" fill="none" stroke-linecap="round"/><circle cx="118" cy="58" r="14" fill="#3E8E4E"/><circle cx="114" cy="54" r="3" fill="#333"/><path d="M104 62 L92 66 M92 66 l-6 -4 M92 66 l-6 4" stroke="#D9363E" stroke-width="2"/>`,
+  flag: `<path d="M50 20 V150" stroke="#555" stroke-width="6"/><path d="M53 25 Q100 10 150 30 T190 35 V90 Q150 75 120 85 T53 80 Z" fill="#3B6EA5"/><circle cx="110" cy="55" r="12" fill="#fff"/>`,
+  spider: `<g stroke="#333" stroke-width="4" fill="none"><path d="M90 80 L50 50 L35 70 M90 85 L45 85 L30 105 M90 90 L50 115 L40 140 M110 80 L150 50 L165 70 M110 85 L155 85 L170 105 M110 90 L150 115 L160 140"/></g><ellipse cx="100" cy="88" rx="22" ry="26" fill="#333"/><circle cx="100" cy="58" r="14" fill="#333"/><g fill="#fff"><circle cx="95" cy="55" r="3"/><circle cx="105" cy="55" r="3"/></g><path d="M100 10 V44" stroke="#999" stroke-width="2"/>`,
+  smile: `<circle cx="100" cy="82" r="62" fill="#F2C230" stroke="#C89A10" stroke-width="4"/><g fill="#333"><circle cx="78" cy="66" r="7"/><circle cx="122" cy="66" r="7"/></g><path d="M68 96 Q100 130 132 96" stroke="#333" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+  violin: `<path d="M100 40 Q70 40 72 70 Q74 82 66 92 Q56 112 70 132 Q85 150 100 150 Q115 150 130 132 Q144 112 134 92 Q126 82 128 70 Q130 40 100 40 Z" fill="#B5763A" stroke="#6B4A2A" stroke-width="3"/><rect x="95" y="5" width="10" height="45" fill="#333"/><path d="M98 50 V140 M102 50 V140" stroke="#eee" stroke-width="1"/><path d="M84 95 q6 8 0 16 M116 95 q-6 8 0 16" stroke="#333" stroke-width="2" fill="none"/><path d="M150 20 L60 150" stroke="#8A6236" stroke-width="3"/>`,
+  window: `<rect x="40" y="20" width="120" height="120" fill="#CFE6F7" stroke="#7A5240" stroke-width="8"/><path d="M100 20 V140 M40 80 H160" stroke="#7A5240" stroke-width="6"/><rect x="30" y="140" width="140" height="10" fill="#7A5240"/>`,
+  tooth: `<path d="M60 40 Q60 25 80 25 Q100 32 120 25 Q140 25 140 40 Q142 80 130 100 Q125 140 115 140 Q108 140 105 110 Q100 96 95 110 Q92 140 85 140 Q75 140 70 100 Q58 80 60 40 Z" fill="#fff" stroke="#9AA3B2" stroke-width="4"/>`,
+  shirt: `<path d="M70 25 L50 32 L20 60 L40 82 L55 70 V145 H145 V70 L160 82 L180 60 L150 32 L130 25 Q100 45 70 25 Z" fill="#4A90C2"/><g fill="#fff"><circle cx="100" cy="70" r="3"/><circle cx="100" cy="92" r="3"/><circle cx="100" cy="114" r="3"/></g>`,
+  book: `<path d="M20 40 Q60 30 100 45 Q140 30 180 40 V140 Q140 130 100 145 Q60 130 20 140 Z" fill="#fff" stroke="#3B6EA5" stroke-width="4"/><path d="M100 45 V145" stroke="#3B6EA5" stroke-width="3"/><g stroke="#AAB" stroke-width="2"><path d="M35 60 H85 M35 75 H85 M35 90 H85 M115 60 H165 M115 75 H165 M115 90 H165"/></g>`,
+  moon: `<path d="M120 20 A62 62 0 1 0 150 130 A50 50 0 1 1 120 20 Z" fill="#F2D35A"/>`,
+  cake: `<rect x="40" y="80" width="120" height="60" rx="6" fill="#F7C9D6"/><path d="M40 92 Q55 104 70 92 T100 92 T130 92 T160 92" stroke="#fff" stroke-width="6" fill="none"/><g fill="#7A4FA0"><rect x="66" y="48" width="8" height="32"/><rect x="96" y="48" width="8" height="32"/><rect x="126" y="48" width="8" height="32"/></g><g fill="#F2A33A"><ellipse cx="70" cy="42" rx="5" ry="8"/><ellipse cx="100" cy="42" rx="5" ry="8"/><ellipse cx="130" cy="42" rx="5" ry="8"/></g>`,
+  sock: `<path d="M80 20 H125 V95 L150 115 Q165 130 150 145 Q138 155 120 145 L82 115 Q75 108 78 95 Z" fill="#3E8E4E"/><rect x="80" y="20" width="45" height="16" fill="#fff"/><path d="M82 70 H125" stroke="#fff" stroke-width="6"/>`,
+  pig: `<ellipse cx="100" cy="90" rx="62" ry="42" fill="#F2A7B6"/><ellipse cx="150" cy="86" rx="16" ry="12" fill="#E58AA0"/><g fill="#B2556A"><circle cx="146" cy="86" r="3"/><circle cx="155" cy="86" r="3"/></g><circle cx="128" cy="70" r="4" fill="#333"/><path d="M118 52 L126 34 L136 54 Z" fill="#E58AA0"/><g stroke="#E58AA0" stroke-width="9" stroke-linecap="round"><path d="M70 124 v18 M90 128 v16 M115 128 v16 M135 124 v18"/></g><path d="M38 84 q-14 -6 -8 -18 q8 -6 10 4" stroke="#E58AA0" stroke-width="4" fill="none"/>`,
+  police: `<path d="M60 150 Q60 100 100 96 Q140 100 140 150 Z" fill="#23395B"/><circle cx="100" cy="72" r="24" fill="#E8B89A" stroke="#7A5240" stroke-width="2"/><path d="M70 56 Q100 30 130 56 L126 62 H74 Z" fill="#23395B"/><rect x="72" y="58" width="56" height="7" fill="#111"/><path d="M93 42 l7 -5 l7 5 l-7 5 z" fill="#F2C230"/><path d="M92 112 l8 -6 l8 6 l-2 10 h-12 z" fill="#F2C230"/><g fill="#333"><circle cx="92" cy="72" r="2.5"/><circle cx="108" cy="72" r="2.5"/></g>`,
+  banana: `<path d="M40 60 Q60 135 160 120 Q172 116 168 108 Q90 118 62 50 Z" fill="#F2D35A" stroke="#C89A10" stroke-width="3"/><path d="M58 50 L52 36 L64 34 L66 48" fill="#7A5240"/><path d="M166 110 l8 2" stroke="#5A3B22" stroke-width="5"/>`,
+  refrigerator: `<rect x="60" y="10" width="80" height="145" rx="8" fill="#EEF2F6" stroke="#8A8F99" stroke-width="4"/><path d="M60 62 H140" stroke="#8A8F99" stroke-width="4"/><path d="M128 28 V50 M128 76 V110" stroke="#8A8F99" stroke-width="6" stroke-linecap="round"/>`,
+  toilet: `<rect x="50" y="20" width="60" height="50" rx="6" fill="#fff" stroke="#9AA3B2" stroke-width="4"/><path d="M40 72 H160 Q160 110 120 118 L116 145 H80 L76 118 Q40 110 40 72 Z" fill="#fff" stroke="#9AA3B2" stroke-width="4"/><ellipse cx="100" cy="76" rx="52" ry="8" fill="#E6EBF0" stroke="#9AA3B2" stroke-width="2"/><rect x="96" y="30" width="18" height="6" rx="3" fill="#9AA3B2"/>`,
+  suitcase: `<path d="M78 40 V28 Q78 20 86 20 H114 Q122 20 122 28 V40" stroke="#555" stroke-width="7" fill="none"/><rect x="35" y="40" width="130" height="100" rx="12" fill="#B23A3A"/><path d="M70 40 V140 M130 40 V140" stroke="#8A2A2A" stroke-width="6"/><g fill="#333"><circle cx="55" cy="146" r="7"/><circle cx="145" cy="146" r="7"/></g>`,
+  wave: `<path d="M10 120 Q40 60 80 70 Q60 85 75 100 Q100 70 130 60 Q170 60 190 100 V150 H10 Z" fill="#3B6EA5"/><path d="M75 100 Q90 112 110 100" stroke="#fff" stroke-width="4" fill="none"/><circle cx="150" cy="35" r="18" fill="#F2C230"/>`
+};
+const SCENES = {
+  kitchen: () => `<rect width="400" height="260" fill="#FFF8EE"/><rect y="190" width="400" height="70" fill="#E3D3BC"/><rect x="290" y="30" width="80" height="70" fill="#CFE6F7" stroke="#7A5240" stroke-width="5"/><circle cx="345" cy="55" r="12" fill="#F2C230"/><circle cx="210" cy="45" r="18" fill="#fff" stroke="#444" stroke-width="3"/><path d="M210 45 V34 M210 45 L218 50" stroke="#333" stroke-width="2"/>
+    <rect x="20" y="120" width="90" height="80" fill="#B9BEC6"/><rect x="25" y="112" width="80" height="10" fill="#555"/>${P(138, 128, "#D9363E", 1.1, { arm: "hold" })}<g transform="translate(150 146) scale(.32)">${ICONS.pan}</g>
+    <path d="M200 176 H232 V212 M204 176 V212 M204 150 V176" stroke="#5A3B22" stroke-width="5" fill="none"/>${P(212, 140, "#3E8E4E", .9, { sit: true })}
+    <rect x="240" y="160" width="120" height="10" fill="#8A6236"/><path d="M252 170 V212 M348 170 V212" stroke="#8A6236" stroke-width="6"/><g transform="translate(275 138) scale(.16)">${ICONS.cup}</g>
+    <g transform="translate(330 185) scale(.35)">${ICONS.cat}</g>`,
+  street: () => `<rect width="400" height="260" fill="#EAF4FB"/><rect y="170" width="400" height="90" fill="#9AA3B2"/><rect y="160" width="400" height="12" fill="#D9D9D9"/><path d="M0 215 H400" stroke="#fff" stroke-width="4" stroke-dasharray="22 16"/>
+    <rect x="230" y="50" width="150" height="110" fill="#F7E7C6" stroke="#B5763A" stroke-width="3"/><path d="M225 50 H385 L372 75 H238 Z" fill="#D9363E"/><rect x="250" y="95" width="45" height="65" fill="#CFE6F7"/><rect x="315" y="105" width="40" height="55" fill="#7A5240"/>
+    <g transform="translate(40 110) scale(.45)">${ICONS.tree}</g><g transform="translate(140 158) scale(.5)">${ICONS.car}</g>
+    <path d="M20 145 H95 L90 160 H25 Z" fill="#8A6236"/><g fill="#F08A3A"><circle cx="35" cy="140" r="7"/><circle cx="50" cy="138" r="7"/><circle cx="65" cy="140" r="7"/></g><g fill="#3E8E4E"><circle cx="80" cy="139" r="7"/></g><g fill="#333"><circle cx="35" cy="164" r="6"/><circle cx="80" cy="164" r="6"/></g>${P(110, 98, "#3B6EA5", .9, { arm: "hold" })}
+    ${P(205, 96, "#7A4FA0", .9)}<g transform="translate(212 125) scale(.18)">${ICONS.bag}</g><circle cx="360" cy="25" r="15" fill="#F2C230"/>`,
+  park: () => `<rect width="400" height="260" fill="#DFF0FA"/><rect y="160" width="400" height="100" fill="#8CCB7E"/><circle cx="60" cy="40" r="20" fill="#F2C230"/>
+    <g transform="translate(250 60) scale(.7)">${ICONS.tree}</g><rect x="40" y="180" width="110" height="10" fill="#8A6236"/><rect x="40" y="165" width="110" height="8" fill="#8A6236"/><path d="M50 190 V215 M140 190 V215" stroke="#8A6236" stroke-width="5"/>${P(90, 128, "#3B6EA5", .9, { sit: true, arm: "hold" })}<g transform="translate(100 150) scale(.14)">${ICONS.book}</g>
+    ${P(210, 150, "#D9363E", .8, { arm: "up" })}${P(300, 160, "#F2A33A", .7)}<g transform="translate(240 120) scale(.16)">${ICONS.ball}</g>
+    <path d="M330 30 L360 60 L330 80 L305 55 Z" fill="#D9363E"/><path d="M330 80 Q320 140 300 160" stroke="#666" stroke-width="1.5" fill="none"/><ellipse cx="350" cy="225" rx="22" ry="12" fill="#7A5240"/><circle cx="372" cy="215" r="9" fill="#7A5240"/>`,
+  classroom: () => `<rect width="400" height="260" fill="#FFF8EE"/><rect y="200" width="400" height="60" fill="#D9C7A6"/><rect x="40" y="30" width="200" height="100" fill="#2F5D45" stroke="#8A6236" stroke-width="6"/><rect x="300" y="35" width="70" height="70" fill="#CFE6F7" stroke="#7A5240" stroke-width="5"/><circle cx="270" cy="40" r="14" fill="#fff" stroke="#444" stroke-width="3"/>
+    ${P(270, 110, "#7A4FA0", 1, { arm: "point" })}
+    ${P(75, 150, "#3B6EA5", .8, { arm: "up" })}${P(185, 150, "#D9363E", .8)}${P(295, 150, "#3E8E4E", .8, { arm: "up" })}
+    <g fill="#B5763A"><rect x="40" y="178" width="70" height="10"/><rect x="150" y="178" width="70" height="10"/><rect x="260" y="178" width="70" height="10"/></g>
+    <path d="M46 188 V214 M104 188 V214 M156 188 V214 M214 188 V214 M266 188 V214 M324 188 V214" stroke="#8A6236" stroke-width="5"/>`,
+  beach: () => `<rect width="400" height="260" fill="#DFF0FA"/><rect y="120" width="400" height="70" fill="#4A90C2"/><rect y="185" width="400" height="75" fill="#F2DDA4"/><circle cx="340" cy="45" r="22" fill="#F2C230"/>
+    <g transform="translate(40 70) scale(.55)">${ICONS.boat}</g><g transform="translate(220 30) scale(.3)">${ICONS.bird}</g><g transform="translate(250 125) scale(.25) rotate(-25 100 80)">${ICONS.fish}</g>
+    <path d="M300 250 V170" stroke="#666" stroke-width="4"/><path d="M250 175 Q300 130 350 175 Z" fill="#D9363E"/>${P(120, 185, "#F2A33A", .75, { sit: true })}<path d="M150 240 H190 V225 H182 V215 H160 V225 H150 Z" fill="#D9B46A"/>`,
+  market: () => `<rect width="400" height="260" fill="#FFF3E0"/><rect y="200" width="400" height="60" fill="#C9B79A"/>
+    <path d="M20 70 H180 L170 95 H30 Z" fill="#3E8E4E"/><rect x="30" y="140" width="140" height="40" fill="#8A6236"/><g fill="#F08A3A"><circle cx="50" cy="135" r="9"/><circle cx="70" cy="135" r="9"/><circle cx="90" cy="135" r="9"/></g><g fill="#F2D35A"><circle cx="115" cy="135" r="9"/><circle cx="135" cy="135" r="9"/></g><g fill="#D9363E"><circle cx="155" cy="135" r="9"/></g>${P(100, 95, "#7A4FA0", .8)}
+    ${P(220, 120, "#D9363E", .9, { arm: "hold" })}<path d="M232 150 h30 l-4 22 h-22 z" fill="#B5763A"/>
+    <ellipse cx="330" cy="190" rx="45" ry="22" fill="#fff" stroke="#999" stroke-width="2"/><circle cx="378" cy="172" r="14" fill="#fff" stroke="#999" stroke-width="2"/><path d="M372 158 l-6 -10 M384 158 l6 -10" stroke="#999" stroke-width="3"/><g stroke="#999" stroke-width="6"><path d="M300 208 v25 M318 210 v25 M345 210 v25 M360 208 v25"/></g>`
+};
+const picSVG = n => `<svg viewBox="0 0 200 160" role="img" aria-label="picture">${ICONS[n]}</svg>`;
+const sceneSVG = n => `<svg viewBox="0 0 400 260" role="img" aria-label="picture">${SCENES[n]()}</svg>`;
+const PIC1  = ["sheep","ship","cat","cart","cup","hat","heart","car","star","spoon","plate","television"];   // セット1（事前・事後・保持）
+const PIC1T = ["snake","flag","spider","smile","clock","sock","book","moon","cake","ball","bus","pig"];      // セット1の転移（練習していない絵）
+const PIC2  = ["van","whale","vest","tree","thumb","shoe","fish","bird","boat","key","pen","pan"];          // セット2
+const PIC2T = ["violin","window","wave","tooth","shirt","jar","bag","bee"];                                  // セット2の転移
+const SC1 = ["kitchen", "street"], SC2 = ["classroom", "beach"];
+const PROBE_COMMON = ["police","banana","refrigerator","toilet","suitcase"];   // 両セットの全12時点で同じ5語（強勢・母音が出やすい語。学習曲線のグラフ用）
+const PROBE1 = ["sheep","ship","cart", ...PROBE_COMMON], PROBE2 = ["van","whale","thumb", ...PROBE_COMMON];   // 4条件の比較に使う絵（下の PROBE_DAYS）
+const PIC1N = PIC1.filter(w => !PROBE1.includes(w)), PIC2N = PIC2.filter(w => !PROBE2.includes(w));                  // テストの絵の命名（比較課題と重ならない6枚）                                            // 絵の描写（転移は park と market）
+const picName  = (names, sfx, lbl) => names.map(n => ({ step: lbl, p: "G", id: `pic-${n}-${sfx}`, pic: n, word: "picture: " + n, target: "picture naming", vid: "", noAssess: true }));
+const picScene = (names, sfx, lbl) => names.map(n => ({ step: lbl, p: "G", id: `scene-${n}-${sfx}`, scene: n, word: "picture: " + n, target: "picture description", vid: "", noAssess: true }));
+/* 事後（Day 11）・保持（Day 13）：単語24（文字のみ）＋聞いてまねる21＋文15＋文章9（音声のみ）＋絵の命名12＋絵の描写2 */
 const TEST_WORDS = [...CLUSTERS, ...SYLLABLES];
 const L_TARGETS = STEP_LISTS[4].filter(t => t.choices || t.accent || /^word stress/.test(t.target));
 const testList = (sfx, lbl) => [
   ...TEST_WORDS.map(([w, target]) => ({ step: lbl, p: "A", id: idOf(w) + "-" + sfx, word: w, target: lbl.split(" · ")[1].toLowerCase() + " · " + target, vid: "" })),
   ...L_TARGETS.map(t => ({ ...t, step: lbl, id: idOf(t.id || t.word) + "-" + sfx })),
   ...SENTENCES.map(([id, text, target]) => ({ step: lbl, p: "S", id: id + "-" + sfx, word: text, target, vid: "" })),
-  ...passageItems(sfx, lbl)
+  ...passageItems(sfx, lbl), ...picName(PIC1N, sfx, lbl), ...picScene(SC1, sfx, lbl)
 ];
 STEP_LISTS.post = testList("post", "Day 11 · Post-test");
-STEP_LISTS.ret  = testList("ret",  "Day 12 · Retention test");
-STEP_LISTS.x1 = passageItems("pre", "Day 1 · Passage");
+STEP_LISTS.ret  = testList("ret",  "Day 13 · Retention test");
+STEP_LISTS.x1 = [...passageItems("pre", "Day 3 · Passage"), ...picName(PIC1N, "pre", "Day 3 · Pictures"), ...picScene(SC1, "pre", "Day 3 · Pictures")];
 /* 練習（Day 4–10、7回）：調音講座 → 答えつきの聞き分け46 → 聞き比べ24（答えつき）→ 聞いてまねる60。日ごとに語を入れ替える */
 const PRACTICE_N = 7;
 const PR_CONTRAST = ["sheep","ship","seat","sit","caught","cot","stalk","stock","cart","cat","cut","heart","hat","hut","park","pack","march","much","beat","bit","feel","fill"];
@@ -486,17 +603,151 @@ for (let n = 1; n <= PRACTICE_N; n++) {
     ...pick(SENTENCES, 6, (n - 1) * 6).map(([id, text, target]) => ({ step: lbl, p: "B", id: id + "-t" + n, audio: id, word: text, target: "practice · " + target, vid: "" }))
   ];
 }
-/* 1日分の内容。rec = 録音、perc = 聞き分け（pf… = 聞き比べ）、lesson = 調音講座、survey = アンケート */
-const DAY_PAY_INR = 1300;   // 1回あたりの謝礼（約2,240円）
-const DAYS = [
-  { day: 1,  title: "Pre-test · Words and passage",          parts: [{ rec: 1 }, { rec: "x1" }] },
-  { day: 2,  title: "Pre-test · Listening and imitation",    parts: [{ perc: "pre" }, { perc: "pfpre" }, { rec: 4 }] },
-  { day: 3,  title: "Animations · Phrases and sentences",    parts: [{ rec: 2 }, { rec: 5 }] },
-  ...Array.from({ length: PRACTICE_N }, (_, i) => ({ day: i + 4, title: `Lesson ${i + 1} and practice`,
-    parts: [{ lesson: i + 1 }, { perc: "t" + (i + 1) }, { perc: "pft" + (i + 1) }, { rec: "t" + (i + 1) }] })),
-  { day: 11, title: "Post-test and survey",                  parts: [{ rec: "post" }, { perc: "post" }, { perc: "pfpost" }, { survey: true }] },
-  { day: 12, title: "Retention test (3+ days after Day 11)", parts: [{ rec: "ret" }, { perc: "ret" }, { perc: "pfret" }], gapAfter: { day: 11, days: 3 } }
+/* 転移テスト：練習していない新しい語・文・絵で、学んだことが広がるかを見る */
+const transferList = (words, sents, pics, scene, sfx, lbl) => [
+  ...words.map(([w, target]) => ({ step: lbl, p: "A", id: idOf(w) + "-" + sfx, word: w, target: "new word · " + target, vid: "" })),
+  ...sents.map(([id, text]) => ({ step: lbl, p: "S", id: id + "-" + sfx, word: text, target: "new sentence", vid: "" })),
+  ...picName(pics, sfx, lbl), ...picScene([scene], sfx, lbl),
+  ...words.filter((_, i) => i % 2 === 0).map(([w]) => ({ step: lbl, p: "L", id: idOf(w) + "-" + sfx + "l", audio: idOf(w), word: w, target: "new word · listen and repeat", vid: "" }))
 ];
+const TR1_WORDS = [["scratch","/skr/"],["straw","/str/"],["spring","/spr/"],["stripe","/str/"],["splinter","/spl/"],["crisp","final /sp/"],["glimpse","final /mps/"],["blast","final /st/"],
+  ["temperature","-ture · stress"],["vegetable","word stress"],["celebration","-tion"],["delicious","-cious /ʃəs/"],["necessary","word stress"],["computer","word stress"],["invitation","-tion"],["confusion","-sion /ʒən/"],
+  ["dark","/ɑː/"],["sharp","/ɑː/"],["bean","/iː/"],["bin","/ɪ/"],["short","/ɔː/"],["shot","/ɒ/"],["luck","/ʌ/"],["lark","/ɑː/"]];
+const TR1_SENT = [["u01","He must have left his keys at home."],["u02","They should have taken the early train."],["u03","It could have been a lot worse."],["u04","We might have missed the last bus."],
+  ["u05","She can't find her black bag."],["u06","Park the car near the market."],["u07","Would you like some hot tea?"],["u08","I think it will snow tonight."],["u09","The strong wind broke the old fence."],["u10","Are you coming to the party?"]];
+STEP_LISTS.tr1 = transferList(TR1_WORDS, TR1_SENT, PIC1T, "park", "tr1", "Day 12 · Transfer test");
+STEP_LISTS.q1 = [...picName([...PIC1, ...PIC1T], "q1", "Day 14 · Picture talk"), ...picScene(["kitchen", "street", "park"], "q1", "Day 14 · Picture talk")];
+
+/* ===== セット2（Day 15–28）：新しい録音群（v/w、th、s/sh/z/j、p/t/k の息、母音、強勢と弱形） =====
+   ユニットの日：①語を文字で（講座の前）→ ②調音講座 → ③答えつきの聞き分け（3周）→ ④同じ語・句・文を聞いてまねる → ⑤答えつきの聞き比べ（3周） */
+const PASSAGE_B = [
+  "Every winter, Vikram and his three brothers visit their grandmother's village.",
+  "They travel very early, while the weather is still cool.",
+  "On the way, they buy fish and chips, and a cup of tea for everyone.",
+  "Their grandmother usually waits by the well with a warm welcome.",
+  "'You're late!' she says, but she is always smiling.",
+  "Then they walk together through the fields to the river."
+];
+const passBItems = (sfx, lbl) => PASSAGE_B.map((text, i) => ({ step: lbl, p: "L", id: `vb${i + 1}-${sfx}`, audio: `vb${i + 1}`, word: text, target: `passage B ${i + 1}/6 · listen and repeat`, vid: "", noAssess: true }));
+const STAGE2_SETS = [
+  { n: 1, lesson: 8, title: "v and w",
+    words: ["vine","wine","vest","west","veil","whale","vet","wet","very","well","seven","village","van","vote"],
+    pairs: { "v-w": [["vine","wine"],["vest","west"],["veil","whale"],["vet","wet"]] },
+    phrases: ["very well","I live in a village","seven vans","we will vote"],
+    sentences: [["v01","We visited the village in winter."],["v02","Victor wants a very warm vest."],["v03","Seven women waved at the van."],["v04","Will you vote on Wednesday?"]],
+    pref: [["vw","very","very well","wery well"],["vw","village","I live in a village.","I live in a willage."],["vw","seven","seven","sewen"],["vw","van","We have a van.","We have a wan."],["vw","vote","Please vote.","Please wote."],["vw","visit","Come and visit us.","Come and wisit us."]] },
+  { n: 2, lesson: 9, title: "th",
+    words: ["thin","tin","three","tree","thank","tank","thought","taught","they","day","then","den","though","dough","breathe","breed"],
+    pairs: { "th-t": [["thin","tin"],["three","tree"],["thank","tank"],["thought","taught"]], "dh-d": [["they","day"],["then","den"],["though","dough"],["breathe","breed"]] },
+    phrases: ["thank you","three things","this and that","the other one"],
+    sentences: [["t01","Three thin men thought about it."],["t02","They were there on the third day."],["t03","Thank you for the birthday present."],["t04","This is the thirteenth theatre."]],
+    pref: [["th","thank","thank you","tank you"],["th","three","three","tree"],["th","they","They are here.","Dey are here."],["th","weather","the weather","de wedder"],["th","both","both of us","bot of us"],["th","think","I think so.","I tink so."]] },
+  { n: 3, lesson: 10, title: "s, sh, z, j and the sound in 'measure'",
+    words: ["sip","ship","see","she","sue","shoe","zoo","Jew","zest","jest","measure","vision","usual","pleasure"],
+    pairs: { "s-sh": [["sip","ship"],["see","she"],["sue","shoe"],["sell","shell"]], "z-j": [["zoo","Jew"],["zest","jest"]] },
+    phrases: ["she sells","fish and chips","usually","a pleasure"],
+    sentences: [["z01","She sells shells by the sea."],["z02","It was a pleasure to measure it."],["z03","The zoo is usually busy in June."],["z04","Show me the television."]],
+    pref: [["sh","fish","fish","fiss"],["sh","wash","wash","wass"],["sh","shop","the shop","the sop"],["zh","measure","measure","mezher"],["zh","usual","usually","yoozually"],["zh","vision","television","televijun"]] },
+  { n: 4, lesson: 11, title: "p, t, k: a puff of air",
+    words: ["pin","bin","spin","tie","die","sty","coat","goat","scope","pea","bee","ten","den","key","ski"],
+    pairs: { "voicing": [["pin","bin"],["tie","die"],["coat","goat"],["pea","bee"],["ten","den"]] },
+    phrases: ["a cup of coffee","two tickets","keep calm","park the car"],
+    sentences: [["k01","Put the pen in the pocket."],["k02","Take two tickets to Tokyo."],["k03","Can Kate keep the key?"],["k04","Peter played tennis on Tuesday."]],
+    pref: [["rhythmb","k01","Put the pen in the pocket.","Put, the, pen, in, the, pocket."],["rhythmb","k02","Take two tickets to Tokyo.","Take, two, tickets, to, Tokyo."],["weakb","tea","a cup of tea","a cup, OF, tea"],["weakb","going","I'm going to go.","I'm going, TO, go."],["intonationb","time","What time is it?","What time is it"],["intonationb","raining","Is it raining?","Is it raining"]] },
+  { n: 5, lesson: 12, title: "Vowels: heard, full, bed, day, go",
+    words: ["heard","hard","firm","farm","full","fool","pull","pool","bed","bad","pen","pan","day","go","boat","late"],
+    pairs: { "er-ar": [["heard","hard"],["firm","farm"],["burn","barn"]], "u-uu": [["full","fool"],["pull","pool"],["look","Luke"]], "e-ae": [["bed","bad"],["men","man"],["pen","pan"]] },
+    phrases: ["the first word","a good book","a red bag","go home"],
+    sentences: [["e01","Her bird heard the word first."],["e02","Pull the door, don't push it."],["e03","Put the pen in the pan."],["e04","Don't go home so late."]],
+    pref: [["diph","go","go home","goh hohm"],["diph","day","a nice day","a nice deh"],["diph","late","too late","too leht"],["rhythmb","e01","Her bird heard the word first.","Her, bird, heard, the, word, first."],["weakb","bread","bread and butter","bread, AND, butter"],["intonationb","great","That's a great idea!","That's a great idea"]] },
+  { n: 6, lesson: 13, title: "Stress, weak forms and intonation",
+    words: ["university","photographer","Japanese","interesting","development","engineer","record","present","object","contract","increase","permit"],
+    pairs: {}, stress: [["university",["u","ni","ver","si","ty"],3],["photographer",["pho","to","gra","pher"],2],["Japanese",["Ja","pa","nese"],3],["interesting",["in","te","res","ting"],1],["development",["de","ve","lop","ment"],2],["engineer",["en","gi","neer"],3]],
+    phrases: ["a record","to record","a present","to present","a cup of tea","fish and chips"],
+    sentences: [["w01","Let me record the record."],["w02","She'll present the present today."],["w03","Would you like a cup of tea?"],["w04","I said the BLUE bag, not the red one."]],
+    pref: [["weakb","tea","a cup of tea","a cup, OF, tea"],["weakb","chips","fish and chips","fish, AND, chips"],["weakb","for","This is for you.","This is, FOR, you."],["rhythmb","w03","Would you like a cup of tea?","Would, you, like, a, cup, of, tea?"],["intonationb","w03","Would you like a cup of tea?","Would you like a cup of tea"],["intonationb","great","That's a great idea!","That's a great idea"]] }
+];
+const SET2_PREF = STAGE2_SETS.flatMap(S => S.pref);
+for (const S of STAGE2_SETS) {
+  const k = "s" + S.n, lbl = `Day ${16 + S.n} · Unit ${S.n}`;
+  STEP_LISTS[k + "a"] = S.words.map(w => ({ step: lbl, p: "A", id: idOf(w) + "-" + k, word: w, target: S.title + " · before the lesson", vid: "" }));
+  STEP_LISTS[k + "b"] = [
+    ...S.words.map(w => ({ step: lbl, p: "B", id: idOf(w) + "-" + k + "b", word: w, target: S.title + " · after the lesson", vid: "" })),
+    ...S.phrases.map(w => ({ step: lbl, p: "B", id: idOf(w) + "-" + k + "b", word: w, target: S.title + " · phrase", vid: "" })),
+    ...S.sentences.map(([id, text]) => ({ step: lbl, p: "B", id: id + "-" + k + "b", audio: id, word: text, target: S.title + " · sentence", vid: "" })),
+    ...S.sentences.map(([id, text]) => ({ step: lbl, p: "S", id: id + "-" + k + "r", word: text, target: S.title + " · read", vid: "" })),
+    ...S.sentences.map(([id, text]) => ({ step: lbl, p: "L", id: id + "-" + k + "l", audio: id, word: text, target: S.title + " · listen and repeat (no text)", vid: "" }))
+  ];
+}
+/* セット2の事前（Day 15）・事後（Day 24）・保持（Day 26）：各ユニットの語6（文字のみ）＋文2＋文章B 6（音声のみ）＋絵の命名12＋絵の描写2 */
+const set2Test = (sfx, lbl) => [
+  ...STAGE2_SETS.flatMap(S => S.words.slice(0, 6).map(w => ({ step: lbl, p: "A", id: idOf(w) + "-" + sfx, word: w, target: "set 2 · " + S.title, vid: "" }))),
+  ...STAGE2_SETS.flatMap(S => S.sentences.slice(0, 2).map(([id, text]) => ({ step: lbl, p: "S", id: id + "-" + sfx, word: text, target: "set 2 · " + S.title, vid: "" }))),
+  ...passBItems(sfx, lbl), ...picName(PIC2N, sfx, lbl), ...picScene(SC2, sfx, lbl)
+];
+STEP_LISTS.p2 = set2Test("p2", "Day 15 · Set 2 pre-test");
+STEP_LISTS.p2l = STAGE2_SETS.flatMap(S => [...S.phrases.slice(0, 4), ...S.words.slice(6, 9)].map(w => ({ step: "Day 16 · Set 2 pre-test", p: "L", id: idOf(w) + "-p2l", audio: idOf(w), word: w, target: "set 2 · listen and repeat", vid: "" })));
+STEP_LISTS.rv2 = [
+  ...STAGE2_SETS.flatMap(S => S.words.slice(6, 9).map(w => ({ step: "Day 23 · Review", p: "B", id: idOf(w) + "-rv", word: w, target: "review · " + S.title, vid: "" }))),
+  ...STAGE2_SETS.flatMap(S => S.sentences.map(([id, text]) => ({ step: "Day 23 · Review", p: "S", id: id + "-rv", word: text, target: "review · " + S.title, vid: "" }))),
+  ...picName(PIC2, "rv", "Day 23 · Review")
+];
+STEP_LISTS.post2 = set2Test("post2", "Day 24 · Set 2 post-test");
+const TR2_WORDS = [["valley","/v/"],["wallet","/w/"],["oven","/v/"],["weekend","/w/"],["method","/θ/"],["thirsty","/θ/"],["although","/ð/"],["feather","/ð/"],
+  ["shampoo","/ʃ/"],["treasure","/ʒ/"],["casual","/ʒ/"],["jungle","/dʒ/"],["pocket","aspirated /p/"],["turkey","aspirated /t/"],["cookie","aspirated /k/"],["table","aspirated /t/"],
+  ["nurse","/ɜː/"],["wood","/ʊ/"],["desk","/e/"],["rain","/eɪ/"],["volunteer","word stress"],["mathematics","word stress"],["photographic","word stress"],["telephone","word stress"]];
+const TR2_SENT = [["y01","We went to the valley at the weekend."],["y02","I think both of them are thirsty."],["y03","She found the treasure by the shore."],["y04","Put the cookies on the table, please."],["y05","The nurse said the room was warm."],
+  ["y06","Would you like to volunteer?"],["y07","They were there with their father."],["y08","Take a seat and wait a minute."],["y09","Is this your wallet or mine?"],["y10","What a lovely day for a walk!"]];
+STEP_LISTS.tr2 = transferList(TR2_WORDS, TR2_SENT, PIC2T, "market", "tr2", "Day 25 · Set 2 transfer test");
+STEP_LISTS.r2 = set2Test("r2", "Day 26 · Set 2 retention test");
+STEP_LISTS.fin = [
+  ...TEST_WORDS.map(([w, target]) => ({ step: "Day 27 · Final test", p: "A", id: idOf(w) + "-fin", word: w, target: "set 1 · " + target, vid: "" })),
+  ...SENTENCES.slice(0, 8).map(([id, text, target]) => ({ step: "Day 27 · Final test", p: "S", id: id + "-fin", word: text, target: "set 1 · " + target, vid: "" })),
+  ...picName(PIC1, "fin", "Day 27 · Final test"), ...picScene(["kitchen"], "fin", "Day 27 · Final test"),
+  ...picName(PIC2N, "fin", "Day 27 · Final test"), ...picScene(["classroom"], "fin", "Day 27 · Final test")
+];
+STEP_LISTS.q2 = [...picName([...PIC2, ...PIC2T], "q2", "Day 28 · Picture talk"), ...picScene(["classroom", "beach", "market"], "q2", "Day 28 · Picture talk")];
+
+/* ===== 4条件の比較課題（プローブ）：同じ語を4つの手がかりで録音し、6時点でくり返す =====
+   文字あり／なし × 音声あり／なし の2×2：G = 絵のみ（文字なし・音声なし）→ A = 文字のみ → L = 音声のみ → B = 文字＋音声。
+   手がかりの少ない順に固定（多い手がかりが先に入ると、後の条件に持ち越すため）。id は <語>-pr<回>、条件はパターンの文字で区別 */
+const PROBE_DAYS = { 1: PROBE1, 4: PROBE1, 7: PROBE1, 10: PROBE1, 11: PROBE1, 13: PROBE1, 15: PROBE2, 18: PROBE2, 21: PROBE2, 24: PROBE2, 26: PROBE2, 27: PROBE2 };
+const probeList = (words, day) => { const lbl = `Day ${day} · 4-way comparison`, sfx = "pr" + day;
+  return [
+    ...words.map(w => ({ step: lbl, p: "G", id: `${w}-${sfx}`, pic: w, word: "picture: " + w, target: "4-way · picture only", vid: "", noAssess: true, probe: "picture" })),
+    ...words.map(w => ({ step: lbl, p: "A", id: `${w}-${sfx}`, word: w, target: "4-way · text only", vid: "", probe: "text" })),
+    ...words.map(w => ({ step: lbl, p: "L", id: `${w}-${sfx}`, audio: w, word: w, target: "4-way · audio only", vid: "", probe: "audio" })),
+    ...words.map(w => ({ step: lbl, p: "B", id: `${w}-${sfx}`, word: w, target: "4-way · text + audio", vid: "", probe: "text+audio" }))
+  ]; };
+for (const [d, w] of Object.entries(PROBE_DAYS)) STEP_LISTS["pr" + d] = probeList(w, Number(d));
+/* プローブのある練習日（Day 4・7・10）は練習の録音を60→40にして60分に収める */
+for (const n of [1, 4, 7]) STEP_LISTS["t" + n] = STEP_LISTS["t" + n].filter((_, i) => i % 3 !== 2);
+
+/* ===== 28回（2セット×14回、1回60分・1,000円）。各セット：13回の実験＋1回のアンケート =====
+   rec = 録音、perc = 聞き分け（pf… = 聞き比べ）、lesson = 調音講座、survey = アンケート（1 = セット1、2 = セット2） */
+const DAY_PAY_JPY = 1000;   // 1回（60分）あたりの謝礼
+const DAYS = [
+  { day: 1,  title: "Set 1 · Pre-test · Words",                      parts: [{ rec: 1 }] },
+  { day: 2,  title: "Set 1 · Pre-test · Listening and imitation",     parts: [{ perc: "pre" }, { perc: "pfpre" }, { rec: 4 }] },
+  { day: 3,  title: "Set 1 · Animations, passage and pictures",       parts: [{ rec: 2 }, { rec: 5 }, { rec: "x1" }] },
+  ...Array.from({ length: PRACTICE_N }, (_, i) => ({ day: i + 4, title: `Set 1 · Lesson ${i + 1} and practice`,
+    parts: [{ lesson: i + 1 }, { perc: "t" + (i + 1) }, { perc: "pft" + (i + 1) }, { rec: "t" + (i + 1) }] })),
+  { day: 11, title: "Set 1 · Post-test",                               parts: [{ rec: "post" }, { perc: "post" }, { perc: "pfpost" }] },
+  { day: 12, title: "Set 1 · Transfer test (new words and pictures)",  parts: [{ rec: "tr1" }] },
+  { day: 13, title: "Set 1 · Retention test (3+ days after Day 11)",   parts: [{ rec: "ret" }, { perc: "ret" }, { perc: "pfret" }], gapAfter: { day: 11, days: 3 } },
+  { day: 14, title: "Set 1 · Survey and picture talk",                 parts: [{ survey: 1 }, { rec: "q1" }, { perc: "pfq1" }] },
+  { day: 15, title: "Set 2 · Pre-test · Words, passage and pictures",  parts: [{ rec: "p2" }] },
+  { day: 16, title: "Set 2 · Pre-test · Listening and imitation",      parts: [{ perc: "bpre" }, { perc: "pfbpre" }, { rec: "p2l" }] },
+  ...STAGE2_SETS.map(S => ({ day: 16 + S.n, title: `Set 2 · Lesson ${S.lesson} · ${S.title}`,
+    parts: [{ rec: "s" + S.n + "a" }, { lesson: S.lesson }, { perc: "b" + S.n }, { rec: "s" + S.n + "b" }, { perc: "pfb" + S.n }] })),
+  { day: 23, title: "Set 2 · Review of Lessons 8–13",                  parts: [{ rec: "rv2" }, { perc: "brv" }, { perc: "pfbrv" }] },
+  { day: 24, title: "Set 2 · Post-test",                               parts: [{ rec: "post2" }, { perc: "bpost" }, { perc: "pfbpost" }] },
+  { day: 25, title: "Set 2 · Transfer test (new words and pictures)",  parts: [{ rec: "tr2" }] },
+  { day: 26, title: "Set 2 · Retention test (3+ days after Day 24)",   parts: [{ rec: "r2" }, { perc: "bret" }, { perc: "pfbret" }], gapAfter: { day: 24, days: 3 } },
+  { day: 27, title: "Set 2 · Final test (Set 1 and Set 2)",            parts: [{ rec: "fin" }, { perc: "fin" }, { perc: "pffin" }] },
+  { day: 28, title: "Set 2 · Survey and picture talk",                 parts: [{ survey: 2 }, { rec: "q2" }, { perc: "pfbq" }] }
+];
+for (const d of DAYS) if (PROBE_DAYS[d.day]) d.parts.unshift({ rec: "pr" + d.day });   // 4条件の比較を各回の最初に
 const REC_KEYS = DAYS.flatMap(d => d.parts.filter(x => x.rec !== undefined).map(x => x.rec));
 const TRIALS = STEP_LISTS[1];
 /* ネイティブ見本：各語彙を1回ずつ */
@@ -688,7 +939,7 @@ function renderStart(){
   show("start");
 }
 
-/* ===== 12回の進行 ===== */
+/* ===== 28回の進行 ===== */
 let DAY = null;   // いま進めている日（なければ null）
 const TEST = params.get("test") === "1";   // ?test=1 で日付の制限なし（確認用）
 const ymd = dt => { const x = new Date(dt); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
@@ -696,7 +947,7 @@ const dayLog = sp => store.get("daydone_" + sp.code) || {};
 function partDone(sp, x){
   if (x.rec !== undefined) return countDone(sp, listFor(sp, x.rec)) >= listFor(sp, x.rec).length;
   if (x.perc) return percStateOf(sp, x.perc).answers.length >= percTrials(sp, x.perc).length;
-  if (x.survey) return !!store.get("survey_" + sp.code);
+  if (x.survey) return !!store.get(surveyKey(sp, x.survey));
   if (x.lesson) return !!store.get(`lesson_${sp.code}_${x.lesson}`);
   return true;
 }
@@ -706,6 +957,7 @@ function dayOpen(sp, d){
   const prev = DAYS.find(x => x.day === d.day - 1);
   if (!dayDone(sp, prev)) return { ok: false, why: `after Day ${prev.day}` };
   const log = dayLog(sp);
+  if (d.openOn && new Date() < new Date(d.openOn + "T00:00:00")) return { ok: false, why: "opens " + d.openOn };
   if (d.gapAfter && log[d.gapAfter.day]) {
     const open = new Date(log[d.gapAfter.day]); open.setDate(open.getDate() + d.gapAfter.days);
     if (new Date() < open) return { ok: false, why: "opens " + ymd(open) };
@@ -727,7 +979,7 @@ function runDay(sp, d){
   if (!x) { finishDay(); return; }
   if (x.rec !== undefined) { step = x.rec; startSession(sp); }
   else if (x.perc) startPerc(sp, x.perc);
-  else if (x.survey) showSurvey(sp);
+  else if (x.survey) showSurvey(sp, x.survey);
   else if (x.lesson) startLesson(sp, x.lesson);
 }
 function continueDay(){ if (DAY) runDay(speaker, DAY); else renderStart(); }
@@ -737,8 +989,8 @@ function finishDay(){
     if (!DEMO) saveJson(`${sp.exp}Q-days`, { speaker: sp.code, exp: sp.exp, days: log }).catch(() => {}); }
   const next = DAYS.find(x => x.day === d.day + 1);
   $("doneTitle").textContent = `Day ${d.day} finished. Thank you!`;
-  $("doneSub").textContent = next ? (next.gapAfter ? `Day ${next.day} opens ${next.gapAfter.days} days after Day ${next.gapAfter.day}. ${next.day}回目は${next.gapAfter.day}回目の${next.gapAfter.days}日後から開きます。`
-    : `Please do Day ${next.day} tomorrow or later. ${next.day}回目は明日以降に行ってください。`) : "All 12 sessions are finished. Thank you very much! 12回すべて終わりました。";
+  $("doneSub").textContent = next ? (next.openOn ? `Day ${next.day} opens on ${next.openOn}. ${next.day}回目は ${next.openOn} から開きます。` : next.gapAfter ? `Day ${next.day} opens ${next.gapAfter.days} days after Day ${next.gapAfter.day}. ${next.day}回目は${next.gapAfter.day}回目の${next.gapAfter.days}日後から開きます。`
+    : `Please do Day ${next.day} tomorrow or later. ${next.day}回目は明日以降に行ってください。`) : `All ${DAYS.length} sessions are finished. Thank you very much! ${DAYS.length}回すべて終わりました。`;
   DAY = null; show("done");
 }
 
@@ -756,8 +1008,10 @@ function renderScores(){
   TR = listFor(speaker);
   const sp = speaker, res = results(sp), d = doneSet(sp), filter = $("scoreFilter").value;
   const scored = TR.map(t => res[fileName(sp, t)]).filter(Boolean);
-  const LBL = k => ({ 1: "D1 · STEP 1", x1: "D1 · Passage", 4: "D2 · STEP 4", 2: "D3 · STEP 2", 5: "D3 · STEP 5", post: "D11 · Post", ret: "D12 · Retention" }[k]
-    || "D" + (Number(String(k).slice(1)) + 3) + " · Practice " + String(k).slice(1));
+  const LBL = k => { const d = DAYS.find(d => d.parts.some(x => String(x.rec) === String(k)));
+    if (!d) return String(k);
+    const recs = d.parts.filter(x => x.rec !== undefined), i = recs.findIndex(x => String(x.rec) === String(k));
+    return `D${d.day} · ${d.title}` + (recs.length > 1 ? ` (${i + 1}/${recs.length})` : ""); };
   $("scoresTitle").textContent = sp.native ? `Scores · ${sp.code} (${sp.label})` : `Scores · ${sp.code} (${sp.label}) · ${LBL(step)}`;
   const ss = $("scoresSteps"); ss.textContent = "";
   if (!sp.native) { const sel = document.createElement("select");
@@ -795,8 +1049,23 @@ $("scoresGo").onclick = () => startSession(speaker);
 $("toScores").onclick = () => { if (!recording) renderScores(); };
 
 /* ===== 1項目の画面 ===== */
+let prepTimer = 0;
+function prepCountdown(){   // 絵の描写：30秒の準備時間（?test=1 では3秒）
+  clearInterval(prepTimer);
+  const total = TEST ? 3 : 30, t0 = Date.now(), at = idx;
+  $("recBtn").disabled = true;
+  const tick = () => {
+    if (idx !== at || $("session").hidden) { clearInterval(prepTimer); $("recBtn").disabled = false; return; }
+    const left = total - Math.floor((Date.now() - t0) / 1000);
+    if (left > 0) { $("status").textContent = `Planning time: ${left} s · 準備時間`; return; }
+    clearInterval(prepTimer); $("recBtn").disabled = false;
+    $("status").textContent = "Now press ● Record and describe the picture (up to 45 seconds).";
+  };
+  tick(); prepTimer = setInterval(tick, 500);
+}
 function renderTrial(){
   const t = TR[idx], P = PATTERNS[t.p];
+  clearInterval(prepTimer); $("recBtn").disabled = false;
   wav = null; lastResult = null; attempt++; $("feedback").hidden = true; $("pronBox").hidden = true;
   $("player").hidden = true; $("nextBtn").disabled = true; $("status").textContent = "";
   $("recBtn").textContent = "● Record";
@@ -804,14 +1073,16 @@ function renderTrial(){
   $("progressBar").style.width = (100 * idx / TR.length) + "%";
   const PP = t.free ? PATTERNS.F : P;
   $("patternBadge").textContent = `${t.step ? (typeof t.step === "number" ? "STEP " + t.step : t.step) + " · " : ""}${PP.name} · ${PP.ja}`;
-  const hide = t.p === "L";
+  const hide = t.p === "L" || t.p === "G";
   $("fileName").textContent = hide ? `Item ${idx + 1}` : fileName(speaker, t) + ".wav";
-  $("instruction").textContent = t.free ? PATTERNS.F.say : t.long ? "Read the whole passage aloud at a natural speed. Press Stop when you finish." : P.say;
-  const txt = hide ? "?" : (t.display || t.word);
+  $("instruction").textContent = t.scene ? "Look at the picture. You have 30 seconds to plan. Then press Record and describe it for up to 45 seconds: the place, the people and what they are doing."
+    : t.free ? PATTERNS.F.say : t.long ? "Read the whole passage aloud at a natural speed. Press Stop when you finish." : P.say;
+  const txt = hide ? (t.p === "G" ? "" : "?") : (t.display || t.word);
+  $("word").hidden = t.p === "G";
   $("word").className = "word" + (txt.length > 90 ? " long" : txt.length > 24 ? " mid" : "");
   $("word").textContent = txt;
   $("word").setAttribute("aria-label", hide ? "Hidden word" : (t.display || t.word));
-  $("cluster").textContent = hide ? (t.accent ? (t.accent === "US" ? "Copy this speaker exactly (American model)" : "Copy this speaker exactly (British model)") : "Listen and repeat") : t.target;
+  $("cluster").textContent = t.p === "G" ? (t.scene ? "Picture description · 絵の描写" : "Picture naming · 絵の命名") : hide ? (t.accent ? (t.accent === "US" ? "Copy this speaker exactly (American model)" : "Copy this speaker exactly (British model)") : "Listen and repeat") : t.target;
   $("heardBox").hidden = true; heardChoice = null;
   prime = { plays: 0, listens: 0, lastAt: 0, recStartAt: 0 };
   $("prevBtn").disabled = idx === 0;
@@ -829,6 +1100,11 @@ function renderTrial(){
     stim.append(n);
   } else if (t.p === "C" || t.p === "D" || t.p === "E") {
     stim.append(buildPrime(t));
+  } else if (t.p === "G") {
+    const d = document.createElement("div"); d.className = "pic" + (t.scene ? " scene" : "");
+    d.innerHTML = t.scene ? sceneSVG(t.scene) : picSVG(t.pic);
+    stim.append(d);
+    if (t.scene) prepCountdown();
   }
 }
 
@@ -894,7 +1170,16 @@ const SEG = {
   ih:   { tip:[153,106], blade:[138,94],  dor:[106,97],  gap:7,  round:0, jaw:3,  mw:50, mh:9,  teeth:1, tt:0 },  // /ɪ/ ship：少し低く、ゆるめる
   oo:   { tip:[146,116], blade:[124,110], dor:[90,92],   gap:10, round:9, jaw:6,  mw:22, mh:18, teeth:0, tt:0 },  // /ɔː/ caught：唇を丸めて前へ
   o:    { tip:[146,122], blade:[124,118], dor:[90,100],  gap:16, round:4, jaw:11, mw:32, mh:26, teeth:0, tt:0 },  // /ɒ/ cot：あごを下げ、軽く丸める
-  schwa:{ tip:[150,110], blade:[128,104], dor:[100,100], gap:9,  round:0, jaw:4,  mw:42, mh:11, teeth:0, tt:0 }   // /ə/ 弱い母音
+  schwa:{ tip:[150,110], blade:[128,104], dor:[100,100], gap:9,  round:0, jaw:4,  mw:42, mh:11, teeth:0, tt:0 },  // /ə/ 弱い母音
+  /* 第2段階の講座 */
+  v:    { tip:[150,104], blade:[128,98],  dor:[100,94],  gap:1,  round:0, jaw:1,  mw:46, mh:3,  teeth:1, tt:0 },  // /v/ 上の歯を下唇に軽く当てる
+  w:    { tip:[148,106], blade:[126,100], dor:[94,90],   gap:6,  round:10,jaw:2,  mw:16, mh:8,  teeth:0, tt:0 },  // /w/ 唇を丸めて突き出す（歯は当てない）
+  th:   { tip:[180,84],  blade:[152,88],  dor:[104,94],  gap:6,  round:0, jaw:2,  mw:44, mh:9,  teeth:1, tt:1 },  // /θ/ /ð/ 舌先を上の歯の先に軽く当てる
+  er:   { tip:[149,112], blade:[130,100], dor:[104,98],  gap:8,  round:0, jaw:4,  mw:40, mh:10, teeth:0, tt:0 },  // /ɜː/ heard：口の力を抜き、長く
+  u:    { tip:[146,112], blade:[124,104], dor:[94,90],   gap:8,  round:6, jaw:4,  mw:24, mh:12, teeth:0, tt:0 },  // /ʊ/ full：軽く丸め、短く
+  uu:   { tip:[146,112], blade:[124,102], dor:[92,86],   gap:5,  round:10,jaw:2,  mw:16, mh:9,  teeth:0, tt:0 },  // /uː/ fool：強く丸め、長く
+  e:    { tip:[154,108], blade:[136,98],  dor:[106,100], gap:10, round:0, jaw:6,  mw:52, mh:16, teeth:1, tt:0 },  // /e/ bed：/æ/ より口を閉じる
+  sh:   { tip:[154,88],  blade:[140,82],  dor:[106,90],  gap:4,  round:5, jaw:1,  mw:34, mh:6,  teeth:1, tt:0 }   // /ʃ/ /ʒ/：舌を少し後ろへ、唇を少し丸める
 };
 const SEG_OF = { stamp:["s","t","V"], stop:["s","t","V"], test:["t","V","s","t"], fast:["V","s","t"],
   string:["s","t","r","V"], strong:["s","t","r","V"], spoon:["s","p","V"], slide:["s","l","V"],
@@ -1019,11 +1304,13 @@ $("recBtn").onclick = async () => {
     try { await startRec(); } catch (e) { $("status").textContent = "Microphone not available. Allow microphone access and try again."; return; }
     recording = true; $("recBtn").innerHTML = '<span class="recdot"></span> Stop';
     const tt = TR[idx], t0 = Date.now();
-    const msg = tt.free ? "Recording… talk for 1–2 minutes" : tt.long ? "Recording… read the passage" : tt.p === "S" ? "Recording… read the sentence" : "Recording… say the word";
+    const msg = tt.scene ? "Recording… describe the picture (up to 45 s)" : tt.pic ? "Recording… say what it is" : tt.free ? "Recording… talk for 1–2 minutes" : tt.long ? "Recording… read the passage" : tt.p === "S" ? "Recording… read the sentence" : "Recording… say the word";
     $("status").textContent = msg + "."; $("nextBtn").disabled = true;
     clearInterval(recTimer);
-    if (tt.free || tt.long) recTimer = setInterval(() => { if (!recording) { clearInterval(recTimer); return; }
-      const e = Math.floor((Date.now() - t0) / 1000); $("status").textContent = `${msg} · ${Math.floor(e / 60)}:${String(e % 60).padStart(2, "0")}` + (tt.free && e >= 60 ? " · you can stop when you finish" : ""); }, 1000);
+    if (tt.free || tt.long || tt.scene) recTimer = setInterval(() => { if (!recording) { clearInterval(recTimer); return; }
+      const e = Math.floor((Date.now() - t0) / 1000);
+      if (tt.scene && e >= 45) { clearInterval(recTimer); $("recBtn").click(); return; }   // 45秒で自動的に止める
+      $("status").textContent = `${msg} · ${Math.floor(e / 60)}:${String(e % 60).padStart(2, "0")}` + (tt.free && e >= 60 ? " · you can stop when you finish" : ""); }, 1000);
   } else {
     stopRec(); recording = false; $("recBtn").textContent = "↻ Record again";
     const t = TR[idx];
@@ -1096,7 +1383,34 @@ const percCache = {};
 let percPhase = "pre";   // "pre" = Day 2、"t1"〜"t7" = 練習、"post" = Day 11、"ret" = Day 12
 const percKey = (sp, ph = percPhase) => (ph === "pre" ? "perc_" : "perc" + ph + "_") + sp.code;
 const percStateOf = (sp, ph) => store.get(percKey(sp, ph)) || { answers: [] };
-const percTrials = (sp, ph = percPhase) => ph.startsWith("pf") ? prefTrials(sp, ph) : ph.startsWith("t") ? percTrialsTrain(sp, ph) : percTrialsPre(sp, ph);
+/* 段階：pre/post/ret/fin = セット1の聞き分け、tN = 練習、pf… = 聞き比べ、bN = ユニットN（3周）、bpre/brv/bpost/bret = セット2全体 */
+const percTrials = (sp, ph = percPhase) =>
+    /^pfb\d/.test(ph) ? prefTrials(sp, ph, STAGE2_SETS[Number(ph.slice(3)) - 1].pref, 3)
+  : ph.startsWith("pfb") ? prefTrials(sp, ph, SET2_PREF)
+  : ph.startsWith("pf") ? prefTrials(sp, ph, PREF_ITEMS, ph === "pfq1" ? 2 : 1)
+  : /^b\d/.test(ph) ? percTrialsB(sp, ph, [STAGE2_SETS[Number(ph.slice(1)) - 1]], 3)
+  : ph.startsWith("b") ? percTrialsB(sp, ph, STAGE2_SETS, 1)
+  : ph.startsWith("t") ? percTrialsTrain(sp, ph) : percTrialsPre(sp, ph);
+/* セット2の聞き分け：語のペア（各語1問）と語の強勢。ユニットの日は3周、テストの日はセット2全体を1周 */
+const percCacheB = {};
+function percTrialsB(sp, ph, sets, rounds = 1){
+  const key = sp.code + ph; if (percCacheB[key]) return percCacheB[key];
+  const rnd = seeded("b-" + ph + "-" + sp.code), out = [];
+  for (let r = 0; r < rounds; r++) {
+    const id = [], stress = [];
+    for (const S of sets) {
+      for (const [contrast, pairs] of Object.entries(S.pairs || {}))
+        for (const pair of pairs) for (const target of pair)
+          id.push({ task: "id", contrast, target: target.toLowerCase(), accent: "GB", options: shuffle(pair.map(x => x.toLowerCase()), rnd) });
+      for (const [w, syl, n] of (S.stress || [])) {
+        const labels = {}; syl.forEach((x, i) => labels[String(i + 1)] = x);
+        stress.push({ task: "stress", contrast: "stress-b", target: w.toLowerCase(), accent: "GB", show: syl.join(" · "), labels, options: syl.map((_, i) => String(i + 1)), answer: String(n) });
+      }
+    }
+    out.push(...shuffle(id, rnd), ...shuffle(stress, rnd));
+  }
+  return (percCacheB[key] = out);
+}
 /* ===== 聞き比べ「どちらが英語らしく聞こえるか」：1つの要因だけを変えた A・B（文字は出さない） =====
    音声は media/audio/pref/<要因>-<ID>-good|bad.wav（tools/make_native_mac.sh で作る）。ない場合はブラウザの読み上げで近似する */
 const PREF_ITEMS = [
@@ -1112,14 +1426,15 @@ const PREF_ITEMS = [
   ["weak", "must", "must have bought"], ["weak", "should", "should have gone"], ["weak", "could", "could have been"], ["weak", "would", "would have done"]
 ];
 const PREF_NAME = { rhythm: "Rhythm (even vs stress-timed)", intonation: "Intonation (flat vs natural)", stress: "Sentence stress (wrong vs right word)",
-  rate: "Speaking rate (slow vs natural)", vowel: "Extra vowel in a cluster (s-u-top vs stop)", weak: "Weak forms (must HAVE vs must've)" };
+  rate: "Speaking rate (slow vs natural)", vowel: "Extra vowel in a cluster (s-u-top vs stop)", weak: "Weak forms (must HAVE vs must've)",
+  vw: "v and w (wery vs very)", th: "th (tank vs thank)", sh: "sh (fiss vs fish)", zh: "the sound in measure", diph: "Vowels in day, go (deh vs day)", weakb: "Weak forms (cup OF tea)", rhythmb: "Rhythm (set 2)", intonationb: "Intonation (set 2)" };
 const prefCache = {};
-function prefTrials(sp, ph){
+function prefTrials(sp, ph, items = PREF_ITEMS, rounds = 1){
   const key = sp.code + ph; if (prefCache[key]) return prefCache[key];
   const rnd = seeded("pref-" + ph + "-" + sp.code);
-  const list = PREF_ITEMS.map(([factor, id, text]) => {
+  const list = Array.from({ length: rounds }, () => items).flat().map(([factor, id, text, bad]) => {
     const goodFirst = rnd() < .5;
-    return { task: "pref", contrast: factor, target: `${factor}-${id}`, say: text, accent: "GB",
+    return { task: "pref", contrast: factor, target: `${factor}-${id}`, say: text, bad, accent: "GB",
       order: goodFirst ? ["good", "bad"] : ["bad", "good"], options: ["A", "B"],
       labels: { A: "A sounds better", B: "B sounds better" }, answer: goodFirst ? "A" : "B" };
   });
@@ -1129,6 +1444,7 @@ function prefTrials(sp, ph){
 function prefFallback(t, version){
   const text = t.say, f = t.contrast;
   if (version === "good") return { text, rate: .9 };
+  if (t.bad) return { text: t.bad, rate: .9, pitch: /^intonation/.test(f) ? .6 : undefined };
   if (f === "rhythm") return { text: text.replace(/[.?]$/, "").split(" ").join(", "), rate: .9 };
   if (f === "intonation") return { text: text.replace(/[?.]$/, ""), rate: .9, pitch: .6 };
   if (f === "stress") return { text: text.replace(/\b(the|to|on)\b/i, m => m.toUpperCase() + ","), rate: .9 };
@@ -1137,7 +1453,7 @@ function prefFallback(t, version){
   if (f === "weak") return { text: text.replace("have", ", HAVE,"), rate: .9 };
   return { text, rate: .9 };
 }
-const isTrain = (ph = percPhase) => /^(t|pft)\d/.test(ph);
+const isTrain = (ph = percPhase) => /^(t|pft|b|pfb)\d/.test(ph) || ph === "brv" || ph === "pfbrv";   // 答えを見せる練習
 const percCacheT = {};
 function percTrialsTrain(sp, ph){   // 練習：ar・i・o から各8問、強勢6問、イントネーション8問（46問）。答えを表示
   const key = sp.code + ph; if (percCacheT[key]) return percCacheT[key];
@@ -1228,18 +1544,14 @@ function playStim(t, only){
 const PERC_INTRO_HTML = $("percIntroList").innerHTML;
 function startPerc(sp, phase = "pre"){
   speaker = sp; percPhase = phase;
-  document.querySelector("#percIntro .badge").textContent = {
-    pre: "Day 2 · Listening test · 聞き分けテスト（事前）", post: "Day 11 · Post-test · Listening · 聞き分け（事後）",
-    ret: "Day 12 · Retention test · Listening · 聞き分け（保持）",
-    pfpre: "Day 2 · Which sounds better? · 聞き比べ（事前）", pfpost: "Day 11 · Which sounds better? · 聞き比べ（事後）",
-    pfret: "Day 12 · Which sounds better? · 聞き比べ（保持）" }[phase]
-    || (phase.startsWith("pft") ? `Day ${Number(phase.slice(3)) + 3} · Practice ${phase.slice(3)} · Which sounds better? (with answers) · 聞き比べ練習`
-    : `Day ${Number(phase.slice(1)) + 3} · Practice ${phase.slice(1)} · Listening with answers · 答えつきの聞き分け練習`);
+  const dd = DAYS.find(d => d.parts.some(x => x.perc === phase));
+  document.querySelector("#percIntro .badge").textContent = (dd ? `Day ${dd.day} · ` : "") + (phase.startsWith("pf")
+    ? (isTrain(phase) ? "Which sounds better? (with answers) · 聞き比べ練習" : "Which sounds better? · 聞き比べ")
+    : (isTrain(phase) ? "Listening with answers · 答えつきの聞き分け練習" : "Listening test · 聞き分け"));
   const pf = phase.startsWith("pf");
   $("percIntroTitle").textContent = pf ? "Which sounds better?" : "Listen and choose";
-  if (pf) $("percIntroList").innerHTML = "<li>You hear the same word or sentence twice, <b>A</b> and then <b>B</b>. Only one thing is different: the rhythm, the melody, the strong word, the speed, an extra vowel, or how small words are said.</li><li>Choose the one that sounds <b>more like natural, clear English</b>. There is no text; just listen.</li>" + (isTrain(phase) ? "<li>After you answer, the better one is played again so you can copy it.</li>" : "") + "<li>Each pair can be played up to <span>" + MAX_PLAYS + "</span> times.</li>";
+  if (pf) $("percIntroList").innerHTML = "<li>You hear the same word or sentence twice, <b>A</b> and then <b>B</b>. Only one thing is different: for example the rhythm, the melody, the strong word, the speed, one sound, or how small words are said.</li><li>Choose the one that sounds <b>more like natural, clear English</b>. There is no text; just listen.</li>" + (isTrain(phase) ? "<li>After you answer, the better one is played again so you can copy it.</li>" : "") + "<li>Each pair can be played up to <span>" + MAX_PLAYS + "</span> times.</li>";
   else $("percIntroList").innerHTML = PERC_INTRO_HTML;
-  if ($("maxPlays")) $("maxPlays").textContent = MAX_PLAYS;
   if ($("maxPlays")) $("maxPlays").textContent = MAX_PLAYS;
   const st = percState(sp), list = percTrials(sp);
   show("perc");
@@ -1264,7 +1576,7 @@ function renderPercTrial(){
     into: ["Intonation", "Press Play. Is it a question (voice goes up) or a statement (voice goes down)?"],
     r: ["R sound or not?", "Press Play. Did you hear an R sound at the end?"],
     pref: ["Which sounds better?", "Press Play to hear A, then B. Which sounds more like natural, clear English?"] }[t.task];
-  $("percBadge").textContent = ({ post: "Post-test · ", ret: "Retention · " }[percPhase] || (isTrain() ? "Practice · " : "")) + TXT[0];
+  $("percBadge").textContent = ({ post: "Post-test · ", ret: "Retention · ", bpost: "Post-test · ", bret: "Retention · ", fin: "Final test · " }[percPhase] || (isTrain() ? "Practice · " : "")) + TXT[0];
   $("percQ").textContent = TXT[1];
   $("percWord").hidden = !(t.task === "r" || t.show); $("percWord").textContent = t.show || t.target;
   $("percPlays").textContent = `Plays left: ${MAX_PLAYS}`;
@@ -1313,7 +1625,7 @@ async function finishPerc(){
   $("percBar").style.width = "100%"; $("percProgress").textContent = `${speaker.code} · done`;
   const pct = list => list.length ? Math.round(100 * list.filter(x => x.correct).length / list.length) + "%" : "–";
   const rt = list => list.length ? (list.reduce((s, x) => s + x.rt_ms, 0) / list.length / 1000).toFixed(1) + " s" : "–";
-  const rows = [["All", a], ["ar vs a (cart–cat)", a.filter(x => x.contrast === "ar-a")], ["ar vs u (cart–cut)", a.filter(x => x.contrast === "ar-u")], ["ee vs i (sheep–ship)", a.filter(x => x.contrast === "i")], ["or vs o (caught–cot)", a.filter(x => x.contrast === "o")], ["Word stress (PHOtograph)", a.filter(x => x.contrast === "stress")], ["Intonation (↗ / ↘)", a.filter(x => x.contrast === "into")], ["R sound (car)", a.filter(x => x.contrast === "rhotic")], ...Object.entries(PREF_NAME).map(([k, n]) => [n, a.filter(x => x.contrast === k)])].filter(([n, l]) => n === "All" || l.length);
+  const rows = [["All", a], ["ar vs a (cart–cat)", a.filter(x => x.contrast === "ar-a")], ["ar vs u (cart–cut)", a.filter(x => x.contrast === "ar-u")], ["ee vs i (sheep–ship)", a.filter(x => x.contrast === "i")], ["or vs o (caught–cot)", a.filter(x => x.contrast === "o")], ["Word stress (PHOtograph)", a.filter(x => x.contrast === "stress")], ["Intonation (↗ / ↘)", a.filter(x => x.contrast === "into")], ["R sound (car)", a.filter(x => x.contrast === "rhotic")], ...Object.entries(PREF_NAME).map(([k, n]) => [n, a.filter(x => x.contrast === k)]), ...["v-w","th-t","dh-d","s-sh","z-j","voicing","er-ar","u-uu","e-ae"].map(k => ["Set 2 · " + k, a.filter(x => x.contrast === k)]), ["Set 2 · word stress", a.filter(x => x.contrast === "stress-b")]].filter(([n, l]) => n === "All" || l.length);
   const box = $("percStats"); box.textContent = "";
   for (const [name, list] of rows) {
     const d = document.createElement("div"); d.className = "card stat";
@@ -1331,7 +1643,8 @@ async function finishPerc(){
       body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: name, kind: "json" }) });
     if (!r.ok) throw new Error("server " + r.status);
     const { url } = await r.json();
-    const body = JSON.stringify({ speaker: speaker.code, exp: speaker.exp, test: { pre: "pre-test", post: "post-test", ret: "retention-test", pfpre: "preference-pre", pfpost: "preference-post", pfret: "preference-retention" }[percPhase] || "practice-" + percPhase, answers: a }, null, 1);
+    const body = JSON.stringify({ speaker: speaker.code, exp: speaker.exp, test: { pre: "pre-test", post: "post-test", ret: "retention-test", fin: "final-test", pfpre: "preference-pre", pfpost: "preference-post", pfret: "preference-retention", pffin: "preference-final", pfq1: "preference-survey-day-1",
+      bpre: "set2-pre-test", bpost: "set2-post-test", bret: "set2-retention-test", pfbpre: "set2-preference-pre", pfbpost: "set2-preference-post", pfbret: "set2-preference-retention", pfbq: "set2-preference-survey-day" }[percPhase] || "practice-" + percPhase, answers: a }, null, 1);
     const put = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body });
     if (!put.ok) throw new Error("upload " + put.status);
     st.saved = true; store.set(percKey(speaker), st);
@@ -1387,12 +1700,47 @@ const LESSONS = [
     [{ lab: "flat ✗", word: "Where are you going", audio: "pref/intonation-s15-bad", arrow: "→", note: "No melody: sounds unfriendly" },
      { lab: "natural ✓", word: "Where are you going?", audio: "pref/intonation-s15-good", arrow: "↘", note: "Rise on GO-, fall at the end" }]] }
 ];
+/* 第2段階の講座（Lesson 8〜13、各回1つ） */
+LESSONS.push(
+  { title: "v and w", tip: "Watch the lips, press ▶ and listen. /v/ uses the teeth; /w/ uses round lips.", cards: [
+    [{ lab: "/v/ very", word: "very", pose: "v", note: "Top teeth touch the lower lip lightly. The lips are not round." },
+     { lab: "/w/ well", word: "well", pose: "w", note: "Lips round and pushed forward. The teeth do not touch the lip." }],
+    [{ lab: "vine", word: "vine", pose: "v", note: "/v/" }, { lab: "wine", word: "wine", pose: "w", note: "/w/" },
+     { lab: "vest", word: "vest", pose: "v", note: "/v/" }, { lab: "west", word: "west", pose: "w", note: "/w/" }]] },
+  { title: "th", tip: "For th, the tongue tip touches the edge of the top teeth and the air keeps flowing.", cards: [
+    [{ lab: "/θ/ thin", word: "thin", pose: "th", note: "Tongue tip at the top teeth. Air flows out. No stop." },
+     { lab: "/t/ tin", word: "tin", pose: "t", note: "Tongue tip behind the teeth, then a short stop." }],
+    [{ lab: "/ð/ they", word: "they", pose: "th", note: "The same tongue as /θ/, with voice." },
+     { lab: "/d/ day", word: "day", pose: "t", note: "Tongue behind the teeth, a stop with voice." }]] },
+  { title: "s, sh, z, j and the sound in 'measure'", tip: "For sh the tongue moves back a little and the lips round a little.", cards: [
+    [{ lab: "/s/ see", word: "see", pose: "s", note: "Tongue tip near the top teeth. Lips spread." },
+     { lab: "/ʃ/ she", word: "she", pose: "sh", note: "Tongue a little further back. Lips a little round." }],
+    [{ lab: "/z/ zoo", word: "zoo", pose: "s", note: "Like /s/, with voice. No stop." },
+     { lab: "/dʒ/ Jew", word: "Jew", segs: ["t", "sh"], note: "A stop, then /ʒ/: two parts." },
+     { lab: "/ʒ/ measure", word: "measure", pose: "sh", note: "Like /ʃ/, with voice. No stop." }]] },
+  { title: "p, t, k: a puff of air", tip: "At the start of a word, p, t and k have a puff of air. After s, they do not.", cards: [
+    [{ lab: "pin (pʰ)", word: "pin", arrow: "pʰ", note: "A puff of air after p." }, { lab: "spin (p)", word: "spin", arrow: "p", note: "After s: no puff of air." },
+     { lab: "bin (b)", word: "bin", arrow: "b", note: "b has voice and no puff of air." }],
+    [{ lab: "tie (tʰ)", word: "tie", arrow: "tʰ", note: "A puff of air." }, { lab: "die (d)", word: "die", arrow: "d", note: "Voice, no puff." },
+     { lab: "coat (kʰ)", word: "coat", arrow: "kʰ", note: "A puff of air." }, { lab: "goat (g)", word: "goat", arrow: "g", note: "Voice, no puff." }]] },
+  { title: "Vowels: heard, full, bed, day, go", tip: "Some English vowels change during the sound: day and go glide from one shape to another.", cards: [
+    [{ lab: "/ɜː/ heard", word: "heard", pose: "er", note: "Mouth relaxed, lips not round. Long." }, { lab: "/ɑː/ hard", word: "hard", pose: "aa", note: "Open wide. Tongue low and back." },
+     { lab: "/e/ bed", word: "bed", pose: "e", note: "Less open than /æ/." }, { lab: "/æ/ bad", word: "bad", pose: "ae", note: "Open, lips spread." }],
+    [{ lab: "/ʊ/ full", word: "full", pose: "u", note: "Lips a little round. Short." }, { lab: "/uː/ fool", word: "fool", pose: "uu", note: "Lips very round. Long." }],
+    [{ lab: "/eɪ/ day", word: "day", segs: ["e", "ih"], note: "Glide from /e/ to /ɪ/." }, { lab: "/əʊ/ go", word: "go", segs: ["schwa", "u"], note: "Glide from /ə/ to /ʊ/, lips rounding." }]] },
+  { title: "Stress, weak forms and intonation", tip: "One syllable in a word is strong. Small words are weak. The voice rises for yes/no questions.", cards: [
+    [{ lab: "u·ni·VER·si·ty", word: "university", dots: [0, 0, 1, 0, 0] }, { lab: "pho·TO·gra·pher", word: "photographer", dots: [0, 1, 0, 0] },
+     { lab: "Ja·pa·NESE", word: "Japanese", dots: [0, 0, 1] }],
+    [{ lab: "a REcord", word: "a record", dots: [0, 1, 0], note: "noun: first syllable strong" }, { lab: "to reCORD", word: "to record", dots: [0, 0, 1], note: "verb: second syllable strong" }],
+    [{ lab: "a cup of tea", word: "a cup of tea", audio: "pref/weakb-tea-good", dots: [0, 1, 0, 1], note: "of → /əv/, short and weak" },
+     { lab: "Would you like…? ↗", word: "Would you like a cup of tea?", audio: "w03", arrow: "↗", note: "Yes/no question: up at the end" }]] }
+);
 let LS = null;   // 講座の状態
 function startLesson(sp, n){
   speaker = sp;
   const L = LESSONS[n - 1];
   LS = { n, card: 0, plays: L.cards.map(c => c.map(() => 0)), started: new Date().toISOString() };
-  $("lessonBadge").textContent = `Day ${n + 3} · Lesson ${n} · 調音講座`;
+  $("lessonBadge").textContent = `Day ${(DAYS.find(d => d.parts.some(x => x.lesson === n)) || { day: n + 3 }).day} · Lesson ${n} · 調音講座`;
   $("lessonTitle").textContent = L.title; $("lessonTip").textContent = L.tip;
   show("lesson"); renderLessonCard();
 }
@@ -1453,7 +1801,19 @@ $("lessonNext").onclick = async () => {
 };
 $("lessonHome").onclick = () => { DAY = null; renderStart(); };
 
-/* ===== アンケート（STEP 5 のあと、別枠） ===== */
+/* ===== アンケート（Day 14 = セット1、Day 28 = セット2） ===== */
+const surveyKey = (sp, n = 1) => (n === 2 ? "survey2_" : "survey_") + sp.code;
+function buildLessonRatings(n){   // そのセットの調音講座ごとに「役に立ったか」を聞く
+  const box = $("lessonRatings"); box.textContent = "";
+  const range = n === 2 ? [8, 13] : [1, 7];
+  for (let k = range[0]; k <= range[1]; k++) {
+    const d = document.createElement("div"); d.className = "scale";
+    const sp = document.createElement("span"); sp.textContent = `Lesson ${k} · ${LESSONS[k - 1].title}`;
+    const sel = document.createElement("select"); sel.name = "lesson" + k + "_useful"; sel.setAttribute("aria-label", sp.textContent);
+    for (const v of ["", "1", "2", "3", "4", "5"]) { const o = document.createElement("option"); o.value = v; o.textContent = v || "–"; sel.appendChild(o); }
+    d.append(sp, sel); box.appendChild(d);
+  }
+}
 async function saveJson(name, obj){
   const r = await fetch(CONFIG.API_URL, { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ speaker: speaker.code, token: TOKEN, filename: name, kind: "json" }) });
@@ -1462,11 +1822,14 @@ async function saveJson(name, obj){
   const put = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj, null, 1) });
   if (!put.ok) throw new Error("upload " + put.status);
 }
-function showSurvey(sp){
-  speaker = sp;
-  const f = $("surveyForm"), prev = store.get("survey_" + sp.code);
+let SURVEY_N = 1;
+function showSurvey(sp, n = 1){
+  speaker = sp; SURVEY_N = n;
+  const f = $("surveyForm"), prev = store.get(surveyKey(sp, n));
   f.reset(); $("surveyMsg").textContent = "";
-  $("surveyWho").textContent = `${sp.code} · ${sp.label}`;
+  $("surveyWho").textContent = `${sp.code} · ${sp.label} · Set ${n}`;
+  buildLessonRatings(n);
+  for (const el of f.querySelectorAll("[data-set]")) el.hidden = el.dataset.set !== String(n);
   if (prev) for (const [k, v] of Object.entries(prev.answers || {})) {
     const els = f.elements[k]; if (!els) continue;
     if (els instanceof RadioNodeList) { for (const el of els) if (el.value === v) el.checked = true; } else els.value = v;
@@ -1475,12 +1838,13 @@ function showSurvey(sp){
 }
 $("surveyForm").onsubmit = async e => {
   e.preventDefault();
-  const answers = Object.fromEntries(new FormData($("surveyForm")).entries());
-  const rec = { speaker: speaker.code, exp: speaker.exp, at: new Date().toISOString(), answers };
-  store.set("survey_" + speaker.code, rec);
+  const f = $("surveyForm"), answers = {};
+  for (const [k, v] of new FormData(f).entries()) { const el = f.elements[k], box = (el instanceof RadioNodeList ? el[0] : el).closest("[data-set]"); if (!box || !box.hidden) answers[k] = v; }
+  const rec = { speaker: speaker.code, exp: speaker.exp, set: SURVEY_N, at: new Date().toISOString(), answers };
+  store.set(surveyKey(speaker, SURVEY_N), rec);
   if (DEMO) { $("surveyMsg").textContent = "Thank you! (Demo mode: answers are kept on this device.)"; if (DAY) setTimeout(continueDay, 1200); return; }
   $("surveyMsg").textContent = "Saving…";
-  try { await saveJson(`${speaker.exp}Q-survey`, rec); $("surveyMsg").textContent = "Thank you! Your answers were saved."; if (DAY) setTimeout(continueDay, 1200); }
+  try { await saveJson(`${speaker.exp}Q-survey` + (SURVEY_N === 2 ? "2" : ""), rec); $("surveyMsg").textContent = "Thank you! Your answers were saved."; if (DAY) setTimeout(continueDay, 1200); }
   catch (err) { $("surveyMsg").textContent = "Could not save (" + err.message + "). Please press Submit again."; }
 };
 $("surveyHome").onclick = () => { DAY = null; renderStart(); };
@@ -1492,7 +1856,7 @@ function resetDevice(ask = true){
   const keys = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (/^(done_|res_|perc|survey_|daydone_|lesson_)/.test(k)) keys.push(k);
+    if (/^(done_|res_|perc|survey2?_|daydone_|lesson_)/.test(k)) keys.push(k);
   }
   keys.forEach(k => localStorage.removeItem(k));
   location.href = location.pathname;
