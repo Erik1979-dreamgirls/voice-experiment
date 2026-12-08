@@ -723,11 +723,28 @@ STEP_LISTS.q2 = [...picName([...PIC2, ...PIC2T], "q2", "Day 28 · Picture talk")
   ...passBItems("q2", "Day 28 · Passage B"),
   ...STAGE2_SETS.flatMap(S => S.sentences.slice(0, 3)).map(([id, text]) => ({ step: "Day 28 · Sentences", p: "S", id: id + "-q2", word: text, target: "set 2 · read", vid: "" }))];
 
+/* ===== 2027年度の追跡（5回、約2か月おき、1回60分）：第1段階と同じ物差しで長期の変化を測る =====
+   各回：4条件の比較11語×4（共通5語＋セット1・2から3語ずつ）→ 長期テスト（語36・文8・文章・絵の描写1）→ f/v/b/p/r/l/n/m の聞き分け54 → 聞き比べ24。第5回の最後にアンケート */
+const FY_N = 5, FY_OPEN = ["2027-05-10", "2027-07-12", "2027-09-13", "2027-11-15", "2028-01-17"];
+const FY_SCENES = ["kitchen", "classroom", "street", "beach", "park"];
+for (let n = 1; n <= FY_N; n++) {
+  const lbl = `FY2027 · Session ${n}`, sfx = "y" + n;
+  STEP_LISTS[sfx] = [
+    ...TEST_WORDS.map(([w, target]) => ({ step: lbl, p: "A", id: idOf(w) + "-" + sfx, word: w, target: "set 1 · " + target, vid: "" })),
+    ...STAGE2_SETS.flatMap(S => S.words.slice(0, 2).map(w => ({ step: lbl, p: "A", id: idOf(w) + "-" + sfx, word: w, target: "set 2 · " + S.title, vid: "" }))),
+    ...SENTENCES.slice(0, 4).map(([id, text, target]) => ({ step: lbl, p: "S", id: id + "-" + sfx, word: text, target: "set 1 · " + target, vid: "" })),
+    ...STAGE2_SETS.slice(0, 4).map(S => S.sentences[0]).map(([id, text]) => ({ step: lbl, p: "S", id: id + "-" + sfx, word: text, target: "set 2 · read", vid: "" })),
+    ...(n % 2 ? passageItems(sfx, lbl) : passBItems(sfx, lbl)),
+    ...picScene([FY_SCENES[n - 1]], sfx, lbl)   // 絵の命名は4条件の比較（絵のみ11語）で測る
+  ];
+}
+const FY_PREF = () => [...PREF_ITEMS.filter((_, i) => i % 2 === 0), ...SET2_PREF.filter((_, i) => i % 3 === 0)];   // 聞き比べ24（PREF_ITEMS は後で定義するので関数にする）
+
 /* ===== 4条件の比較課題（プローブ）：同じ語を4つの手がかりで録音し、6時点でくり返す =====
    文字あり／なし × 音声あり／なし の2×2：G = 絵のみ（文字なし・音声なし）→ A = 文字のみ → L = 音声のみ → B = 文字＋音声。
    手がかりの少ない順に固定（多い手がかりが先に入ると、後の条件に持ち越すため）。id は <語>-pr<回>、条件はパターンの文字で区別 */
 const PROBE_DAYS = { 1: PROBE1, 4: PROBE1, 7: PROBE1, 10: PROBE1, 11: PROBE1, 13: PROBE1, 15: PROBE2, 18: PROBE2, 21: PROBE2, 24: PROBE2, 26: PROBE2, 27: PROBE2 };
-const probeList = (words, day) => { const lbl = `Day ${day} · 4-way comparison`, sfx = "pr" + day;
+const probeList = (words, day) => { const lbl = `Day ${day} · 4-way comparison`, sfx = "pr" + day;   // day が "y1" などのときは 2027年度
   return [
     ...words.map(w => ({ step: lbl, p: "G", id: `${w}-${sfx}`, pic: w, word: "picture: " + w, target: "4-way · picture only", vid: "", noAssess: true, probe: "picture" })),
     ...words.map(w => ({ step: lbl, p: "A", id: `${w}-${sfx}`, word: w, target: "4-way · text only", vid: "", probe: "text" })),
@@ -735,6 +752,8 @@ const probeList = (words, day) => { const lbl = `Day ${day} · 4-way comparison`
     ...words.map(w => ({ step: lbl, p: "B", id: `${w}-${sfx}`, word: w, target: "4-way · text + audio", vid: "", probe: "text+audio" }))
   ]; };
 for (const [d, w] of Object.entries(PROBE_DAYS)) STEP_LISTS["pr" + d] = probeList(w, Number(d));
+const PROBE_FY = [...PROBE_COMMON, "sheep", "ship", "cart", "van", "whale", "thumb"];   // 2027年度は両セットの語をまとめて11語
+for (let n = 1; n <= FY_N; n++) STEP_LISTS["pry" + n] = probeList(PROBE_FY, "y" + n).map(t => ({ ...t, step: `FY2027 · Session ${n} · 4-way comparison` }));
 /* プローブのある練習日（Day 4・7・10）は練習の録音を60→40にして60分に収める */
 for (const n of [1, 4, 7]) STEP_LISTS["t" + n] = STEP_LISTS["t" + n].filter((_, i) => i % 3 !== 2);
 
@@ -763,6 +782,9 @@ const DAYS = [
   { day: 28, title: "Set 2 · Survey and picture talk",                 parts: [{ survey: 2 }, { rec: "q2" }, { perc: "pfbq" }, { perc: "fv28" }] }
 ];
 DAYS.find(d => d.day === 22).parts.push({ perc: "fv22" });
+/* 2027年度の5回（Day 29〜33）。開く日を決めてある（それより前は押せない）。謝礼は第1段階とは別に申請する */
+for (let n = 1; n <= FY_N; n++) DAYS.push({ day: 28 + n, stage: 2, openOn: FY_OPEN[n - 1], title: `FY2027 · Session ${n} · Long-term follow-up (from ${FY_OPEN[n - 1]})`,
+  parts: [{ rec: "pry" + n }, { rec: "y" + n }, { perc: "fy" + n }, { perc: "pfy" + n }, ...(n === FY_N ? [{ survey: 3 }] : [])] });
 for (const d of DAYS) if (PROBE_DAYS[d.day]) d.parts.unshift({ rec: "pr" + d.day });   // 4条件の比較を各回の最初に
 const REC_KEYS = DAYS.flatMap(d => d.parts.filter(x => x.rec !== undefined).map(x => x.rec));
 const TRIALS = STEP_LISTS[1];
@@ -943,15 +965,24 @@ function renderStart(){
     b.children[0].textContent = sp.code;
     b.children[1].textContent = sp.label;
     const total = listFor(sp, 1).length;
-    b.children[2].textContent = sp.native ? `${n} / ${total} recorded · model voice` : `${n} / ${DAYS.length} days done · tap today's Day below`;
+    const s1 = DAYS.filter(d => !d.stage), n1 = s1.filter(d => dayDone(sp, d)).length, nf = DAYS.filter(d => d.stage === 2 && dayDone(sp, d)).length;
+    b.children[2].textContent = sp.native ? `${n} / ${total} recorded · model voice` : `Stage 1: ${n1} / ${s1.length} · FY2027: ${nf} / ${FY_N} · tap today's Day below`;
     const all = sp.native ? total : DAYS.length;
     b.querySelector("i").style.width = (100 * n / all) + "%";
     b.onclick = () => { if (sp.native) { step = 1; startSession(sp); } else { const d = DAYS.find(x => !dayDone(sp, x)); if (d && dayOpen(sp, d).ok) runDay(sp, d); } };
     sb.onclick = () => { step = 1; speaker = sp; renderScores(); };
     if (sp.native) { wrap.append(b, sb); }
     else {
-      wrap.append(b, ...DAYS.map(d => dayButton(sp, d)),
-        sb);
+      const head = (t, sub) => { const h = document.createElement("h3"); h.style.cssText = "margin:14px 0 0;font-size:16px"; h.textContent = t;
+        const p = document.createElement("p"); p.className = "muted"; p.style.cssText = "margin:0;font-size:13px"; p.textContent = sub; const g = document.createElement("div"); g.append(h, p); return g; };
+      wrap.append(b);
+      for (const d of DAYS) {
+        if (d.day === 1) wrap.append(head("Stage 1 · Set 1 (Day 1–14)", "Dec 2026 – Jan 2027 · 第1段階・セット1"));
+        if (d.day === 15) wrap.append(head("Stage 1 · Set 2 (Day 15–28)", "Jan 2027 · 第1段階・セット2"));
+        if (d.day === 29) wrap.append(head("Stage 2 · FY2027 follow-up (5 sessions)", "May 2027 – Jan 2028, about every 2 months · 2027年度の追跡（5回）"));
+        wrap.append(dayButton(sp, d));
+      }
+      wrap.append(sb);
     }
     box.appendChild(wrap);
   }
@@ -1009,7 +1040,7 @@ function finishDay(){
   const next = DAYS.find(x => x.day === d.day + 1);
   $("doneTitle").textContent = `Day ${d.day} finished. Thank you!`;
   $("doneSub").textContent = next ? (next.openOn ? `Day ${next.day} opens on ${next.openOn}. ${next.day}回目は ${next.openOn} から開きます。` : next.gapAfter ? `Day ${next.day} opens ${next.gapAfter.days} days after Day ${next.gapAfter.day}. ${next.day}回目は${next.gapAfter.day}回目の${next.gapAfter.days}日後から開きます。`
-    : `Please do Day ${next.day} tomorrow or later. ${next.day}回目は明日以降に行ってください。`) : `All ${DAYS.length} sessions are finished. Thank you very much! ${DAYS.length}回すべて終わりました。`;
+    : `Please do Day ${next.day} tomorrow or later. ${next.day}回目は明日以降に行ってください。`) : `All sessions are finished. Thank you very much! すべての回が終わりました。`;
   DAY = null; show("done");
 }
 
@@ -1406,6 +1437,8 @@ const percStateOf = (sp, ph) => store.get(percKey(sp, ph)) || { answers: [] };
 const percTrials = (sp, ph = percPhase) =>
     /^pfb\d/.test(ph) ? prefTrials(sp, ph, STAGE2_SETS[Number(ph.slice(3)) - 1].pref, 3)
   : ph.startsWith("pfb") ? prefTrials(sp, ph, SET2_PREF)
+  : ph.startsWith("pfy") ? prefTrials(sp, ph, FY_PREF())
+  : ph.startsWith("fy") ? percTrialsB(sp, ph, [FVB_SET], 1)
   : ph.startsWith("pf") ? prefTrials(sp, ph, PREF_ITEMS, ph === "pfq1" ? 2 : 1)
   : ph.startsWith("fv") ? percTrialsB(sp, ph, [FVB_SET], 1).slice(0, FV_N[ph] || 42)
   : /^b\d/.test(ph) ? percTrialsB(sp, ph, [STAGE2_SETS[Number(ph.slice(1)) - 1]], 3)
@@ -1822,10 +1855,10 @@ $("lessonNext").onclick = async () => {
 $("lessonHome").onclick = () => { DAY = null; renderStart(); };
 
 /* ===== アンケート（Day 14 = セット1、Day 28 = セット2） ===== */
-const surveyKey = (sp, n = 1) => (n === 2 ? "survey2_" : "survey_") + sp.code;
+const surveyKey = (sp, n = 1) => (n === 1 ? "survey_" : "survey" + n + "_") + sp.code;
 function buildLessonRatings(n){   // そのセットの調音講座ごとに「役に立ったか」を聞く
   const box = $("lessonRatings"); box.textContent = "";
-  const range = n === 2 ? [8, 13] : [1, 7];
+  const range = n === 3 ? [1, 13] : n === 2 ? [8, 13] : [1, 7];
   for (let k = range[0]; k <= range[1]; k++) {
     const d = document.createElement("div"); d.className = "scale";
     const sp = document.createElement("span"); sp.textContent = `Lesson ${k} · ${LESSONS[k - 1].title}`;
@@ -1864,7 +1897,7 @@ $("surveyForm").onsubmit = async e => {
   store.set(surveyKey(speaker, SURVEY_N), rec);
   if (DEMO) { $("surveyMsg").textContent = "Thank you! (Demo mode: answers are kept on this device.)"; if (DAY) setTimeout(continueDay, 1200); return; }
   $("surveyMsg").textContent = "Saving…";
-  try { await saveJson(`${speaker.exp}Q-survey` + (SURVEY_N === 2 ? "2" : ""), rec); $("surveyMsg").textContent = "Thank you! Your answers were saved."; if (DAY) setTimeout(continueDay, 1200); }
+  try { await saveJson(`${speaker.exp}Q-survey` + (SURVEY_N > 1 ? SURVEY_N : ""), rec); $("surveyMsg").textContent = "Thank you! Your answers were saved."; if (DAY) setTimeout(continueDay, 1200); }
   catch (err) { $("surveyMsg").textContent = "Could not save (" + err.message + "). Please press Submit again."; }
 };
 $("surveyHome").onclick = () => { DAY = null; renderStart(); };
@@ -1876,7 +1909,7 @@ function resetDevice(ask = true){
   const keys = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (/^(done_|res_|perc|survey2?_|daydone_|lesson_)/.test(k)) keys.push(k);
+    if (/^(done_|res_|perc|survey\d?_|daydone_|lesson_)/.test(k)) keys.push(k);
   }
   keys.forEach(k => localStorage.removeItem(k));
   location.href = location.pathname;
