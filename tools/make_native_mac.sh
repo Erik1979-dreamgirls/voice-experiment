@@ -26,9 +26,9 @@ mkdir -p "$GB_DIR" "$US_DIR"
 has_voice() { say -v '?' | awk '{print $1}' | grep -qx "$1"; }
 make() {  # make <声> <ファイル> <読ませる文字>
   local voice="$1" out="$2" text="$3"
-  if [ -f "$out" ]; then echo "skip (exists): $out"; return; fi
+  if [ -f "$out" ] && [ "${FORCE:-0}" != "1" ]; then echo "skip (exists): $out"; return; fi   # FORCE=1 で作り直す
   if ! has_voice "$voice"; then echo "声 $voice がないため作れません: $out"; return; fi
-  say -v "$voice" -r 150 --file-format=WAVE --data-format=LEI16@44100 -o "$out" "$text" && echo "made: $out"
+  say -v "$voice" -r "${RATE:-135}" --file-format=WAVE --data-format=LEI16@44100 -o "$out" "$text" && echo "made: $out"
 }
 slug() { echo "$1" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z]+/-/g; s/^-+//; s/-+$//'; }
 
@@ -91,16 +91,22 @@ make "Kyoko" "$GB_DIR/tsukue.wav" "つくえ"
 make "Kyoko" "$GB_DIR/kitte.wav" "きって"
 make "Kyoko" "$GB_DIR/kyuuri.wav" "きゅうり"
 
-# ===== 文章「The North Wind and the Sun」：9つに区切って、文字なしでまねる（Day 1・事後・保持） =====
-NW=("The North Wind and the Sun were disputing which was the stronger,"
- "when a traveller came along wrapped in a warm cloak."
- "They agreed that the one who first succeeded in making the traveller take his cloak off"
+# ===== 文章「The North Wind and the Sun」：15に区切って、文字なしでまねる（Day 1・事後・保持） =====
+NW=("The North Wind and the Sun"
+ "were disputing which was the stronger,"
+ "when a traveller came along"
+ "wrapped in a warm cloak."
+ "They agreed that the one who first succeeded"
+ "in making the traveller take his cloak off"
  "should be considered stronger than the other."
  "Then the North Wind blew as hard as he could,"
- "but the more he blew the more closely did the traveller fold his cloak around him;"
+ "but the more he blew,"
+ "the more closely did the traveller fold his cloak around him;"
  "and at last the North Wind gave up the attempt."
- "Then the Sun shone out warmly, and immediately the traveller took off his cloak."
- "And so the North Wind was obliged to confess that the Sun was the stronger of the two.")
+ "Then the Sun shone out warmly,"
+ "and immediately the traveller took off his cloak."
+ "And so the North Wind was obliged to confess"
+ "that the Sun was the stronger of the two.")
 for i in "${!NW[@]}"; do make "$GB_VOICE" "$GB_DIR/nw$((i+1)).wav" "${NW[$i]}"; done
 
 # ===== 聞き比べ「どちらが英語らしいか」：good（自然）と bad（1つの要因だけ変える） =====
@@ -167,12 +173,6 @@ make "$GB_VOICE" "$GB_DIR/thumb.wav" "thumb"
 make "$GB_VOICE" "$GB_DIR/shoe.wav" "shoe"
 make "$GB_VOICE" "$GB_DIR/fish.wav" "fish"
 make "$GB_VOICE" "$GB_DIR/boat.wav" "boat"
-make "$GB_VOICE" "$GB_DIR/vb1.wav" "Every winter, Vikram and his three brothers visit their grandmother's village."
-make "$GB_VOICE" "$GB_DIR/vb2.wav" "They travel very early, while the weather is still cool."
-make "$GB_VOICE" "$GB_DIR/vb3.wav" "On the way, they buy fish and chips, and a cup of tea for everyone."
-make "$GB_VOICE" "$GB_DIR/vb4.wav" "Their grandmother usually waits by the well with a warm welcome."
-make "$GB_VOICE" "$GB_DIR/vb5.wav" "'You're late!' she says, but she is always smiling."
-make "$GB_VOICE" "$GB_DIR/vb6.wav" "Then they walk together through the fields to the river."
 make "$GB_VOICE" "$GB_DIR/very-well.wav" "very well"
 make "$GB_VOICE" "$GB_DIR/i-live-in-a-village.wav" "I live in a village"
 make "$GB_VOICE" "$GB_DIR/seven-vans.wav" "seven vans"
@@ -357,25 +357,25 @@ make "$GB_VOICE" "$GB_DIR/suitcase.wav" "suitcase"
 for w in net met night might nine mine noon moon sum ran ram ban bat bear best bet big boat collect correct fan fast feel ferry few fine fly fork fry full glass grass lead light long past pat pear peel pig pork pull read right van very vest vet view vine vote wrong; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
 
 # 意味から言う条件（R）：英語の定義の音声 def-<語>.wav
-make "$GB_VOICE" "$GB_DIR/def-police.wav" "The people whose job is to stop crime and keep the law. You call them when something is stolen."
-make "$GB_VOICE" "$GB_DIR/def-banana.wav" "A long, curved yellow fruit. You take off the skin before you eat it."
-make "$GB_VOICE" "$GB_DIR/def-refrigerator.wav" "A tall, cold machine in the kitchen that keeps food and milk fresh."
-make "$GB_VOICE" "$GB_DIR/def-toilet.wav" "The bowl in the bathroom that you flush with water after you use it."
-make "$GB_VOICE" "$GB_DIR/def-suitcase.wav" "A large bag with a handle, and sometimes wheels, that you pack your clothes in for a trip."
-make "$GB_VOICE" "$GB_DIR/def-dentist.wav" "The doctor who checks and cleans your teeth."
-make "$GB_VOICE" "$GB_DIR/def-restaurant.wav" "A place where you pay to sit at a table and eat a meal that someone cooks for you."
-make "$GB_VOICE" "$GB_DIR/def-australia.wav" "A very large country in the south of the world, famous for kangaroos. Its biggest city is Sydney."
-make "$GB_VOICE" "$GB_DIR/def-mouse.wav" "A very small grey animal with a long thin tail. Cats like to chase it."
-make "$GB_VOICE" "$GB_DIR/def-nurse.wav" "A person in a hospital who looks after sick people and helps the doctor."
-make "$GB_VOICE" "$GB_DIR/def-hospital.wav" "A large building where sick or injured people stay and are treated by doctors."
-make "$GB_VOICE" "$GB_DIR/def-sneaker.wav" "A soft sports shoe with a rubber bottom that you wear for running."
-make "$GB_VOICE" "$GB_DIR/def-fan.wav" "A machine with blades that turn round and round to move the air and keep you cool."
-make "$GB_VOICE" "$GB_DIR/def-van.wav" "A vehicle bigger than a car and smaller than a lorry, used to carry things."
-make "$GB_VOICE" "$GB_DIR/def-pen.wav" "A thing you hold in your hand and write with, using ink."
-make "$GB_VOICE" "$GB_DIR/def-ring.wav" "A small round piece of jewellery that you wear on your finger."
-make "$GB_VOICE" "$GB_DIR/def-lamp.wav" "A light that stands on a table or a desk. You switch it on to read at night."
-make "$GB_VOICE" "$GB_DIR/def-moon.wav" "The big round thing that shines in the sky at night."
-make "$GB_VOICE" "$GB_DIR/def-nose.wav" "The part in the middle of your face that you breathe and smell with."
+make "$GB_VOICE" "$GB_DIR/def-police.wav" "They stop crime. You call them when something is stolen."
+make "$GB_VOICE" "$GB_DIR/def-banana.wav" "A long yellow fruit. You peel it before you eat it."
+make "$GB_VOICE" "$GB_DIR/def-refrigerator.wav" "A cold machine in the kitchen. It keeps food fresh."
+make "$GB_VOICE" "$GB_DIR/def-toilet.wav" "The bowl in the bathroom that you flush."
+make "$GB_VOICE" "$GB_DIR/def-suitcase.wav" "A big bag for your clothes when you travel."
+make "$GB_VOICE" "$GB_DIR/def-dentist.wav" "The doctor who looks after your teeth."
+make "$GB_VOICE" "$GB_DIR/def-restaurant.wav" "A place where you pay to eat a meal."
+make "$GB_VOICE" "$GB_DIR/def-australia.wav" "A big country in the south, with kangaroos."
+make "$GB_VOICE" "$GB_DIR/def-mouse.wav" "A very small grey animal with a long tail."
+make "$GB_VOICE" "$GB_DIR/def-nurse.wav" "A person in a hospital who helps sick people."
+make "$GB_VOICE" "$GB_DIR/def-hospital.wav" "A big building where doctors treat sick people."
+make "$GB_VOICE" "$GB_DIR/def-sneaker.wav" "A soft sports shoe for running."
+make "$GB_VOICE" "$GB_DIR/def-fan.wav" "A machine that turns round and keeps you cool."
+make "$GB_VOICE" "$GB_DIR/def-van.wav" "A vehicle bigger than a car, for carrying things."
+make "$GB_VOICE" "$GB_DIR/def-pen.wav" "You write with it, using ink."
+make "$GB_VOICE" "$GB_DIR/def-ring.wav" "Jewellery that you wear on your finger."
+make "$GB_VOICE" "$GB_DIR/def-lamp.wav" "A small light on a table or a desk."
+make "$GB_VOICE" "$GB_DIR/def-moon.wav" "It shines in the sky at night."
+make "$GB_VOICE" "$GB_DIR/def-nose.wav" "You smell and breathe with it."
 # 比較課題の日常語（追加分）
 for w in dentist restaurant australia mouse nurse hospital sneaker; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
 # カタカナの外来語（日本語の声）
@@ -431,6 +431,20 @@ pair "pv-pickup" "Please pick it [[emph +]]up[[emph -]]." "Please [[emph +]]pick
 pair "pv-turnoff" "Turn [[emph +]]off[[emph -]] the light." "[[emph +]]Turn[[emph -]] off the light."
 pair "pv-wakeup" "I wake [[emph +]]up[[emph -]] at six." "I [[emph +]]wake[[emph -]] up at six."
 pair "pv-giveup" "Don't give [[emph +]]up[[emph -]]!" "Don't [[emph +]]give[[emph -]] up!"
+
+# 文章B（12に区切る）
+make "$GB_VOICE" "$GB_DIR/vb1.wav" "Every winter, Vikram and his three brothers"
+make "$GB_VOICE" "$GB_DIR/vb2.wav" "visit their grandmother's village."
+make "$GB_VOICE" "$GB_DIR/vb3.wav" "They travel very early,"
+make "$GB_VOICE" "$GB_DIR/vb4.wav" "while the weather is still cool."
+make "$GB_VOICE" "$GB_DIR/vb5.wav" "On the way, they buy fish and chips,"
+make "$GB_VOICE" "$GB_DIR/vb6.wav" "and a cup of tea for everyone."
+make "$GB_VOICE" "$GB_DIR/vb7.wav" "Their grandmother usually waits by the well"
+make "$GB_VOICE" "$GB_DIR/vb8.wav" "with a warm welcome."
+make "$GB_VOICE" "$GB_DIR/vb9.wav" "'You're late!' she says,"
+make "$GB_VOICE" "$GB_DIR/vb10.wav" "but she is always smiling."
+make "$GB_VOICE" "$GB_DIR/vb11.wav" "Then they walk together"
+make "$GB_VOICE" "$GB_DIR/vb12.wav" "through the fields to the river."
 
 echo
 echo "完了。GitHub Desktop で Commit to main → Push origin を押すと、サイトの「♪ Listen」で流れます。"

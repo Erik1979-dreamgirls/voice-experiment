@@ -30,6 +30,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .pic svg{display:block;width:100%;max-width:260px;margin:10px auto;background:#fff;border:1px solid #ddd;border-radius:12px}
 .pic.scene svg{max-width:560px}
 .pic.small svg{max-width:110px;margin:6px auto}
+.toTop{text-align:center;margin:18px 0 8px}
 details.example{background:#F4F8FC;border:1px solid #CFE0EF;border-radius:10px;padding:8px 12px;margin:8px 0;text-align:left}
 details.example summary{cursor:pointer;font-weight:600;color:#1F5F8B}
 details.example p{margin:6px 0}
@@ -129,6 +130,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <div class="card" style="margin-top:12px">
 <div class="row" style="justify-content:center">
 <button id="listenBtn" type="button" hidden>♪ Listen</button>
+<button type="button" class="small slowBtn" aria-pressed="true">🐢 Slow: on</button>
 <button id="recBtn" class="rec" type="button">● Record</button>
 <button id="myBtn" type="button" hidden>▶ Play my recording</button>
 </div>
@@ -170,6 +172,27 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 </div>
 </section>
 
+<!-- Extra videos (optional) -->
+<section id="video" hidden>
+<div class="row between" style="margin:16px 0 12px">
+<button id="videoHome" type="button">← Home</button>
+<span id="videoWho" class="muted"></span>
+</div>
+<div class="card" style="text-align:center">
+<span class="badge" id="videoBadge">Video</span>
+<h2 id="videoTitle" style="margin-top:10px"></h2>
+<div id="videoStage" style="min-height:240px"></div>
+<p id="videoCaption" style="font-size:18px;line-height:1.5;min-height:56px;margin:8px 0"></p>
+<div class="bar" aria-hidden="true"><i id="videoBar" style="width:0"></i></div>
+<div class="row" style="justify-content:center;gap:8px;margin-top:12px">
+<button id="videoPrev" type="button" class="small">⏮ Back</button>
+<button id="videoPlay" type="button" class="primary">▶ Play</button>
+<button id="videoNext" type="button" class="small">Next ⏭</button>
+<button type="button" class="small slowBtn" aria-pressed="true">🐢 Slow: on</button>
+</div>
+</div>
+</section>
+
 <!-- Break (halfway through each Day) -->
 <section id="break" hidden>
 <div class="card" style="margin-top:16px;text-align:center">
@@ -198,6 +221,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 </svg>
 <p id="breakTimer" style="font-size:28px;font-weight:700;margin:6px 0">2:00</p>
 <button id="breakGo" class="primary" type="button" disabled>Continue · 続ける</button>
+<p style="margin:10px 0 0"><button id="breakVideo" type="button" class="small">📺 Watch a short video while you rest</button></p>
 <p class="muted" style="font-size:13px">You can continue after 1 minute. 1分たつと続けられます。</p>
 </div>
 </section>
@@ -233,6 +257,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <p id="percWord" class="word" style="font-size:44px" hidden></p>
 <div class="row" style="justify-content:center;margin:12px 0 20px">
 <button id="percPlay" class="primary" type="button" style="min-width:180px">♪ Play</button>
+<button type="button" class="small slowBtn" aria-pressed="true">🐢 Slow: on</button>
 </div>
 <div class="grid" id="percChoices" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
 </div>
@@ -283,15 +308,10 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <label><input type="radio" name="english_use" value="1"> Almost never</label><label><input type="radio" name="english_use" value="2"> Sometimes</label><label><input type="radio" name="english_use" value="3"> Often</label><label><input type="radio" name="english_use" value="4"> Every day</label></fieldset>
 <fieldset class="q" data-set="1"><legend>Which English do you hear most (TV, films, videos)?</legend>
 <label><input type="radio" name="english_media" value="indian"> Indian English</label><label><input type="radio" name="english_media" value="british"> British English</label><label><input type="radio" name="english_media" value="american"> American English</label><label><input type="radio" name="english_media" value="mixed"> Mixed / not sure</label></fieldset>
-<fieldset class="q"><legend>Rate your English (1 = weak, 5 = very good)</legend>
+<fieldset class="q" data-set="1"><legend>Rate your English (1 = weak, 5 = very good)</legend>
 <div class="scale"><span>Pronunciation</span><select name="self_pronunciation" aria-label="Pronunciation"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>Listening</span><select name="self_listening" aria-label="Listening"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
-<fieldset class="q" data-set="1"><legend>How difficult was each STEP? (1 = easy, 5 = very difficult)</legend>
-<div class="scale"><span>STEP 1 · Words: text &amp; audio</span><select name="diff_step1" aria-label="STEP 1 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-<div class="scale"><span>STEP 2 · Words: animations</span><select name="diff_step2" aria-label="STEP 2 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-<div class="scale"><span>STEP 3 · Listening test</span><select name="diff_step3" aria-label="STEP 3 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-<div class="scale"><span>STEP 4 · Listen only</span><select name="diff_step4" aria-label="STEP 4 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-<div class="scale"><span>STEP 5 · Phrases &amp; sentences</span><select name="diff_step5" aria-label="STEP 5 difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
+
 <div class="q"><label for="q_hard">Which words or sounds were hardest?</label><input id="q_hard" name="hardest_items" type="text" placeholder="e.g. strong, -tion, must have bought"></div>
 <fieldset class="q" data-set="1"><legend>Did you know these Japanese words before? (tsukue, kitte, kyūri)</legend>
 <label><input type="radio" name="knew_japanese" value="none"> None</label><label><input type="radio" name="knew_japanese" value="some"> Some</label><label><input type="radio" name="knew_japanese" value="all"> All</label></fieldset>
@@ -301,15 +321,23 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <fieldset class="q" data-set="1"><legend>Any hearing or speech difficulty?</legend>
 <label><input type="radio" name="hearing_speech" value="no"> No</label><label><input type="radio" name="hearing_speech" value="yes"> Yes</label><label><input type="radio" name="hearing_speech" value="prefer-not"> Prefer not to say</label></fieldset>
 <fieldset class="q" data-set="1"><legend>How well do you know these words? (1 = I have never seen it · 3 = I know it · 5 = I use it often)</legend>
-<div class="scale"><span>competition</span><select name="fam_competition" aria-label="competition"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>decision</span><select name="fam_decision" aria-label="decision"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>comfortable</span><select name="fam_comfortable" aria-label="comfortable"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>curious</span><select name="fam_curious" aria-label="curious"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>glamorous</span><select name="fam_glamorous" aria-label="glamorous"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>colorful</span><select name="fam_colorful" aria-label="colorful"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>photograph</span><select name="fam_photograph" aria-label="photograph"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>economy</span><select name="fam_economy" aria-label="economy"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>string</span><select name="fam_string" aria-label="string"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>splash</span><select name="fam_splash" aria-label="splash"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>caught</span><select name="fam_caught" aria-label="caught"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>march</span><select name="fam_march" aria-label="march"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
+<div class="scale"><span>competition</span><select name="fam_competition" aria-label="competition"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>decision</span><select name="fam_decision" aria-label="decision"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>comfortable</span><select name="fam_comfortable" aria-label="comfortable"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>photograph</span><select name="fam_photograph" aria-label="photograph"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>economy</span><select name="fam_economy" aria-label="economy"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>string</span><select name="fam_string" aria-label="string"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
 <fieldset class="q" data-set="2"><legend>How well do you know these words? (1 = I have never seen it · 3 = I know it · 5 = I use it often)</legend>
-<div class="scale"><span>village</span><select name="fam_village" aria-label="village"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>vote</span><select name="fam_vote" aria-label="vote"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>thought</span><select name="fam_thought" aria-label="thought"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>breathe</span><select name="fam_breathe" aria-label="breathe"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>pleasure</span><select name="fam_pleasure" aria-label="pleasure"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>measure</span><select name="fam_measure" aria-label="measure"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>vision</span><select name="fam_vision" aria-label="vision"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>usual</span><select name="fam_usual" aria-label="usual"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>scope</span><select name="fam_scope" aria-label="scope"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>firm</span><select name="fam_firm" aria-label="firm"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>development</span><select name="fam_development" aria-label="development"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>permit</span><select name="fam_permit" aria-label="permit"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
-<fieldset class="q"><legend>How useful was each articulation lesson? (1 = not useful · 5 = very useful)</legend><div id="lessonRatings"></div></fieldset>
-<fieldset class="q"><legend>How difficult were the picture tasks? (1 = easy · 5 = very difficult)</legend>
+<div class="scale"><span>village</span><select name="fam_village" aria-label="village"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>thought</span><select name="fam_thought" aria-label="thought"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>pleasure</span><select name="fam_pleasure" aria-label="pleasure"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>measure</span><select name="fam_measure" aria-label="measure"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>vision</span><select name="fam_vision" aria-label="vision"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>development</span><select name="fam_development" aria-label="development"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
+<fieldset class="q" data-set="2"><legend>How useful was each articulation lesson? (1 = not useful · 5 = very useful)</legend><div id="lessonRatings"></div></fieldset>
+<fieldset class="q" data-set="2"><legend>How difficult were the picture tasks? (1 = easy · 5 = very difficult)</legend>
 <div class="scale"><span>Saying the name of a picture</span><select name="diff_pic_name" aria-label="Picture naming difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="scale"><span>Describing a picture (45 seconds)</span><select name="diff_pic_scene" aria-label="Picture description difficulty"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
-<fieldset class="q"><legend>What helped your pronunciation most?</legend>
+<fieldset class="q" data-set="2 3"><legend>What helped your pronunciation most?</legend>
 <label><input type="radio" name="helped_most" value="lessons"> Mouth and tongue lessons</label><label><input type="radio" name="helped_most" value="listening"> Listening with answers</label><label><input type="radio" name="helped_most" value="ab"> Choosing A or B</label><label><input type="radio" name="helped_most" value="repeat"> Listening and repeating</label><label><input type="radio" name="helped_most" value="pictures"> Picture tasks</label></fieldset>
+<fieldset class="q" data-set="1 3"><legend>In a normal week, how much English do you use for each? (1 = never · 3 = some days · 5 = every day)</legend><div class="scale"><span>TV or films in English</span><select name="hrs_tv" aria-label="TV or films in English"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>YouTube or other videos in English</span><select name="hrs_video" aria-label="YouTube or other videos in English"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>Messages and social media in English</span><select name="hrs_phone" aria-label="Messages and social media in English"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>Talking in English with people</span><select name="hrs_talk" aria-label="Talking in English with people"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>Reading in English</span><select name="hrs_read" aria-label="Reading in English"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>English at school or work</span><select name="hrs_work" aria-label="English at school or work"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
+<fieldset class="q" data-set="1 3"><legend>How much do you agree? (1 = not at all · 5 = very much)</legend><div class="scale"><span>Good pronunciation is important to me.</span><select name="att_important" aria-label="Good pronunciation is important to me."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>I want people from other countries to understand me easily.</span><select name="att_understood" aria-label="I want people from other countries to understand me easily."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>I want to sound more like a British speaker.</span><select name="att_british" aria-label="I want to sound more like a British speaker."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>I am happy to keep an Indian English accent.</span><select name="att_indian" aria-label="I am happy to keep an Indian English accent."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>I feel nervous when I speak English.</span><select name="att_anxious" aria-label="I feel nervous when I speak English."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>I feel confident about my English pronunciation.</span><select name="att_confident" aria-label="I feel confident about my English pronunciation."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>I will need English for my future studies or work.</span><select name="att_future" aria-label="I will need English for my future studies or work."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>I enjoyed practising pronunciation in this study.</span><select name="att_enjoy" aria-label="I enjoyed practising pronunciation in this study."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
+<fieldset class="q"><legend>How good is your pronunciation of these now? (1 = weak · 5 = very good)</legend><div class="scale"><span>f and v (fan, van)</span><select name="self_fv" aria-label="f and v (fan, van)"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>v and w (vest, west)</span><select name="self_vw" aria-label="v and w (vest, west)"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>th (think, this)</span><select name="self_th" aria-label="th (think, this)"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>r and l (right, light)</span><select name="self_rl" aria-label="r and l (right, light)"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>vowels (cart, cat, cut)</span><select name="self_vowels" aria-label="vowels (cart, cat, cut)"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>word stress (PHOtograph)</span><select name="self_stress" aria-label="word stress (PHOtograph)"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>rhythm and weak words (a cup of tea)</span><select name="self_rhythm" aria-label="rhythm and weak words (a cup of tea)"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>intonation (questions and statements)</span><select name="self_into" aria-label="intonation (questions and statements)"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
+<fieldset class="q"><legend>About the website (1 = not at all · 5 = very much)</legend><div class="scale"><span>The website was easy to use.</span><select name="use_easy" aria-label="The website was easy to use."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>The instructions were clear.</span><select name="use_instructions" aria-label="The instructions were clear."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>The examples helped me understand each task.</span><select name="use_examples" aria-label="The examples helped me understand each task."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>The scores and answers helped me improve.</span><select name="use_feedback" aria-label="The scores and answers helped me improve."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>The break in the middle was useful.</span><select name="use_break" aria-label="The break in the middle was useful."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>60 minutes was a good length for one session.</span><select name="use_length" aria-label="60 minutes was a good length for one session."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>The audio speed was comfortable.</span><select name="use_speed" aria-label="The audio speed was comfortable."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>I had technical problems (sound, recording, upload).</span><select name="use_tech" aria-label="I had technical problems (sound, recording, upload)."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>I would like to use this website again.</span><select name="use_again" aria-label="I would like to use this website again."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>I would recommend it to a friend.</span><select name="use_recommend" aria-label="I would recommend it to a friend."><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
+<fieldset class="q" data-set="2 3"><legend>How useful was each kind of task? (1 = not useful · 5 = very useful)</legend><div class="scale"><span>Lips and tongue animations</span><select name="comp_anim" aria-label="Lips and tongue animations"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>Listening with answers</span><select name="comp_listen" aria-label="Listening with answers"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>Which sounds better? (A or B)</span><select name="comp_ab" aria-label="Which sounds better? (A or B)"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>Listening and repeating</span><select name="comp_repeat" aria-label="Listening and repeating"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>Saying the name of a picture</span><select name="comp_picname" aria-label="Saying the name of a picture"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>Describing a picture</span><select name="comp_picdesc" aria-label="Describing a picture"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>Saying the word from an English description</span><select name="comp_def" aria-label="Saying the word from an English description"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>Saying the English word for a Hindi word</span><select name="comp_hindi" aria-label="Saying the English word for a Hindi word"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>Phrasal verbs and collocations</span><select name="comp_phrasal" aria-label="Phrasal verbs and collocations"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="scale"><span>Short conversation sentences</span><select name="comp_conv" aria-label="Short conversation sentences"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div></fieldset>
+<div class="q" data-set="2"><label for="q_mouth">What did you notice about your mouth, lips or tongue while practising?</label><textarea id="q_mouth" name="noticed_mouth" rows="2"></textarea></div>
+<div class="q" data-set="2"><label for="q_strategy">What did you do to remember a new sound (for example, watch, repeat, compare)?</label><textarea id="q_strategy" name="strategy" rows="2"></textarea></div>
+<div class="q" data-set="2 3"><label for="q_outside">Did you practise English pronunciation outside this website? How?</label><input id="q_outside" name="practice_outside" type="text"></div>
 <div class="q"><label for="q_good">In your own words, what makes English pronunciation sound good?</label><textarea id="q_good" name="what_sounds_good" rows="3" placeholder="e.g. the rhythm, clear vowels, not too fast"></textarea></div>
 <div class="q"><label for="q_minutes">About how many minutes did one session take you?</label><input id="q_minutes" name="minutes_per_session" type="number" min="5" max="240" inputmode="numeric"></div>
 <div class="q"><label for="q_comment">Comments</label><textarea id="q_comment" name="comments" rows="3"></textarea></div>
@@ -509,19 +537,15 @@ const STEP_LISTS = {
 /* ===== 28回（2セット×14回、1回60分）の構成 ===== */
 const idOf = w => w.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 /* 標準の文章（IPA の音声記述で使われる寓話）：文字は見せず、9つに区切って音声だけを聞いてまねる（Day 1・事後・保持） */
-const PASSAGE_PARTS = [
-  "The North Wind and the Sun were disputing which was the stronger,",
-  "when a traveller came along wrapped in a warm cloak.",
-  "They agreed that the one who first succeeded in making the traveller take his cloak off",
-  "should be considered stronger than the other.",
-  "Then the North Wind blew as hard as he could,",
-  "but the more he blew the more closely did the traveller fold his cloak around him;",
-  "and at last the North Wind gave up the attempt.",
-  "Then the Sun shone out warmly, and immediately the traveller took off his cloak.",
-  "And so the North Wind was obliged to confess that the Sun was the stronger of the two."
+const PASSAGE_PARTS = [   // 短く区切って（15）、1回で覚えてまねられる長さにする
+  "The North Wind and the Sun", "were disputing which was the stronger,", "when a traveller came along", "wrapped in a warm cloak.",
+  "They agreed that the one who first succeeded", "in making the traveller take his cloak off", "should be considered stronger than the other.",
+  "Then the North Wind blew as hard as he could,", "but the more he blew,", "the more closely did the traveller fold his cloak around him;",
+  "and at last the North Wind gave up the attempt.", "Then the Sun shone out warmly,", "and immediately the traveller took off his cloak.",
+  "And so the North Wind was obliged to confess", "that the Sun was the stronger of the two."
 ];
 const passageItems = (sfx, lbl) => PASSAGE_PARTS.map((text, i) => ({ step: lbl, p: "L", id: `nw${i + 1}-${sfx}`, audio: `nw${i + 1}`, word: text,
-  target: `passage ${i + 1}/9 · The North Wind and the Sun · listen and repeat`, vid: "", noAssess: true }));  // 120字・30秒の上限があるので Azure の評価はしない
+  target: `passage ${i + 1}/${PASSAGE_PARTS.length} · The North Wind and the Sun · listen and repeat`, vid: "", noAssess: true }));  // 120字・30秒の上限があるので Azure の評価はしない
 /* ===== 絵（このサイトのために描いた模式的な絵。文字は入れない） ===== */
 const P = (x, y, c = "#3B6EA5", s = 1, o = {}) => {   // 人：頭・胴・腕・脚。o.arm = "up" | "point" | "hold"、o.sit = true
   const h = `<circle cx="${x}" cy="${y}" r="${9 * s}" fill="#E8B89A" stroke="#7A5240" stroke-width="1.2"/>`;
@@ -637,26 +661,26 @@ const PROBE1 = PROBE_WORDS, PROBE2 = PROBE_WORDS;
 /* 意味から言う2条件（語の形を見せない・聞かせない）：R = 英語の定義を聞いて言う、H = ヒンディー語を見て英語で言う。
    4つの区切り（Day 2・16・28・33）だけで、その日の最初（文字や音声を見聞きする前）に行う。
    定義はこの研究のために書いた。ヒンディー語訳は実施前に取りまとめ役が確認する（loan = 英語からの借用語） */
-const DEFS = {
-  police: "The people whose job is to stop crime and keep the law. You call them when something is stolen.",
-  banana: "A long, curved yellow fruit. You take off the skin before you eat it.",
-  refrigerator: "A tall, cold machine in the kitchen that keeps food and milk fresh.",
-  toilet: "The bowl in the bathroom that you flush with water after you use it.",
-  suitcase: "A large bag with a handle, and sometimes wheels, that you pack your clothes in for a trip.",
-  dentist: "The doctor who checks and cleans your teeth.",
-  restaurant: "A place where you pay to sit at a table and eat a meal that someone cooks for you.",
-  australia: "A very large country in the south of the world, famous for kangaroos. Its biggest city is Sydney.",
-  mouse: "A very small grey animal with a long thin tail. Cats like to chase it.",
-  nurse: "A person in a hospital who looks after sick people and helps the doctor.",
-  hospital: "A large building where sick or injured people stay and are treated by doctors.",
-  sneaker: "A soft sports shoe with a rubber bottom that you wear for running.",
-  fan: "A machine with blades that turn round and round to move the air and keep you cool.",
-  van: "A vehicle bigger than a car and smaller than a lorry, used to carry things.",
-  pen: "A thing you hold in your hand and write with, using ink.",
-  ring: "A small round piece of jewellery that you wear on your finger.",
-  lamp: "A light that stands on a table or a desk. You switch it on to read at night.",
-  moon: "The big round thing that shines in the sky at night.",
-  nose: "The part in the middle of your face that you breathe and smell with."
+const DEFS = {   // 短く、ゆっくり読める長さ（10語前後）
+  police: "They stop crime. You call them when something is stolen.",
+  banana: "A long yellow fruit. You peel it before you eat it.",
+  refrigerator: "A cold machine in the kitchen. It keeps food fresh.",
+  toilet: "The bowl in the bathroom that you flush.",
+  suitcase: "A big bag for your clothes when you travel.",
+  dentist: "The doctor who looks after your teeth.",
+  restaurant: "A place where you pay to eat a meal.",
+  australia: "A big country in the south, with kangaroos.",
+  mouse: "A very small grey animal with a long tail.",
+  nurse: "A person in a hospital who helps sick people.",
+  hospital: "A big building where doctors treat sick people.",
+  sneaker: "A soft sports shoe for running.",
+  fan: "A machine that turns round and keeps you cool.",
+  van: "A vehicle bigger than a car, for carrying things.",
+  pen: "You write with it, using ink.",
+  ring: "Jewellery that you wear on your finger.",
+  lamp: "A small light on a table or a desk.",
+  moon: "It shines in the sky at night.",
+  nose: "You smell and breathe with it."
 };
 const HINDI_CUE = { police: ["पुलिस", "loan"], banana: ["केला"], refrigerator: ["फ्रिज", "loan"], toilet: ["शौचालय"], suitcase: ["अटैची"],
   dentist: ["दाँतों का डॉक्टर"], restaurant: ["भोजनालय"], australia: ["ऑस्ट्रेलिया", "loan"], mouse: ["चूहा"], nurse: ["नर्स", "loan"],
@@ -741,15 +765,12 @@ STEP_LISTS.q1 = [...picName([...PIC1, ...PIC1T], "q1", "Day 14 · Picture talk")
 
 /* ===== セット2（Day 15–28）：新しい録音群（v/w、th、s/sh/z/j、p/t/k の息、母音、強勢と弱形） =====
    ユニットの日：①語を文字で（講座の前）→ ②調音講座 → ③答えつきの聞き分け（3周）→ ④同じ語・句・文を聞いてまねる → ⑤答えつきの聞き比べ（3周） */
-const PASSAGE_B = [
-  "Every winter, Vikram and his three brothers visit their grandmother's village.",
-  "They travel very early, while the weather is still cool.",
-  "On the way, they buy fish and chips, and a cup of tea for everyone.",
-  "Their grandmother usually waits by the well with a warm welcome.",
-  "'You're late!' she says, but she is always smiling.",
-  "Then they walk together through the fields to the river."
+const PASSAGE_B = [   // 短く区切る（12）
+  "Every winter, Vikram and his three brothers", "visit their grandmother's village.", "They travel very early,", "while the weather is still cool.",
+  "On the way, they buy fish and chips,", "and a cup of tea for everyone.", "Their grandmother usually waits by the well", "with a warm welcome.",
+  "'You're late!' she says,", "but she is always smiling.", "Then they walk together", "through the fields to the river."
 ];
-const passBItems = (sfx, lbl) => PASSAGE_B.map((text, i) => ({ step: lbl, p: "L", id: `vb${i + 1}-${sfx}`, audio: `vb${i + 1}`, word: text, target: `passage B ${i + 1}/6 · listen and repeat`, vid: "", noAssess: true }));
+const passBItems = (sfx, lbl) => PASSAGE_B.map((text, i) => ({ step: lbl, p: "L", id: `vb${i + 1}-${sfx}`, audio: `vb${i + 1}`, word: text, target: `passage B ${i + 1}/${PASSAGE_B.length} · listen and repeat`, vid: "", noAssess: true }));
 const STAGE2_SETS = [
   { n: 1, lesson: 8, title: "v and w",
     words: ["vine","wine","vest","west","veil","whale","vet","wet","very","well","seven","village","van","vote"],
@@ -957,7 +978,7 @@ const doneSet = sp => new Set(store.get("done_" + sp.code) || []);
 const slug = w => w.toLowerCase().replace(/[^a-z]+/g, "-");
 const fileName = (sp, t) => `${sp.exp}${t.p}-${t.id || slug(t.word)}`;
 
-function show(id){ for (const s of ["start","session","done","scores","perc","survey","lesson","break"]) $(s).hidden = s !== id; window.scrollTo(0, 0); }
+function show(id){ for (const s of ["start","session","done","scores","perc","survey","lesson","break","video"]) $(s).hidden = s !== id; window.scrollTo(0, 0); }
 const results = sp => store.get("res_" + sp.code) || {};
 let lastResult = null, backToScores = false;
 
@@ -1111,6 +1132,8 @@ function renderStart(){
         wrap.append(dayButton(sp, d));
       }
       wrap.append(sb);
+      wrap.append(head("Extra videos (optional) · 付属の動画", "Watch any time. 好きなときに見られます。"));
+      for (const v of VIDEOS) { const vb = document.createElement("button"); vb.type = "button"; vb.className = "small"; vb.textContent = "📺 " + v.title; vb.onclick = () => openVideo(v.id); wrap.append(vb); }
     }
     box.appendChild(wrap);
   }
@@ -1245,7 +1268,7 @@ $("toScores").onclick = () => { if (!recording) renderScores(); };
 /* ===== 1項目の画面 ===== */
 /* 新しい課題の「例」：答え方がわかるように、練習で使わない語で例を示す（各ブロックの最初の項目では開いた状態） */
 const EXAMPLES = {
-  R: { say: "A big farm animal that gives us milk. It says moo.", text: "You hear: “A big farm animal that gives us milk. It says ‘moo’.” → You say: “cow”." },
+  R: { say: "A farm animal that gives us milk.", text: "You hear: “A farm animal that gives us milk.” → You say: “cow”." },
   H: { text: "You see: कुत्ता → You say: “dog”.   You see: पानी → You say: “water”." },
   G: { pic: "apple", text: "You see this picture → You say: “apple”. One or two words is enough." },
   scene: { say: "This is a bus stop. Three people are waiting for the bus. An old man is sitting on a bench. A girl is reading a book, and a woman is looking at her phone. It is raining, so they have umbrellas.",
@@ -1285,6 +1308,7 @@ function maybeBreak(resume){
     $("breakTimer").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
     if (e >= minWait) $("breakGo").disabled = false; };
   tick(); breakTimer = setInterval(tick, 500);
+  $("breakVideo").onclick = () => openVideo(VIDEOS[(DAY.day + speaker.exp) % VIDEOS.length].id, () => { show("break"); });
   $("breakGo").onclick = () => { clearInterval(breakTimer);
     store.set(key, { start: new Date(t0).toISOString(), seconds: Math.round((Date.now() - t0) / 1000) }); resume(); };
   return true;
@@ -1390,7 +1414,7 @@ let sample = null;
 function speak(text, lang = CONFIG.VOICE_LANG){
   if (!("speechSynthesis" in window)) { $("status").textContent = "This browser cannot play the sample voice."; return; }
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang; u.rate = 0.85;
+  u.lang = lang; u.rate = SLOW ? 0.7 : 0.85;
   const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.replace("_", "-").startsWith(lang));
   if (v) u.voice = v;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -1473,6 +1497,10 @@ function makeAnim(box, view, chips){
   };
 }
 /* 見本の音声を流す：wav → mp3 → 読み上げ。長さ（ms）が分かれば onDur に渡す */
+/* ゆっくり再生（🐢）：見本の音声を0.8倍（音の高さは変えない）、読み上げは0.7倍。端末に覚えておく */
+let SLOW = (() => { try { return localStorage.getItem("slow") !== "0"; } catch (e) { return true; } })();
+function setSlow(v){ SLOW = v; try { localStorage.setItem("slow", v ? "1" : "0"); } catch (e) {} for (const b of document.querySelectorAll(".slowBtn")) { b.setAttribute("aria-pressed", v ? "true" : "false"); b.textContent = v ? "🐢 Slow: on" : "🐢 Slow: off"; } }
+const slowAudio = a => { a.playbackRate = SLOW ? 0.8 : 1; a.preservesPitch = true; a.webkitPreservesPitch = true; return a; };
 function playSample(t, onDur){
   if (sample) sample.pause();
   if ("speechSynthesis" in window) speechSynthesis.cancel();
@@ -1483,7 +1511,7 @@ function playSample(t, onDur){
   const tryNext = () => {
     if (done) return;
     if (k >= files.length) { done = true; speak(t.speakText || (t.display || t.word).replace(/\s*\(.*\)$/, ""), lang); if (onDur) onDur(null); return; }
-    const a = new Audio(files[k++]); sample = a;
+    const a = slowAudio(new Audio(files[k++])); sample = a;
     let failed = false;
     const fail = () => { if (!failed) { failed = true; tryNext(); } };
     a.onerror = fail;
@@ -1747,10 +1775,10 @@ function playOne(files, fb, onEnd){   // ファイルを順に試し、なけれ
     if (done) return;
     if (k >= files.length) { done = true;
       if (!("speechSynthesis" in window)) { onEnd && onEnd(); return; }
-      const u = new SpeechSynthesisUtterance(fb.text); u.lang = "en-GB"; u.rate = fb.rate || .9; if (fb.pitch) u.pitch = fb.pitch;
+      const u = new SpeechSynthesisUtterance(fb.text); u.lang = "en-GB"; u.rate = (fb.rate || .9) * (SLOW ? .85 : 1); if (fb.pitch) u.pitch = fb.pitch;
       const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.replace("_", "-").startsWith("en-GB")); if (v) u.voice = v;
       u.onend = () => onEnd && onEnd(); speechSynthesis.speak(u); return; }
-    const a = new Audio(files[k++]); sample = a;
+    const a = slowAudio(new Audio(files[k++])); sample = a;
     let failed = false;
     const fail = () => { if (!failed) { failed = true; tryNext(); } };
     a.onerror = fail; a.onended = () => onEnd && onEnd();
@@ -1765,7 +1793,7 @@ function playPref(t, only){   // 聞き比べ：A → 0.8秒 → B。only = "goo
   const seq = only ? [only] : t.order;
   const next = i => { if (i >= seq.length) return;
     if (!only) $("percPlays").textContent = (i === 0 ? "▶ A" : "▶ B") + " · " + $("percPlays").textContent.replace(/^▶ [AB] · /, "");
-    playOne(fileOf(seq[i]), prefFallback(t, seq[i]), () => setTimeout(() => next(i + 1), 800)); };
+    playOne(fileOf(seq[i]), prefFallback(t, seq[i]), () => setTimeout(() => next(i + 1), 1300)); };
   next(0);
 }
 function playStim(t, only){
@@ -1780,7 +1808,7 @@ function playStim(t, only){
   const tryNext = () => {
     if (done) return;
     if (k >= files.length) { done = true; speak(t.say || t.target, lang); return; }
-    const a = new Audio(files[k++]); sample = a;
+    const a = slowAudio(new Audio(files[k++])); sample = a;
     let failed = false;
     const fail = () => { if (!failed) { failed = true; tryNext(); } };
     a.onerror = fail;
@@ -1857,7 +1885,7 @@ function answerPerc(t, choice){
     options: t.options, choice, correct, rt_ms: Math.round(performance.now() - percT0), plays: percPlaysN, at: new Date().toISOString() });
   store.set(percKey(speaker), st);
   for (const b of $("percChoices").children) b.disabled = true;
-  let wait = 400;
+  let wait = 1000;   // 次の問題までの間（急がせない）
   if (isTrain()) {   // 練習：正解を示し、正しい答えをもう一度聞かせる
     const label = o => t.labels ? t.labels[o] : o === "r" ? "With R sound" : o === "no-r" ? "No R sound" : o;
     const right = t.answer !== undefined ? t.answer : t.task === "id" ? t.target : (t.accent === "US" ? "r" : "no-r");
@@ -2054,7 +2082,7 @@ $("lessonHome").onclick = () => { DAY = null; renderStart(); };
 const surveyKey = (sp, n = 1) => (n === 1 ? "survey_" : "survey" + n + "_") + sp.code;
 function buildLessonRatings(n){   // そのセットの調音講座ごとに「役に立ったか」を聞く
   const box = $("lessonRatings"); box.textContent = "";
-  const range = n === 3 ? [1, 13] : n === 2 ? [8, 13] : [1, 7];
+  const range = n === 2 ? [1, 13] : [1, 7];   // セット2のアンケートで講座1〜13をまとめて評価
   for (let k = range[0]; k <= range[1]; k++) {
     const d = document.createElement("div"); d.className = "scale";
     const sp = document.createElement("span"); sp.textContent = `Lesson ${k} · ${LESSONS[k - 1].title}`;
@@ -2078,7 +2106,7 @@ function showSurvey(sp, n = 1){
   f.reset(); $("surveyMsg").textContent = "";
   $("surveyWho").textContent = `${sp.code} · ${sp.label} · Set ${n}`;
   buildLessonRatings(n);
-  for (const el of f.querySelectorAll("[data-set]")) el.hidden = el.dataset.set !== String(n);
+  for (const el of f.querySelectorAll("[data-set]")) el.hidden = !el.dataset.set.split(" ").includes(String(n));
   if (prev) for (const [k, v] of Object.entries(prev.answers || {})) {
     const els = f.elements[k]; if (!els) continue;
     if (els instanceof RadioNodeList) { for (const el of els) if (el.value === v) el.checked = true; } else els.value = v;
@@ -2112,6 +2140,85 @@ function resetDevice(ask = true){
 }
 $("resetBtn").onclick = () => resetDevice(true);
 if (new URLSearchParams(location.search).get("reset") === "1") resetDevice(true);
+
+/* ===== 付属の動画（任意）：聞こえ方と調音のまとめ。アニメーション＋字幕＋読み上げ（音声ファイル不要） ===== */
+const HEAD = (hl = "", extra = "") => `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px">
+  <style>.pulse{animation:pl 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pl{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:.9;transform:scale(1.15)}}</style>
+  <path d="M250 20 Q170 10 120 40 Q92 58 88 80 L64 96 Q58 102 66 106 L84 110 L80 122 Q76 128 84 132 L82 142 Q80 152 92 154 Q110 156 112 172 L114 210 L250 210 Z" fill="#F6E1D3" stroke="#7A5240" stroke-width="2.5"/>
+  <path d="M86 112 Q120 104 150 108 Q190 112 210 128 L214 150" fill="none" stroke="#B06A5A" stroke-width="3"/>
+  <path d="M88 124 Q130 138 176 132 Q200 128 212 146" fill="#E58A8A" stroke="#B05050" stroke-width="2.5"/>
+  <rect x="88" y="104" width="8" height="9" fill="#fff" stroke="#999"/><rect x="88" y="124" width="8" height="8" fill="#fff" stroke="#999"/>
+  <path d="M212 146 L214 205" stroke="#B06A5A" stroke-width="5"/>
+  ${hl}${extra}</svg>`;
+const SPOT = (x, y, c = "#D9363E") => `<circle class="pulse" cx="${x}" cy="${y}" r="13" fill="${c}"/>`;
+const WAVE = (amp, freq, col = "#3B6EA5", y = 110) => { let d = `M10 ${y}`; for (let x = 10; x <= 310; x += 3) d += ` L${x} ${(y - amp * Math.sin((x - 10) / 300 * freq * 2 * Math.PI)).toFixed(1)}`;
+  return `<path d="${d}" fill="none" stroke="${col}" stroke-width="3"/>`; };
+const VIDEOS = [
+  { id: "hearing", title: "How we hear speech · 聞こえのしくみ", slides: [
+    { svg: `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px">${WAVE(40, 3)}<text x="160" y="200" text-anchor="middle" font-size="14" fill="#555">air moves in waves</text></svg>`,
+      say: "Speech is moving air. When you talk, the air shakes in waves, and these waves reach the ear." },
+    { svg: `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px">${WAVE(30, 2, "#3B6EA5", 70)}${WAVE(30, 7, "#D9363E", 160)}<text x="300" y="40" text-anchor="end" font-size="14">low pitch</text><text x="300" y="210" text-anchor="end" font-size="14">high pitch</text></svg>`,
+      say: "Slow waves sound low. Fast waves sound high. This is pitch. In English, pitch goes up for many questions and down for statements." },
+    { svg: `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px">${WAVE(15, 4, "#3B6EA5", 70)}${WAVE(50, 4, "#D9363E", 150)}<text x="300" y="40" text-anchor="end" font-size="14">quiet</text><text x="300" y="215" text-anchor="end" font-size="14">loud · stressed</text></svg>`,
+      say: "Big waves sound loud. A stressed syllable is louder, longer and higher, like PHO in photograph." },
+    { svg: HEAD(SPOT(150, 120, "#3B6EA5")), say: "Vowels change with the shape of the mouth. Open the mouth for cart. Spread the lips for cat. Relax for cut." },
+    { svg: `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px"><g fill="#999">${Array.from({ length: 60 }, (_, i) => `<rect x="${20 + i * 4.5}" y="${110 - (Math.sin(i * 7.3) * 0.5 + 0.5) * 50}" width="3" height="${(Math.sin(i * 7.3) * 0.5 + 0.5) * 100}"/>`).join("")}</g><text x="160" y="205" text-anchor="middle" font-size="14" fill="#555">f, s, sh: a hissing noise</text></svg>`,
+      say: "Some consonants are a noise of air, like f, s and sh. Others are a short burst, like p, t and k." },
+    { svg: `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px"><text x="160" y="100" text-anchor="middle" font-size="46">👂 → 👄</text><text x="160" y="160" text-anchor="middle" font-size="16" fill="#555">listen first, then say</text></svg>`,
+      say: "Tip: listen to the model two times, then say it. If you can hear a difference, you can learn to make it." }] },
+  { id: "articulation", title: "Where sounds are made · 調音のまとめ", slides: [
+    { svg: HEAD(), say: "This is a side view of the mouth: the lips, the teeth, the ridge behind the top teeth, the roof of the mouth, and the tongue." },
+    { svg: HEAD(SPOT(86, 118)), say: "p, b and m are made with both lips. For p, hold a little air and let it out with a puff: p, pen, police." },
+    { svg: HEAD(SPOT(92, 118, "#E59A3A")), say: "f and v use the top teeth on the bottom lip. Air goes through: f, fan. Add your voice for v, van. Do not close the lips for f." },
+    { svg: HEAD(SPOT(112, 108, "#2F7D4F")), say: "t, d, n and l use the tongue tip on the ridge behind the top teeth. Keep the tongue tip up, not curled back." },
+    { svg: HEAD(SPOT(140, 104, "#7A4FA0")), say: "For English r, the tongue tip goes up and back, but it does not touch. Round the lips a little: red, ring." },
+    { svg: HEAD(SPOT(96, 112, "#3B6EA5")), say: "th is made with the tongue between the teeth. Blow gently: think. Add your voice: this." },
+    { svg: HEAD(SPOT(190, 118, "#D9363E")), say: "k and g are made at the back of the mouth. English k has a puff of air at the start of a word: key, cup." },
+    { svg: `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px"><text x="160" y="80" text-anchor="middle" font-size="22">Hindi  →  English</text><text x="160" y="120" text-anchor="middle" font-size="18">व  →  v (van)  or  w (wet)</text><text x="160" y="152" text-anchor="middle" font-size="18">फ  →  f (fan), not ph</text><text x="160" y="184" text-anchor="middle" font-size="18">ट  →  t with the tongue tip up</text></svg>`,
+      say: "Hindi has one sound where English has two, v and w. English f is a hiss, not p with a puff. And English t uses the tongue tip on the ridge." }] },
+  { id: "prosody", title: "Stress, rhythm and intonation · 強勢・リズム・イントネーション", slides: [
+    { svg: `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px"><text x="60" y="120" font-size="44" font-weight="700">PHO</text><text x="160" y="120" font-size="26">to</text><text x="200" y="120" font-size="26">graph</text></svg>`, say: "Every English word has one strong syllable. PHOtograph. phoTOgraphy. photoGRAPHic." },
+    { svg: `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px"><g fill="#3B6EA5"><circle cx="50" cy="110" r="22"/><circle cx="100" cy="110" r="8"/><circle cx="135" cy="110" r="8"/><circle cx="185" cy="110" r="22"/><circle cx="235" cy="110" r="8"/><circle cx="280" cy="110" r="22"/></g><text x="160" y="180" text-anchor="middle" font-size="16">a CUP of TEA, PLEASE</text></svg>`, say: "English has a beat. Strong words are big and small words are small: a CUP of TEA, please." },
+    { svg: `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px"><path d="M30 150 Q160 150 290 60" stroke="#D9363E" stroke-width="4" fill="none"/><text x="160" y="200" text-anchor="middle" font-size="16">Can you pick me up? ↗</text></svg>`, say: "For a yes or no question, the voice often goes up at the end. Can you pick me up?" },
+    { svg: `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px"><path d="M30 70 Q160 60 290 160" stroke="#3B6EA5" stroke-width="4" fill="none"/><text x="160" y="200" text-anchor="middle" font-size="16">Where did you find out? ↘</text></svg>`, say: "For a question with where, what or why, and for a statement, the voice goes down. Where did you find out?" },
+    { svg: `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px"><text x="160" y="110" text-anchor="middle" font-size="30">pick_it_UP</text><text x="160" y="160" text-anchor="middle" font-size="16" fill="#555">join the words · stress the small word at the end</text></svg>`, say: "In phrasal verbs, join the words and stress the last part: pick it UP, turn it OFF, don't give UP." }] }
+];
+let VID = null, VIDX = 0, VPLAY = false;
+function openVideo(id, back){
+  VID = VIDEOS.find(v => v.id === id); VIDX = 0; VPLAY = false; VID.back = back || renderStart;
+  $("videoTitle").textContent = VID.title; $("videoWho").textContent = speaker ? speaker.code : "";
+  show("video"); renderSlide();
+  try { const log = store.get("videos") || {}; log[id] = (log[id] || 0) + 1; store.set("videos", log); } catch (e) {}
+}
+function renderSlide(){
+  const sl = VID.slides[VIDX];
+  $("videoStage").innerHTML = sl.svg; $("videoCaption").textContent = sl.say;
+  $("videoBadge").textContent = `Video · ${VIDX + 1} / ${VID.slides.length}`;
+  $("videoBar").style.width = (100 * (VIDX + 1) / VID.slides.length) + "%";
+  $("videoPrev").disabled = VIDX === 0; $("videoNext").disabled = VIDX === VID.slides.length - 1;
+  $("videoPlay").textContent = VPLAY ? "⏸ Pause" : "▶ Play";
+  if (VPLAY) sayThen(sl.say, () => { if (!VPLAY) return; if (VIDX < VID.slides.length - 1) { VIDX++; renderSlide(); } else { VPLAY = false; $("videoPlay").textContent = "↻ Play again"; } });
+}
+function sayThen(text, after){
+  if (!("speechSynthesis" in window)) { setTimeout(after, 6000); return; }
+  const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = SLOW ? 0.75 : 0.9;
+  const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.replace("_", "-").startsWith("en-GB")); if (v) u.voice = v;
+  u.onend = () => setTimeout(after, 1500); speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+$("videoPlay").onclick = () => { VPLAY = !VPLAY; if (!VPLAY && "speechSynthesis" in window) speechSynthesis.cancel(); if (VPLAY && VIDX === VID.slides.length - 1 && $("videoPlay").textContent.startsWith("↻")) VIDX = 0; renderSlide(); };
+$("videoNext").onclick = () => { if (VIDX < VID.slides.length - 1) { VIDX++; renderSlide(); } };
+$("videoPrev").onclick = () => { if (VIDX > 0) { VIDX--; renderSlide(); } };
+$("videoHome").onclick = () => { VPLAY = false; if ("speechSynthesis" in window) speechSynthesis.cancel(); (VID && VID.back || renderStart)(); };
+/* 各画面のいちばん下に「上に戻る」ボタン */
+for (const sec of document.querySelectorAll("main > section, body > section, section[id]")) {
+  if (sec.querySelector(":scope > .toTop")) continue;
+  const w = document.createElement("div"); w.className = "toTop";
+  const b = document.createElement("button"); b.type = "button"; b.className = "small"; b.textContent = "↑ Back to top · 上に戻る";
+  b.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  w.appendChild(b); sec.appendChild(w);
+}
+for (const b of document.querySelectorAll(".slowBtn")) b.onclick = () => setSlow(!SLOW);
+setSlow(SLOW);
 renderStart();
 </script>
 </body>
