@@ -183,9 +183,9 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 | 9 | Set 1 · Lesson 6 and practice |  | 6 | 0・0 | 60 | 70 |
 | 10 | Set 1 · Lesson 7 and practice | ○ | 7 | 8・0 | 72 | 70 |
 | 11 | Set 1 · Post-test | ○ |  | 17・2 | 112 | 90 |
-| 12 | Set 1 · Transfer test (new words and pictures) |  |  | 12・1 | 59 | ― |
+| 12 | Set 1 · Transfer test (new words and pictures) |  |  | 12・1 | 59 | 54 |
 | 13 | Set 1 · Retention test (3+ days after Day 11) | ○ |  | 17・2 | 112 | 90 |
-| 14 | Set 1 · Survey and picture talk |  |  | 24・3 | 27 | 48 |
+| 14 | Set 1 · Survey and picture talk |  |  | 24・3 | 48 | 48 |
 | 15 | Set 2 · Pre-test · Words, passage and pictures | ○ |  | 17・2 | 97 | ― |
 | 16 | Set 2 · Pre-test · Listening and imitation |  |  | 0・0 | 42 | 106 |
 | 17 | Set 2 · Lesson 8 · v and w |  | 8 | 0・0 | 44 | 42 |
@@ -193,16 +193,18 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 | 19 | Set 2 · Lesson 10 · s, sh, z, j and the sound in 'measure' |  | 10 | 0・0 | 44 | 54 |
 | 20 | Set 2 · Lesson 11 · p, t, k: a puff of air |  | 11 | 0・0 | 46 | 48 |
 | 21 | Set 2 · Lesson 12 · Vowels: heard, full, bed, day, go | ○ | 12 | 8・0 | 80 | 72 |
-| 22 | Set 2 · Lesson 13 · Stress, weak forms and intonation |  | 13 | 0・0 | 42 | 36 |
+| 22 | Set 2 · Lesson 13 · Stress, weak forms and intonation |  | 13 | 0・0 | 42 | 48 |
 | 23 | Set 2 · Review of Lessons 8–13 |  |  | 12・0 | 54 | 106 |
 | 24 | Set 2 · Post-test | ○ |  | 17・2 | 97 | 106 |
-| 25 | Set 2 · Transfer test (new words and pictures) |  |  | 8・1 | 55 | ― |
+| 25 | Set 2 · Transfer test (new words and pictures) |  |  | 8・1 | 55 | 54 |
 | 26 | Set 2 · Retention test (3+ days after Day 24) | ○ |  | 17・2 | 97 | 106 |
 | 27 | Set 2 · Final test (Set 1 and Set 2) | ○ |  | 29・2 | 87 | 90 |
-| 28 | Set 2 · Survey and picture talk |  |  | 20・3 | 23 | 36 |
+| 28 | Set 2 · Survey and picture talk |  |  | 20・3 | 47 | 48 |
 
-1人あたり録音1928、聞き分け・聞き比べ1676問。謝礼は1回1,000円×28回＝28,000円（4人で112,000円）。
+1人あたり録音1973、聞き分け・聞き比べ1808問。謝礼は1回1,000円×28回＝28,000円（4人で112,000円）。
 
+- **1人ずつ専用の画面**：参加者にはそれぞれ自分のリンクを送る（例：`…/voice-experiment/?s=S2&t=<トークン>`）。画面にはその人の28回だけが出る。`s` がないときは S1。
+- **f・v・b・p・r・l・n・m の聞き分け**（27ペア＝54問、答えは見せない）：Day 12 と Day 25 で全問（2時点の比較）、Day 22 と Day 28 で12問ずつ。比較課題の共通5語に出る音。
 - **4条件の比較**（Day 1・4・7・10・11・13・15・18・21・24・26・27 の最初）：同じ8語を、G 絵のみ → A 文字のみ → L 音声のみ → B 文字＋音声 の順に録音する（文字あり／なし × 音声あり／なし の2×2）。police・banana・refrigerator・toilet・suitcase の5語は全12時点で共通、残り3語はセットごと。ファイル名は `1G-police-pr4`、`1A-police-pr4` など（条件はパターンの文字、時点は `pr<回>`）。
 - **絵の命名・描写**：絵はこのサイトのために描いたもので、文字は入れない。描写は30秒の準備のあと最大45秒（45秒で自動的に止まる）。ファイル名は `1G-pic-hat-post`、`1G-scene-kitchen-post` など。Azure の評価はしない。
 - **転移テスト**（Day 12・25）：練習していない新しい語・文・絵・場面で、学んだことが広がるかを見る。

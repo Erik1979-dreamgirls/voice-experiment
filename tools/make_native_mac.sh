@@ -352,5 +352,8 @@ make "$GB_VOICE" "$GB_DIR/refrigerator.wav" "refrigerator"
 make "$GB_VOICE" "$GB_DIR/toilet.wav" "toilet"
 make "$GB_VOICE" "$GB_DIR/suitcase.wav" "suitcase"
 
+# f・v・b・p・r・l・n・m の聞き分け（Day 12・22・25・28）
+for w in net met night might nine mine noon moon sum ran ram ban bat bear best bet big boat collect correct fan fast feel ferry few fine fly fork fry full glass grass lead light long past pat pear peel pig pork pull read right van very vest vet view vine vote wrong; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
+
 echo
 echo "完了。GitHub Desktop で Commit to main → Push origin を押すと、サイトの「♪ Listen」で流れます。"

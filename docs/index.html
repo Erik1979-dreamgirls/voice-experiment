@@ -91,9 +91,9 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 
 <!-- Start: choose speaker -->
 <section id="start">
-<h2 style="margin-top:16px">Who is recording now?</h2>
-<p class="muted" style="margin:-6px 0 14px">Record in pairs: one speaker and one assistant. The assistant plays the material, the speaker says the word.</p>
-<div class="grid" id="speakers"></div>
+<h2 style="margin-top:16px" id="startTitle">Your sessions</h2>
+<p class="muted" style="margin:-6px 0 14px">This page is only for you. Do one Day per day, in order. Each Day takes about 60 minutes. このページはあなた専用です。1日に1回ずつ、順番に進めてください（1回約60分）。</p>
+<div id="speakers" style="max-width:560px"></div>
 <div id="nativeSection" style="margin-top:28px">
 <h2>Model voice · native speaker</h2>
 <p class="muted" style="margin:-6px 0 14px">For the native speaker only. These recordings become the sample played by “♪ Listen”. ネイティブ見本の録音用です。</p>
@@ -105,7 +105,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <!-- Session -->
 <section id="session" hidden>
 <div class="row between" style="margin:16px 0 12px">
-<button id="backHome" type="button">← Speakers</button>
+<button id="backHome" type="button">← Home</button>
 <span id="progressText" class="muted"></span>
 <button id="toScores" type="button" class="small">Scores</button>
 </div>
@@ -168,7 +168,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <!-- STEP 3: Listening test -->
 <section id="perc" hidden>
 <div class="row between" style="margin:16px 0 12px">
-<button id="percHome" type="button">← Speakers</button>
+<button id="percHome" type="button">← Home</button>
 <span id="percProgress" class="muted"></span>
 </div>
 <div class="bar" aria-hidden="true"><i id="percBar" style="width:0"></i></div>
@@ -210,7 +210,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 
 <section id="lesson" hidden>
 <div class="row between" style="margin:16px 0 12px">
-<button id="lessonHome" type="button">← Speakers</button>
+<button id="lessonHome" type="button">← Home</button>
 <span id="lessonPage" class="muted"></span>
 </div>
 <div class="card">
@@ -229,7 +229,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <!-- Survey (Day 14 and Day 28) -->
 <section id="survey" hidden>
 <div class="row between" style="margin:16px 0 12px">
-<button id="surveyHome" type="button">← Speakers</button>
+<button id="surveyHome" type="button">← Home</button>
 <span id="surveyWho" class="muted"></span>
 </div>
 <form id="surveyForm" class="card" novalidate>
@@ -284,7 +284,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <!-- Scores -->
 <section id="scores" hidden>
 <div class="row between" style="margin:16px 0 4px">
-<button id="scoresHome" type="button">← Speakers</button>
+<button id="scoresHome" type="button">← Home</button>
 <span class="row">
 <span id="scoresSteps" class="row"></span>
 <button id="scoresGo" type="button" class="primary">Continue recording</button>
@@ -616,7 +616,10 @@ const TR1_WORDS = [["scratch","/skr/"],["straw","/str/"],["spring","/spr/"],["st
 const TR1_SENT = [["u01","He must have left his keys at home."],["u02","They should have taken the early train."],["u03","It could have been a lot worse."],["u04","We might have missed the last bus."],
   ["u05","She can't find her black bag."],["u06","Park the car near the market."],["u07","Would you like some hot tea?"],["u08","I think it will snow tonight."],["u09","The strong wind broke the old fence."],["u10","Are you coming to the party?"]];
 STEP_LISTS.tr1 = transferList(TR1_WORDS, TR1_SENT, PIC1T, "park", "tr1", "Day 12 · Transfer test");
-STEP_LISTS.q1 = [...picName([...PIC1, ...PIC1T], "q1", "Day 14 · Picture talk"), ...picScene(["kitchen", "street", "park"], "q1", "Day 14 · Picture talk")];
+/* アンケートの日も録音を40〜50に：絵の命名24＋絵の描写3＋文章9（音声のみ）＋文12 */
+STEP_LISTS.q1 = [...picName([...PIC1, ...PIC1T], "q1", "Day 14 · Picture talk"), ...picScene(["kitchen", "street", "park"], "q1", "Day 14 · Picture talk"),
+  ...passageItems("q1", "Day 14 · Passage"),
+  ...SENTENCES.slice(0, 12).map(([id, text, target]) => ({ step: "Day 14 · Sentences", p: "S", id: id + "-q1", word: text, target, vid: "" }))];
 
 /* ===== セット2（Day 15–28）：新しい録音群（v/w、th、s/sh/z/j、p/t/k の息、母音、強勢と弱形） =====
    ユニットの日：①語を文字で（講座の前）→ ②調音講座 → ③答えつきの聞き分け（3周）→ ④同じ語・句・文を聞いてまねる → ⑤答えつきの聞き比べ（3周） */
@@ -668,6 +671,16 @@ const STAGE2_SETS = [
     pref: [["weakb","tea","a cup of tea","a cup, OF, tea"],["weakb","chips","fish and chips","fish, AND, chips"],["weakb","for","This is for you.","This is, FOR, you."],["rhythmb","w03","Would you like a cup of tea?","Would, you, like, a, cup, of, tea?"],["intonationb","w03","Would you like a cup of tea?","Would you like a cup of tea"],["intonationb","great","That's a great idea!","That's a great idea"]] }
 ];
 const SET2_PREF = STAGE2_SETS.flatMap(S => S.pref);
+/* f・v・b・p・r・l・n・m の聞き分け（27ペア＝54問）。比較課題の共通5語（police・banana・refrigerator・toilet・suitcase）に出る音。
+   Day 12 と Day 25 で全54問（2時点の比較）、Day 22 と Day 28 で12問ずつ。答えは見せない */
+const FVB_SET = { pairs: {
+  "f-v": [["fan","van"],["fine","vine"],["ferry","very"],["few","view"]],
+  "p-f": [["pull","full"],["peel","feel"],["pork","fork"],["past","fast"]],
+  "b-v": [["best","vest"],["boat","vote"],["bet","vet"],["ban","van"]],
+  "b-p": [["bat","pat"],["big","pig"],["bear","pear"]],
+  "r-l": [["right","light"],["read","lead"],["wrong","long"],["grass","glass"],["fry","fly"],["correct","collect"]],
+  "n-m": [["net","met"],["night","might"],["nine","mine"],["noon","moon"],["sun","sum"],["ran","ram"]] } };
+const FV_N = { fv12: 54, fv25: 54, fv22: 12, fv28: 12 };
 for (const S of STAGE2_SETS) {
   const k = "s" + S.n, lbl = `Day ${16 + S.n} · Unit ${S.n}`;
   STEP_LISTS[k + "a"] = S.words.map(w => ({ step: lbl, p: "A", id: idOf(w) + "-" + k, word: w, target: S.title + " · before the lesson", vid: "" }));
@@ -706,7 +719,9 @@ STEP_LISTS.fin = [
   ...picName(PIC1, "fin", "Day 27 · Final test"), ...picScene(["kitchen"], "fin", "Day 27 · Final test"),
   ...picName(PIC2N, "fin", "Day 27 · Final test"), ...picScene(["classroom"], "fin", "Day 27 · Final test")
 ];
-STEP_LISTS.q2 = [...picName([...PIC2, ...PIC2T], "q2", "Day 28 · Picture talk"), ...picScene(["classroom", "beach", "market"], "q2", "Day 28 · Picture talk")];
+STEP_LISTS.q2 = [...picName([...PIC2, ...PIC2T], "q2", "Day 28 · Picture talk"), ...picScene(["classroom", "beach", "market"], "q2", "Day 28 · Picture talk"),
+  ...passBItems("q2", "Day 28 · Passage B"),
+  ...STAGE2_SETS.flatMap(S => S.sentences.slice(0, 3)).map(([id, text]) => ({ step: "Day 28 · Sentences", p: "S", id: id + "-q2", word: text, target: "set 2 · read", vid: "" }))];
 
 /* ===== 4条件の比較課題（プローブ）：同じ語を4つの手がかりで録音し、6時点でくり返す =====
    文字あり／なし × 音声あり／なし の2×2：G = 絵のみ（文字なし・音声なし）→ A = 文字のみ → L = 音声のみ → B = 文字＋音声。
@@ -733,7 +748,7 @@ const DAYS = [
   ...Array.from({ length: PRACTICE_N }, (_, i) => ({ day: i + 4, title: `Set 1 · Lesson ${i + 1} and practice`,
     parts: [{ lesson: i + 1 }, { perc: "t" + (i + 1) }, { perc: "pft" + (i + 1) }, { rec: "t" + (i + 1) }] })),
   { day: 11, title: "Set 1 · Post-test",                               parts: [{ rec: "post" }, { perc: "post" }, { perc: "pfpost" }] },
-  { day: 12, title: "Set 1 · Transfer test (new words and pictures)",  parts: [{ rec: "tr1" }] },
+  { day: 12, title: "Set 1 · Transfer test (new words and pictures)",  parts: [{ rec: "tr1" }, { perc: "fv12" }] },
   { day: 13, title: "Set 1 · Retention test (3+ days after Day 11)",   parts: [{ rec: "ret" }, { perc: "ret" }, { perc: "pfret" }], gapAfter: { day: 11, days: 3 } },
   { day: 14, title: "Set 1 · Survey and picture talk",                 parts: [{ survey: 1 }, { rec: "q1" }, { perc: "pfq1" }] },
   { day: 15, title: "Set 2 · Pre-test · Words, passage and pictures",  parts: [{ rec: "p2" }] },
@@ -742,11 +757,12 @@ const DAYS = [
     parts: [{ rec: "s" + S.n + "a" }, { lesson: S.lesson }, { perc: "b" + S.n }, { rec: "s" + S.n + "b" }, { perc: "pfb" + S.n }] })),
   { day: 23, title: "Set 2 · Review of Lessons 8–13",                  parts: [{ rec: "rv2" }, { perc: "brv" }, { perc: "pfbrv" }] },
   { day: 24, title: "Set 2 · Post-test",                               parts: [{ rec: "post2" }, { perc: "bpost" }, { perc: "pfbpost" }] },
-  { day: 25, title: "Set 2 · Transfer test (new words and pictures)",  parts: [{ rec: "tr2" }] },
+  { day: 25, title: "Set 2 · Transfer test (new words and pictures)",  parts: [{ rec: "tr2" }, { perc: "fv25" }] },
   { day: 26, title: "Set 2 · Retention test (3+ days after Day 24)",   parts: [{ rec: "r2" }, { perc: "bret" }, { perc: "pfbret" }], gapAfter: { day: 24, days: 3 } },
   { day: 27, title: "Set 2 · Final test (Set 1 and Set 2)",            parts: [{ rec: "fin" }, { perc: "fin" }, { perc: "pffin" }] },
-  { day: 28, title: "Set 2 · Survey and picture talk",                 parts: [{ survey: 2 }, { rec: "q2" }, { perc: "pfbq" }] }
+  { day: 28, title: "Set 2 · Survey and picture talk",                 parts: [{ survey: 2 }, { rec: "q2" }, { perc: "pfbq" }, { perc: "fv28" }] }
 ];
+DAYS.find(d => d.day === 22).parts.push({ perc: "fv22" });
 for (const d of DAYS) if (PROBE_DAYS[d.day]) d.parts.unshift({ rec: "pr" + d.day });   // 4条件の比較を各回の最初に
 const REC_KEYS = DAYS.flatMap(d => d.parts.filter(x => x.rec !== undefined).map(x => x.rec));
 const TRIALS = STEP_LISTS[1];
@@ -910,7 +926,10 @@ function renderStart(){
   $("speakers").textContent = ""; $("nativeBox").textContent = "";
   $("speakers").hidden = onlyNative;
   $("nativeSection").hidden = !onlyNative;   /* ネイティブ欄は通常は表示しない（?s=N1 のときだけ） */
-  for (const sp of (onlyNative ? [NATIVE] : SPEAKERS)) {
+  /* 1人ずつ専用の画面：リンクの ?s=S1〜S4 でその人だけを出す（指定がなければ S1） */
+  const me = SPEAKERS.find(x => x.code === params.get("s")) || SPEAKERS[0];
+  $("startTitle").textContent = onlyNative ? "Model voice" : `Your sessions · ${me.code}`;
+  for (const sp of (onlyNative ? [NATIVE] : [me])) {
     const box = sp.native ? $("nativeBox") : $("speakers");
     const n = sp.native ? countDone(sp, NATIVE_TRIALS) : DAYS.filter(d => dayDone(sp, d)).length;
     const wrap = document.createElement("div");
@@ -1388,6 +1407,7 @@ const percTrials = (sp, ph = percPhase) =>
     /^pfb\d/.test(ph) ? prefTrials(sp, ph, STAGE2_SETS[Number(ph.slice(3)) - 1].pref, 3)
   : ph.startsWith("pfb") ? prefTrials(sp, ph, SET2_PREF)
   : ph.startsWith("pf") ? prefTrials(sp, ph, PREF_ITEMS, ph === "pfq1" ? 2 : 1)
+  : ph.startsWith("fv") ? percTrialsB(sp, ph, [FVB_SET], 1).slice(0, FV_N[ph] || 42)
   : /^b\d/.test(ph) ? percTrialsB(sp, ph, [STAGE2_SETS[Number(ph.slice(1)) - 1]], 3)
   : ph.startsWith("b") ? percTrialsB(sp, ph, STAGE2_SETS, 1)
   : ph.startsWith("t") ? percTrialsTrain(sp, ph) : percTrialsPre(sp, ph);
@@ -1625,7 +1645,7 @@ async function finishPerc(){
   $("percBar").style.width = "100%"; $("percProgress").textContent = `${speaker.code} · done`;
   const pct = list => list.length ? Math.round(100 * list.filter(x => x.correct).length / list.length) + "%" : "–";
   const rt = list => list.length ? (list.reduce((s, x) => s + x.rt_ms, 0) / list.length / 1000).toFixed(1) + " s" : "–";
-  const rows = [["All", a], ["ar vs a (cart–cat)", a.filter(x => x.contrast === "ar-a")], ["ar vs u (cart–cut)", a.filter(x => x.contrast === "ar-u")], ["ee vs i (sheep–ship)", a.filter(x => x.contrast === "i")], ["or vs o (caught–cot)", a.filter(x => x.contrast === "o")], ["Word stress (PHOtograph)", a.filter(x => x.contrast === "stress")], ["Intonation (↗ / ↘)", a.filter(x => x.contrast === "into")], ["R sound (car)", a.filter(x => x.contrast === "rhotic")], ...Object.entries(PREF_NAME).map(([k, n]) => [n, a.filter(x => x.contrast === k)]), ...["v-w","th-t","dh-d","s-sh","z-j","voicing","er-ar","u-uu","e-ae"].map(k => ["Set 2 · " + k, a.filter(x => x.contrast === k)]), ["Set 2 · word stress", a.filter(x => x.contrast === "stress-b")]].filter(([n, l]) => n === "All" || l.length);
+  const rows = [["All", a], ["ar vs a (cart–cat)", a.filter(x => x.contrast === "ar-a")], ["ar vs u (cart–cut)", a.filter(x => x.contrast === "ar-u")], ["ee vs i (sheep–ship)", a.filter(x => x.contrast === "i")], ["or vs o (caught–cot)", a.filter(x => x.contrast === "o")], ["Word stress (PHOtograph)", a.filter(x => x.contrast === "stress")], ["Intonation (↗ / ↘)", a.filter(x => x.contrast === "into")], ["R sound (car)", a.filter(x => x.contrast === "rhotic")], ...Object.entries(PREF_NAME).map(([k, n]) => [n, a.filter(x => x.contrast === k)]), ...["v-w","th-t","dh-d","s-sh","z-j","voicing","er-ar","u-uu","e-ae","f-v","p-f","b-v","b-p","r-l","n-m"].map(k => ["Set 2 · " + k, a.filter(x => x.contrast === k)]), ["Set 2 · word stress", a.filter(x => x.contrast === "stress-b")]].filter(([n, l]) => n === "All" || l.length);
   const box = $("percStats"); box.textContent = "";
   for (const [name, list] of rows) {
     const d = document.createElement("div"); d.className = "card stat";
@@ -1644,7 +1664,7 @@ async function finishPerc(){
     if (!r.ok) throw new Error("server " + r.status);
     const { url } = await r.json();
     const body = JSON.stringify({ speaker: speaker.code, exp: speaker.exp, test: { pre: "pre-test", post: "post-test", ret: "retention-test", fin: "final-test", pfpre: "preference-pre", pfpost: "preference-post", pfret: "preference-retention", pffin: "preference-final", pfq1: "preference-survey-day-1",
-      bpre: "set2-pre-test", bpost: "set2-post-test", bret: "set2-retention-test", pfbpre: "set2-preference-pre", pfbpost: "set2-preference-post", pfbret: "set2-preference-retention", pfbq: "set2-preference-survey-day" }[percPhase] || "practice-" + percPhase, answers: a }, null, 1);
+      fv12: "fvbprl-day12", fv25: "fvbprl-day25", fv22: "fvbprl-day22", fv28: "fvbprl-day28", bpre: "set2-pre-test", bpost: "set2-post-test", bret: "set2-retention-test", pfbpre: "set2-preference-pre", pfbpost: "set2-preference-post", pfbret: "set2-preference-retention", pfbq: "set2-preference-survey-day" }[percPhase] || "practice-" + percPhase, answers: a }, null, 1);
     const put = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body });
     if (!put.ok) throw new Error("upload " + put.status);
     st.saved = true; store.set(percKey(speaker), st);
