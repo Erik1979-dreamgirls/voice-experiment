@@ -172,50 +172,58 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 
 | 回 | 内容 | 4条件 | 講座 | 絵（命名・描写） | 録音 | 聞き分け・聞き比べ |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Set 1 · Pre-test · Words | ○ |  | 8・0 | 123 | ― |
-| 2 | Set 1 · Pre-test · Listening and imitation |  |  | 0・0 | 51 | 90 |
-| 3 | Set 1 · Animations, passage and pictures |  |  | 9・2 | 100 | ― |
-| 4 | Set 1 · Lesson 1 and practice | ○ | 1 | 8・0 | 72 | 70 |
-| 5 | Set 1 · Lesson 2 and practice |  | 2 | 0・0 | 60 | 70 |
-| 6 | Set 1 · Lesson 3 and practice |  | 3 | 0・0 | 60 | 70 |
-| 7 | Set 1 · Lesson 4 and practice | ○ | 4 | 8・0 | 72 | 70 |
-| 8 | Set 1 · Lesson 5 and practice |  | 5 | 0・0 | 60 | 70 |
-| 9 | Set 1 · Lesson 6 and practice |  | 6 | 0・0 | 60 | 70 |
-| 10 | Set 1 · Lesson 7 and practice | ○ | 7 | 8・0 | 72 | 70 |
-| 11 | Set 1 · Post-test | ○ |  | 17・2 | 112 | 90 |
-| 12 | Set 1 · Transfer test (new words and pictures) |  |  | 12・1 | 59 | 54 |
-| 13 | Set 1 · Retention test (3+ days after Day 11) | ○ |  | 17・2 | 112 | 90 |
-| 14 | Set 1 · Survey and picture talk |  |  | 24・3 | 48 | 48 |
-| 15 | Set 2 · Pre-test · Words, passage and pictures | ○ |  | 17・2 | 97 | ― |
-| 16 | Set 2 · Pre-test · Listening and imitation |  |  | 0・0 | 42 | 106 |
+| 1 | Set 1 · Pre-test · Words | ○ |  | 19・0 | 183 | ― |
+| 2 | Set 1 · Pre-test · Listening and imitation |  |  | 0・0 | 97 | 94 |
+| 3 | Set 1 · Animations, passage and pictures |  |  | 12・2 | 131 | ― |
+| 4 | Set 1 · Lesson 1 and practice | ○ | 1 | 19・0 | 106 | 74 |
+| 5 | Set 1 · Lesson 2 and practice |  | 2 | 0・0 | 74 | 74 |
+| 6 | Set 1 · Lesson 3 and practice |  | 3 | 0・0 | 74 | 74 |
+| 7 | Set 1 · Lesson 4 and practice | ○ | 4 | 19・0 | 106 | 74 |
+| 8 | Set 1 · Lesson 5 and practice |  | 5 | 0・0 | 74 | 74 |
+| 9 | Set 1 · Lesson 6 and practice |  | 6 | 0・0 | 74 | 74 |
+| 10 | Set 1 · Lesson 7 and practice | ○ | 7 | 19・0 | 106 | 74 |
+| 11 | Set 1 · Post-test | ○ |  | 31・2 | 187 | 94 |
+| 12 | Set 1 · Transfer test (new words and pictures) |  |  | 12・1 | 67 | 54 |
+| 13 | Set 1 · Retention test (3+ days after Day 11) | ○ |  | 31・2 | 187 | 94 |
+| 14 | Set 1 · Survey and picture talk |  |  | 24・3 | 48 | 56 |
+| 15 | Set 2 · Pre-test · Words, passage and pictures | ○ |  | 28・2 | 141 | ― |
+| 16 | Set 2 · Pre-test · Listening and imitation |  |  | 0・0 | 80 | 106 |
 | 17 | Set 2 · Lesson 8 · v and w |  | 8 | 0・0 | 44 | 42 |
-| 18 | Set 2 · Lesson 9 · th | ○ | 9 | 8・0 | 80 | 66 |
+| 18 | Set 2 · Lesson 9 · th | ○ | 9 | 19・0 | 124 | 66 |
 | 19 | Set 2 · Lesson 10 · s, sh, z, j and the sound in 'measure' |  | 10 | 0・0 | 44 | 54 |
 | 20 | Set 2 · Lesson 11 · p, t, k: a puff of air |  | 11 | 0・0 | 46 | 48 |
-| 21 | Set 2 · Lesson 12 · Vowels: heard, full, bed, day, go | ○ | 12 | 8・0 | 80 | 72 |
+| 21 | Set 2 · Lesson 12 · Vowels: heard, full, bed, day, go | ○ | 12 | 19・0 | 124 | 72 |
 | 22 | Set 2 · Lesson 13 · Stress, weak forms and intonation |  | 13 | 0・0 | 42 | 48 |
-| 23 | Set 2 · Review of Lessons 8–13 |  |  | 12・0 | 54 | 106 |
-| 24 | Set 2 · Post-test | ○ |  | 17・2 | 97 | 106 |
+| 23 | Set 2 · Review of Lessons 8–13 |  |  | 11・0 | 53 | 106 |
+| 24 | Set 2 · Post-test | ○ |  | 28・2 | 141 | 106 |
 | 25 | Set 2 · Transfer test (new words and pictures) |  |  | 8・1 | 55 | 54 |
-| 26 | Set 2 · Retention test (3+ days after Day 24) | ○ |  | 17・2 | 97 | 106 |
-| 27 | Set 2 · Final test (Set 1 and Set 2) | ○ |  | 29・2 | 87 | 90 |
-| 28 | Set 2 · Survey and picture talk |  |  | 20・3 | 47 | 48 |
-| 29 | FY2027 · Session 1 · Long-term follow-up (from 2027-05-10) | ○ |  | 11・1 | 98 | 78 |
-| 30 | FY2027 · Session 2 · Long-term follow-up (from 2027-07-12) | ○ |  | 11・1 | 95 | 78 |
-| 31 | FY2027 · Session 3 · Long-term follow-up (from 2027-09-13) | ○ |  | 11・1 | 98 | 78 |
-| 32 | FY2027 · Session 4 · Long-term follow-up (from 2027-11-15) | ○ |  | 11・1 | 95 | 78 |
-| 33 | FY2027 · Session 5 · Long-term follow-up (from 2028-01-17) | ○ |  | 11・1 | 98 | 78 |
+| 26 | Set 2 · Retention test (3+ days after Day 24) | ○ |  | 28・2 | 141 | 106 |
+| 27 | Set 2 · Final test (Set 1 and Set 2) | ○ |  | 40・2 | 159 | 94 |
+| 28 | Set 2 · Survey and picture talk |  |  | 19・3 | 84 | 48 |
+| 29 | FY2027 · Session 1 · Long-term follow-up (from 2027-05-10) | ○ |  | 19・1 | 130 | 80 |
+| 30 | FY2027 · Session 2 · Long-term follow-up (from 2027-07-12) | ○ |  | 19・1 | 127 | 80 |
+| 31 | FY2027 · Session 3 · Long-term follow-up (from 2027-09-13) | ○ |  | 19・1 | 130 | 80 |
+| 32 | FY2027 · Session 4 · Long-term follow-up (from 2027-11-15) | ○ |  | 19・1 | 127 | 80 |
+| 33 | FY2027 · Session 5 · Long-term follow-up (from 2028-01-17) | ○ |  | 19・1 | 168 | 80 |
 
-- 第1段階（Day 1〜28）：1人あたり録音1973、聞き分け・聞き比べ1808問。謝礼は1回1,000円×28回＝28,000円（4人で112,000円）。
-- 第2段階（2027年度、Day 29〜33）：5回、約2か月おき（開く日：2027-05-10、07-12、09-13、11-15、2028-01-17。それより前は押せない）。1人あたり録音484、聞き分け・聞き比べ390問。各回は同じ物差し（4条件の比較11語、長期テスト、f/v/b/p/r/l/n/m の聞き分け54、聞き比べ24）で測り、第5回の最後にアンケート（`1Q-survey3.json`）。謝礼は第1段階とは別に申請する（1,000円×5回×4人＝20,000円、4回なら16,000円）。4回で終える場合は第5回を行わず、アンケートを第4回のあとに別に送る。
+- 第1段階（Day 1〜28）：1人あたり録音2792、聞き分け・聞き比べ1860問。謝礼は1回1,000円×28回＝28,000円（4人で112,000円）。
+- 第2段階（2027年度、Day 29〜33）：5回、約2か月おき（開く日：2027-05-10、07-12、09-13、11-15、2028-01-17。それより前は押せない）。1人あたり録音682、聞き分け・聞き比べ400問。各回は同じ物差し（4条件の比較19語、長期テスト、f/v/b/p/r/l/n/m の聞き分け54、聞き比べ24）で測り、第5回の最後にアンケート（`1Q-survey3.json`）。謝礼は第1段階とは別に申請する（1,000円×5回×4人＝20,000円、4回なら16,000円）。4回で終える場合は第5回を行わず、アンケートを第4回のあとに別に送る。
 
 - **1人ずつ専用の画面**：参加者にはそれぞれ自分のリンクを送る（例：`…/voice-experiment/?s=S2&t=<トークン>`）。画面にはその人の28回だけが出る。`s` がないときは S1。
 - **f・v・b・p・r・l・n・m の聞き分け**（27ペア＝54問、答えは見せない）：Day 12 と Day 25 で全問（2時点の比較）、Day 22 と Day 28 で12問ずつ。比較課題の共通5語に出る音。
-- **4条件の比較**（Day 1・4・7・10・11・13・15・18・21・24・26・27 の最初）：同じ8語を、G 絵のみ → A 文字のみ → L 音声のみ → B 文字＋音声 の順に録音する（文字あり／なし × 音声あり／なし の2×2）。police・banana・refrigerator・toilet・suitcase の5語は全12時点で共通、残り3語はセットごと。ファイル名は `1G-police-pr4`、`1A-police-pr4` など（条件はパターンの文字、時点は `pr<回>`）。
+- **4条件の比較**（Day 1・4・7・10・11・13・15・18・21・24・26・27 と2027年度の5回、計17時点の最初）：同じ19語（police・banana・refrigerator・toilet・suitcase・dentist・restaurant・Australia・mouse・nurse・hospital・sneaker・fan・van・pen・ring・lamp・moon・nose）を、G 絵のみ → A 文字のみ → L 音声のみ → B 文字＋音声 の順に録音する。ファイル名は `1G-police-pr4`、2027年度は `1G-police-pry1` など。
+- **句動詞・コロケーション**：16（pick up、turn off、make a decision、take a photo など）を Day 3（事前）・11（事後）・13（保持）・27（最終）で読み、Day 5・6・8・9 で8つずつ聞いてまねる。練習しない8つ（take off、look after、do homework など）は Day 12 の転移テストだけ。
+- **イントネーションが出やすい会話の一言**：12文（Can you pick me up at six? / Where did you find out? / You're coming back tomorrow, aren't you? など）。画面には型を出さず「友だちに話すように」とだけ出す。テストの日は文字を見て読み（`1S-i01-post`）、練習日は聞いてまねる（6文ずつ）。聞き比べに句動詞の強勢（pick it UP と PICK it up）の4問を追加。
+- **例**：新しい種類の課題（絵の命名・絵の描写・英語の説明・ヒンディー語）の最初の項目に、答え方の例を開いた状態で出す（例の語は apple・cow・dog・water・bus stop で、課題には出てこない）。2問目以降は「Example · 例」を押すと開く。
+- **休憩**：その日の課題が半分終わったところで、呼吸とストレッチのアニメーションの休憩画面（2分、1分たつと続けられる）を1回出す。休憩の長さは端末に記録する（`break_<話者>_<回>`）。
+- **その日のふり返り**：各回の最後に、録音の数・録音の質の平均・聞き分けの正答率（Day 2 との比較）を出す。テストの日も項目ごとの答えは見せない。
+- **意味から言う課題**（Day 2・16・28・33 の最初）：同じ19語を、R 英語の定義を聞いて（`1R-police-mn2`、音声 `media/audio/def-police.wav`）、H ヒンディー語を見て（`1H-police-mn2`）英語で言う。ヒンディー語訳は実施前に取りまとめ役に確認してもらう。
+- **カタカナの外来語**（STEP 1・4）：カラオケ・ブロッコリー・バナナ・レストラン・トイレ・スニーカー・オーストラリア・ナース。日本語の声（Kyoko）で見本を作る。
+- Lambda のファイル名チェックは `[ABCDEGHLNRS]`（G = 絵、R = 定義、H = ヒンディー語）。
 - **絵の命名・描写**：絵はこのサイトのために描いたもので、文字は入れない。描写は30秒の準備のあと最大45秒（45秒で自動的に止まる）。ファイル名は `1G-pic-hat-post`、`1G-scene-kitchen-post` など。Azure の評価はしない。
 - **転移テスト**（Day 12・25）：練習していない新しい語・文・絵・場面で、学んだことが広がるかを見る。
 - **アンケート**：Day 14 は `survey/S1/1Q-survey.json`、Day 28 は `1Q-survey2.json`。講座ごとの役立ち度、絵の課題の難しさ、1回にかかった時間などを聞く。
-- Lambda のファイル名チェックは `[ABCDEGLNS]`（G = 絵）。`lambda/upload_url.py` と `lambda/assess.py` を更新してから AWS に上げ直す。
+- `lambda/upload_url.py` と `lambda/assess.py` を更新してから AWS に上げ直す。
 
 ## AWS の設定手順（サイトは GitHub Pages のまま）
 

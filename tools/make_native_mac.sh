@@ -345,7 +345,8 @@ make "$GB_VOICE" "$PREF_DIR/rhythmb-w03-good.wav" "Would you like a cup of tea?"
 make "$GB_VOICE" "$PREF_DIR/intonationb-w03-good.wav" "Would you like a cup of tea?"; make "$GB_VOICE" "$PREF_DIR/intonationb-w03-bad.wav" "[[pmod 0]] Would you like a cup of tea"
 make "$GB_VOICE" "$PREF_DIR/intonationb-great-good.wav" "That's a great idea!"; make "$GB_VOICE" "$PREF_DIR/intonationb-great-bad.wav" "[[pmod 0]] That's a great idea"
 
-# 4条件の比較で全12時点に使う共通の5語
+# 4条件の比較の12語（全17時点）と転移テストの追加語
+for w in fan van pen ring lamp moon nose vegetarian; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
 make "$GB_VOICE" "$GB_DIR/police.wav" "police"
 make "$GB_VOICE" "$GB_DIR/banana.wav" "banana"
 make "$GB_VOICE" "$GB_DIR/refrigerator.wav" "refrigerator"
@@ -354,6 +355,82 @@ make "$GB_VOICE" "$GB_DIR/suitcase.wav" "suitcase"
 
 # f・v・b・p・r・l・n・m の聞き分け（Day 12・22・25・28）
 for w in net met night might nine mine noon moon sum ran ram ban bat bear best bet big boat collect correct fan fast feel ferry few fine fly fork fry full glass grass lead light long past pat pear peel pig pork pull read right van very vest vet view vine vote wrong; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
+
+# 意味から言う条件（R）：英語の定義の音声 def-<語>.wav
+make "$GB_VOICE" "$GB_DIR/def-police.wav" "The people whose job is to stop crime and keep the law. You call them when something is stolen."
+make "$GB_VOICE" "$GB_DIR/def-banana.wav" "A long, curved yellow fruit. You take off the skin before you eat it."
+make "$GB_VOICE" "$GB_DIR/def-refrigerator.wav" "A tall, cold machine in the kitchen that keeps food and milk fresh."
+make "$GB_VOICE" "$GB_DIR/def-toilet.wav" "The bowl in the bathroom that you flush with water after you use it."
+make "$GB_VOICE" "$GB_DIR/def-suitcase.wav" "A large bag with a handle, and sometimes wheels, that you pack your clothes in for a trip."
+make "$GB_VOICE" "$GB_DIR/def-dentist.wav" "The doctor who checks and cleans your teeth."
+make "$GB_VOICE" "$GB_DIR/def-restaurant.wav" "A place where you pay to sit at a table and eat a meal that someone cooks for you."
+make "$GB_VOICE" "$GB_DIR/def-australia.wav" "A very large country in the south of the world, famous for kangaroos. Its biggest city is Sydney."
+make "$GB_VOICE" "$GB_DIR/def-mouse.wav" "A very small grey animal with a long thin tail. Cats like to chase it."
+make "$GB_VOICE" "$GB_DIR/def-nurse.wav" "A person in a hospital who looks after sick people and helps the doctor."
+make "$GB_VOICE" "$GB_DIR/def-hospital.wav" "A large building where sick or injured people stay and are treated by doctors."
+make "$GB_VOICE" "$GB_DIR/def-sneaker.wav" "A soft sports shoe with a rubber bottom that you wear for running."
+make "$GB_VOICE" "$GB_DIR/def-fan.wav" "A machine with blades that turn round and round to move the air and keep you cool."
+make "$GB_VOICE" "$GB_DIR/def-van.wav" "A vehicle bigger than a car and smaller than a lorry, used to carry things."
+make "$GB_VOICE" "$GB_DIR/def-pen.wav" "A thing you hold in your hand and write with, using ink."
+make "$GB_VOICE" "$GB_DIR/def-ring.wav" "A small round piece of jewellery that you wear on your finger."
+make "$GB_VOICE" "$GB_DIR/def-lamp.wav" "A light that stands on a table or a desk. You switch it on to read at night."
+make "$GB_VOICE" "$GB_DIR/def-moon.wav" "The big round thing that shines in the sky at night."
+make "$GB_VOICE" "$GB_DIR/def-nose.wav" "The part in the middle of your face that you breathe and smell with."
+# 比較課題の日常語（追加分）
+for w in dentist restaurant australia mouse nurse hospital sneaker; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
+# カタカナの外来語（日本語の声）
+make "Kyoko" "$GB_DIR/karaoke-ja.wav" "カラオケ"
+make "Kyoko" "$GB_DIR/burokkorii-ja.wav" "ブロッコリー"
+make "Kyoko" "$GB_DIR/banana-ja.wav" "バナナ"
+make "Kyoko" "$GB_DIR/resutoran-ja.wav" "レストラン"
+make "Kyoko" "$GB_DIR/toire-ja.wav" "トイレ"
+make "Kyoko" "$GB_DIR/suniikaa-ja.wav" "スニーカー"
+make "Kyoko" "$GB_DIR/oosutoraria-ja.wav" "オーストラリア"
+make "Kyoko" "$GB_DIR/naasu-ja.wav" "ナース"
+
+# 句動詞・コロケーション
+make "$GB_VOICE" "$GB_DIR/pick-up.wav" "pick up"
+make "$GB_VOICE" "$GB_DIR/turn-off.wav" "turn off"
+make "$GB_VOICE" "$GB_DIR/wake-up.wav" "wake up"
+make "$GB_VOICE" "$GB_DIR/give-up.wav" "give up"
+make "$GB_VOICE" "$GB_DIR/put-on.wav" "put on"
+make "$GB_VOICE" "$GB_DIR/find-out.wav" "find out"
+make "$GB_VOICE" "$GB_DIR/come-back.wav" "come back"
+make "$GB_VOICE" "$GB_DIR/run-out-of.wav" "run out of"
+make "$GB_VOICE" "$GB_DIR/make-a-decision.wav" "make a decision"
+make "$GB_VOICE" "$GB_DIR/take-a-photo.wav" "take a photo"
+make "$GB_VOICE" "$GB_DIR/catch-a-cold.wav" "catch a cold"
+make "$GB_VOICE" "$GB_DIR/heavy-rain.wav" "heavy rain"
+make "$GB_VOICE" "$GB_DIR/strong-coffee.wav" "strong coffee"
+make "$GB_VOICE" "$GB_DIR/pay-attention.wav" "pay attention"
+make "$GB_VOICE" "$GB_DIR/miss-the-bus.wav" "miss the bus"
+make "$GB_VOICE" "$GB_DIR/keep-a-promise.wav" "keep a promise"
+make "$GB_VOICE" "$GB_DIR/take-off.wav" "take off"
+make "$GB_VOICE" "$GB_DIR/get-on.wav" "get on"
+make "$GB_VOICE" "$GB_DIR/look-forward-to.wav" "look forward to"
+make "$GB_VOICE" "$GB_DIR/look-after.wav" "look after"
+make "$GB_VOICE" "$GB_DIR/do-homework.wav" "do homework"
+make "$GB_VOICE" "$GB_DIR/have-a-shower.wav" "have a shower"
+make "$GB_VOICE" "$GB_DIR/fast-food.wav" "fast food"
+make "$GB_VOICE" "$GB_DIR/break-the-rules.wav" "break the rules"
+# イントネーションが出やすい会話の一言
+make "$GB_VOICE" "$GB_DIR/i01.wav" "Can you pick me up at six?"
+make "$GB_VOICE" "$GB_DIR/i02.wav" "Where did you find out?"
+make "$GB_VOICE" "$GB_DIR/i03.wav" "You're coming back tomorrow, aren't you?"
+make "$GB_VOICE" "$GB_DIR/i04.wav" "Please turn off the light."
+make "$GB_VOICE" "$GB_DIR/i05.wav" "Don't give up!"
+make "$GB_VOICE" "$GB_DIR/i06.wav" "We ran out of milk, bread and eggs."
+make "$GB_VOICE" "$GB_DIR/i07.wav" "Did you take a photo?"
+make "$GB_VOICE" "$GB_DIR/i08.wav" "I made a decision. I'm going to Delhi."
+make "$GB_VOICE" "$GB_DIR/i09.wav" "Really? You caught a cold again?"
+make "$GB_VOICE" "$GB_DIR/i10.wav" "Would you like strong coffee or tea?"
+make "$GB_VOICE" "$GB_DIR/i11.wav" "Pay attention, please!"
+make "$GB_VOICE" "$GB_DIR/i12.wav" "If we miss the bus, we'll be late."
+# 聞き比べ：句動詞の強勢（good = 小辞に強勢、bad = 動詞に強勢）
+pair "pv-pickup" "Please pick it [[emph +]]up[[emph -]]." "Please [[emph +]]pick[[emph -]] it up."
+pair "pv-turnoff" "Turn [[emph +]]off[[emph -]] the light." "[[emph +]]Turn[[emph -]] off the light."
+pair "pv-wakeup" "I wake [[emph +]]up[[emph -]] at six." "I [[emph +]]wake[[emph -]] up at six."
+pair "pv-giveup" "Don't give [[emph +]]up[[emph -]]!" "Don't [[emph +]]give[[emph -]] up!"
 
 echo
 echo "完了。GitHub Desktop で Commit to main → Push origin を押すと、サイトの「♪ Listen」で流れます。"
