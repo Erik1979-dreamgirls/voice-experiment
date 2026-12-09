@@ -166,48 +166,48 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 
 日本語版は別のリポジトリ `voice-experiment-ja` にあります（https://erik1979-dreamgirls.github.io/voice-experiment-ja/）。録音の保存先（AWS の Lambda）は英語版と共通で、話者 J1〜J8・JN と locale=ja-JP の発音評価に対応しています。
 
-## 第1段階28回（2セット×14回）と第2段階5回（2027年度）の構成（1回60分・1,000円）
+## ベーシック28回（Day 1〜28）とアドバンス4回（2027年度、Day 29〜32）の構成（1回60分・1,000円）
 
-各セットは13回の実験＋1回のアンケート。参加者は1日1回ずつ行う（前の回の翌日以降に開く。Day 13 は Day 11 の3日後から、Day 26 は Day 24 の3日後から）。実施は2026年12月28日〜2027年1月末。確認用に日付の制限を外すときは URL に `?test=1` を付ける。
+- **ベーシック**（2026年12月〜2027年1月、28回）：セット1（音と語、Day 1〜14）とセット2（子音と強勢、Day 15〜28）。各セットは実験13回＋アンケート1回。参考にした教材の水準は English Pronunciation in Use Intermediate。
+- **アドバンス**（2027年度、4回、約3か月おき：2027-05-10、08-09、11-08、2028-01-17 から）：つながった話し方の規則（音の脱落・弱い母音・母音のない音節・音の省略・語のつながり・強勢の移動）を学習 → 推論。第4回はまとめと最終テスト、アンケート。参考にした水準は English Pronunciation in Use Advanced。教材の語のリスト・例文・図は使っていない。
+- **学習 → 推論**：規則ごとに、見本を聞いてまねる実在の語（学習、`1B-family-fy1`）のすぐあとに、見本なしで読む新しい語（推論、`1A-camera-fy1i`）を置く。推論の語と作り語の音声は作らない。
+- **負担**：1項目あたりの時間（語14〜22秒、絵の描写95秒、聞き分け8秒、聞き比べ13秒、講座8分、動画3分、アンケート15分、休憩と準備5分）で見積もり、どの回も約60分以内（40〜62分）に収めた。テストは「中心（語・まねる・文）」と「後半（句・会話・絵）」に分け、事後テストの後半は翌日の転移テストと同じ回に置く。
+- 1人あたり：ベーシック 録音2946・聞き分け1648問、アドバンス 録音528・聞き分け238問。謝礼はベーシック 1,000円×28回（4人で112,000円）、アドバンスは別に申請 1,000円×4回（4人で16,000円）。
 
-| 回 | 内容 | 4条件 | 講座 | 絵（命名・描写） | 録音 | 聞き分け・聞き比べ |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | Set 1 · Pre-test · Words | ○ |  | 19・0 | 183 | ― |
-| 2 | Set 1 · Pre-test · Listening and imitation |  |  | 0・0 | 97 | 94 |
-| 3 | Set 1 · Animations, passage and pictures |  |  | 12・2 | 131 | ― |
-| 4 | Set 1 · Lesson 1 and practice | ○ | 1 | 19・0 | 106 | 74 |
-| 5 | Set 1 · Lesson 2 and practice |  | 2 | 0・0 | 74 | 74 |
-| 6 | Set 1 · Lesson 3 and practice |  | 3 | 0・0 | 74 | 74 |
-| 7 | Set 1 · Lesson 4 and practice | ○ | 4 | 19・0 | 106 | 74 |
-| 8 | Set 1 · Lesson 5 and practice |  | 5 | 0・0 | 74 | 74 |
-| 9 | Set 1 · Lesson 6 and practice |  | 6 | 0・0 | 74 | 74 |
-| 10 | Set 1 · Lesson 7 and practice | ○ | 7 | 19・0 | 106 | 74 |
-| 11 | Set 1 · Post-test | ○ |  | 31・2 | 187 | 94 |
-| 12 | Set 1 · Transfer test (new words and pictures) |  |  | 12・1 | 67 | 54 |
-| 13 | Set 1 · Retention test (3+ days after Day 11) | ○ |  | 31・2 | 187 | 94 |
-| 14 | Set 1 · Survey and picture talk |  |  | 24・3 | 48 | 56 |
-| 15 | Set 2 · Pre-test · Words, passage and pictures | ○ |  | 28・2 | 141 | ― |
-| 16 | Set 2 · Pre-test · Listening and imitation |  |  | 0・0 | 80 | 106 |
-| 17 | Set 2 · Lesson 8 · v and w |  | 8 | 0・0 | 44 | 42 |
-| 18 | Set 2 · Lesson 9 · th | ○ | 9 | 19・0 | 124 | 66 |
-| 19 | Set 2 · Lesson 10 · s, sh, z, j and the sound in 'measure' |  | 10 | 0・0 | 44 | 54 |
-| 20 | Set 2 · Lesson 11 · p, t, k: a puff of air |  | 11 | 0・0 | 46 | 48 |
-| 21 | Set 2 · Lesson 12 · Vowels: heard, full, bed, day, go | ○ | 12 | 19・0 | 124 | 72 |
-| 22 | Set 2 · Lesson 13 · Stress, weak forms and intonation |  | 13 | 0・0 | 42 | 48 |
-| 23 | Set 2 · Review of Lessons 8–13 |  |  | 11・0 | 53 | 106 |
-| 24 | Set 2 · Post-test | ○ |  | 28・2 | 141 | 106 |
-| 25 | Set 2 · Transfer test (new words and pictures) |  |  | 8・1 | 55 | 54 |
-| 26 | Set 2 · Retention test (3+ days after Day 24) | ○ |  | 28・2 | 141 | 106 |
-| 27 | Set 2 · Final test (Set 1 and Set 2) | ○ |  | 40・2 | 159 | 94 |
-| 28 | Set 2 · Survey and picture talk |  |  | 19・3 | 84 | 48 |
-| 29 | FY2027 · Session 1 · Long-term follow-up (from 2027-05-10) | ○ |  | 19・1 | 130 | 80 |
-| 30 | FY2027 · Session 2 · Long-term follow-up (from 2027-07-12) | ○ |  | 19・1 | 127 | 80 |
-| 31 | FY2027 · Session 3 · Long-term follow-up (from 2027-09-13) | ○ |  | 19・1 | 130 | 80 |
-| 32 | FY2027 · Session 4 · Long-term follow-up (from 2027-11-15) | ○ |  | 19・1 | 127 | 80 |
-| 33 | FY2027 · Session 5 · Long-term follow-up (from 2028-01-17) | ○ |  | 19・1 | 168 | 80 |
-
-- 第1段階（Day 1〜28）：1人あたり録音2792、聞き分け・聞き比べ1860問。謝礼は1回1,000円×28回＝28,000円（4人で112,000円）。
-- 第2段階（2027年度、Day 29〜33）：5回、約2か月おき（開く日：2027-05-10、07-12、09-13、11-15、2028-01-17。それより前は押せない）。1人あたり録音682、聞き分け・聞き比べ400問。各回は同じ物差し（4条件の比較19語、長期テスト、f/v/b/p/r/l/n/m の聞き分け54、聞き比べ24）で測り、第5回の最後にアンケート（`1Q-survey3.json`）。謝礼は第1段階とは別に申請する（1,000円×5回×4人＝20,000円、4回なら16,000円）。4回で終える場合は第5回を行わず、アンケートを第4回のあとに別に送る。
+| 回 | 内容 | 録音 | 聞き分け・聞き比べ |
+| --- | --- | --- | --- |
+| 1 | Basic · Set 1 · Pre-test · Words | 183 | ― |
+| 2 | Basic · Set 1 · Pre-test · Listening and imitation | 113 | 94 |
+| 3 | Basic · Set 1 · Animations, passage and pictures | 155 | ― |
+| 4 | Basic · Set 1 · Lesson 1 and practice | 106 | 46 |
+| 5 | Basic · Set 1 · Lesson 2 and practice | 68 | 74 |
+| 6 | Basic · Set 1 · Lesson 3 and practice | 77 | 74 |
+| 7 | Basic · Set 1 · Lesson 4 and practice | 106 | 46 |
+| 8 | Basic · Set 1 · Lesson 5 and practice | 86 | 74 |
+| 9 | Basic · Set 1 · Lesson 6 and practice | 70 | 74 |
+| 10 | Basic · Set 1 · Lesson 7 and practice | 115 | 46 |
+| 11 | Basic · Set 1 · Post-test | 136 | 66 |
+| 12 | Basic · Set 1 · Post-test part 2 and transfer test | 137 | 82 |
+| 13 | Basic · Set 1 · Retention test (3+ days after Day 11) | 115 | 94 |
+| 14 | Basic · Set 1 · Survey and picture talk | 54 | 56 |
+| 15 | Basic · Set 2 · Pre-test · Words, passage and pictures | 147 | ― |
+| 16 | Basic · Set 2 · Pre-test · Listening and imitation | 114 | 106 |
+| 17 | Basic · Set 2 · Lesson 8 · v and w | 53 | 42 |
+| 18 | Basic · Set 2 · Lesson 9 · th | 124 | 44 |
+| 19 | Basic · Set 2 · Lesson 10 · s, sh, z, j and the sound in 'measure' | 63 | 54 |
+| 20 | Basic · Set 2 · Lesson 11 · p, t, k: a puff of air | 62 | 48 |
+| 21 | Basic · Set 2 · Lesson 12 · Vowels: heard, full, bed, day, go | 133 | 48 |
+| 22 | Basic · Set 2 · Lesson 13 · Stress, weak forms and intonation | 76 | 48 |
+| 23 | Basic · Set 2 · Review of Lessons 8–13 | 53 | 106 |
+| 24 | Basic · Set 2 · Post-test | 145 | 70 |
+| 25 | Basic · Set 2 · Post-test part 2 and transfer test | 85 | 90 |
+| 26 | Basic · Set 2 · Retention test (3+ days after Day 24) | 133 | 88 |
+| 27 | Basic · Set 2 · Final test (Set 1 and Set 2) | 143 | 66 |
+| 28 | Basic · Set 2 · Survey and picture talk | 94 | 12 |
+| 29 | Advanced · Session 1 · lost syllables and weak vowels (from 2027-05-10) | 159 | 54 |
+| 30 | Advanced · Session 2 · syllables without a vowel and sounds left out (from 2027-08-09) | 127 | 80 |
+| 31 | Advanced · Session 3 · joining words and stress that moves (from 2027-11-08) | 128 | 80 |
+| 32 | Advanced · Session 4 · Review and final test (from 2028-01-17) | 114 | 24 |
 
 - **1人ずつ専用の画面**：参加者にはそれぞれ自分のリンクを送る（例：`…/voice-experiment/?s=S2&t=<トークン>`）。画面にはその人の28回だけが出る。`s` がないときは S1。
 - **f・v・b・p・r・l・n・m の聞き分け**（27ペア＝54問、答えは見せない）：Day 12 と Day 25 で全問（2時点の比較）、Day 22 と Day 28 で12問ずつ。比較課題の共通5語に出る音。
@@ -216,8 +216,10 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 - **イントネーションが出やすい会話の一言**：12文（Can you pick me up at six? / Where did you find out? / You're coming back tomorrow, aren't you? など）。画面には型を出さず「友だちに話すように」とだけ出す。テストの日は文字を見て読み（`1S-i01-post`）、練習日は聞いてまねる（6文ずつ）。聞き比べに句動詞の強勢（pick it UP と PICK it up）の4問を追加。
 - **聞く速さ**：見本の音声と読み上げは「🐢 Slow」で0.8倍（音の高さは変えない）にできる（はじめは on）。文章は短く区切り直した（The North Wind and the Sun は15、文章Bは12）。英語の説明は10語前後に短くした。聞き分けは答えてから次の問題まで1秒、聞き比べの A と B の間は1.3秒あける。見本音声は1分135語で作る（`RATE=120 ./tools/make_native_mac.sh` で変えられる）。区切りを変えた文章と説明の音声は `FORCE=1 ./tools/make_native_mac.sh` で作り直す。
 - **上に戻る**：どの画面もいちばん下に「↑ Back to top · 上に戻る」ボタンがある。
-- **付属の動画**（任意）：「聞こえのしくみ」（6場面）、「調音のまとめ」（8場面、ヒンディー語との違いを含む）、「強勢・リズム・イントネーション」（5場面）。アニメーション・字幕・読み上げで再生し、動画ファイルは使わない。ホームの下と休憩画面から見られる。見た回数を端末に記録する。
+- **付属の動画**：「聞こえのしくみ」（6場面）、「調音のまとめ」（8場面、ヒンディー語との違いを含む）、「強勢・リズム・イントネーション」（5場面）。アニメーション・字幕・読み上げで再生し、動画ファイルは使わない。回の中に組み込み（最後の場面まで見ると「続きへ」が押せる）、テストより前には入れない：Day 4（講座1の前・聞こえ）、Day 8（講座5の前・強勢とイントネーション）、Day 14 の最後（調音）、Day 17（講座8の前・調音）、Day 23 の最初（強勢とイントネーション）、Day 28 の最後（聞こえ）、2027年度第1回・第3回の最後。ホームの下と休憩画面からはいつでも見られる。見たことは `video_<話者>_<回>_<動画>` に記録する。
 - **アンケート**：Day 14 は約55項目（背景・英語の使用・態度・音ごとの自己評価・サイトの使いやすさ）、Day 28 は約60項目（講座1〜13の評価・課題ごとの役立ち度・気づき）、2027年度第5回は約50項目（使用・態度・自己評価・役立ち度）。
+- **つづりから発音を推し量る**：音の対立とつづりの規則の組み立ては市販の発音教材（Pronunciation in Use など）の考え方を参考にし、語と説明はこの研究のために選び直した（教材の語のリスト・例文・図は使っていない）。規則は19（接頭辞 un-・dis-・re-、語尾で変わる母音、-tion・-sion の読み分け、語と語の間で変わる音、文字A、文字U、子音の連続、-ed と -s、S・C・X、黙字のL、wr-・rh-、英国式のR、音のつながり、強勢を動かす語尾 -ion・-ic・-ity・-ian、強勢を動かさない語尾 -able・-ful・-ness・-ment・-er、自分に強勢がくる語尾 -ee・-eer・-ese、複合語の強勢、語尾の子音、対比の強勢）。強勢の規則は Day 8・9、語尾の子音は Day 10、対比の強勢・接頭辞・母音の変化はユニット6（Day 22）、-tion・-sion はユニット3（Day 19）、語と語の間の音はユニット4（Day 20）。練習では実在の語を聞いて規則を学ぶ（Day 5・6・8・9 は母音の対20語をこの練習に置き換え、Day 19〜22 のユニットに追加）。規則は各ブロックの最初の項目で「Spelling rule · つづりの規則」として表示。
+- **作り語の読みテスト**：plade / plad、brude / brud、flise / flice、dalk、wrop、darp、tamporic、velidation、plontee、glipstand 、glavision、flostion、unblave など34語（強勢・接頭辞・-tion/-sion の規則を含む）。音声は作らず、一度も聞かせない。Day 2・12・16・25・28 と2027年度第1・5回に同じ24語を読む（`1A-plade-g2`）。規則を新しい語に当てはめられるか（推論）を、期待される発音（ipa）と比べて採点する。
 - **例**：新しい種類の課題（絵の命名・絵の描写・英語の説明・ヒンディー語）の最初の項目に、答え方の例を開いた状態で出す（例の語は apple・cow・dog・water・bus stop で、課題には出てこない）。2問目以降は「Example · 例」を押すと開く。
 - **休憩**：その日の課題が半分終わったところで、呼吸とストレッチのアニメーションの休憩画面（2分、1分たつと続けられる）を1回出す。休憩の長さは端末に記録する（`break_<話者>_<回>`）。
 - **その日のふり返り**：各回の最後に、録音の数・録音の質の平均・聞き分けの正答率（Day 2 との比較）を出す。テストの日も項目ごとの答えは見せない。
