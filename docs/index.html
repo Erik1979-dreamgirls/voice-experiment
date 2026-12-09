@@ -21,6 +21,18 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;min-width:16
 button:disabled{opacity:.45;cursor:not-allowed}
 .speaker{width:100%;flex-direction:column;align-items:flex-start;min-height:104px;padding:16px;text-align:left}
 .speaker b{font-size:22px;color:var(--accent)}
+.daygrid{display:grid;grid-template-columns:repeat(7,minmax(86px,1fr));gap:6px;overflow-x:auto;padding-bottom:2px}
+.daygrid .weeklbl{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:4px}
+.dtile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;min-height:84px;padding:8px;text-align:left;font-size:12px;line-height:1.3;white-space:normal}
+.dtile b{font-size:15px}
+.dtile .st{font-size:11px;opacity:.85;margin-top:auto}
+.dtile.w1{background:#e7f1fb;border-color:#9cc3ea}.dtile.w2{background:#e5f4e4;border-color:#9fd09b}
+.dtile.w3{background:#f9eeda;border-color:#e3c27f}.dtile.w4{background:#efedff;border-color:#b4abef}
+.dtile.wa{background:#f9ece7;border-color:#e6b09c}
+.dtile.done{opacity:.75}.dtile.done .st{color:#2e7d32;font-weight:600}
+.dtile.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.08)}
+.dtile:disabled{opacity:.55;color:#555;cursor:default}
+.weeklbl.w1{color:#2f6fae}.weeklbl.w2{color:#3b7d37}.weeklbl.w3{color:#9a6b12}.weeklbl.w4{color:#5b4fc4}.weeklbl.w5{color:#b0532f}
 .bar{height:8px;background:#EEECE5;border-radius:4px;overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;background:var(--accent)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -98,7 +110,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <section id="start">
 <h2 style="margin-top:16px" id="startTitle">Your sessions</h2>
 <p class="muted" style="margin:-6px 0 14px">This page is only for you. Do one Day per day, in order. Each Day takes about 60 minutes. このページはあなた専用です。1日に1回ずつ、順番に進めてください（1回約60分）。</p>
-<div id="speakers" style="max-width:560px"></div>
+<div id="speakers" style="max-width:840px"></div>
 <div id="nativeSection" style="margin-top:28px">
 <h2>Model voice · native speaker</h2>
 <p class="muted" style="margin:-6px 0 14px">For the native speaker only. These recordings become the sample played by “♪ Listen”. ネイティブ見本の録音用です。</p>
@@ -650,7 +662,7 @@ const SCENES = {
 const picSVG = n => `<svg viewBox="0 0 200 160" role="img" aria-label="picture">${ICONS[n]}</svg>`;
 const sceneSVG = n => `<svg viewBox="0 0 400 260" role="img" aria-label="picture">${SCENES[n]()}</svg>`;
 const PIC1  = ["sheep","ship","cat","cart","cup","hat","heart","car","star","spoon","plate","television"];   // セット1（事前・事後・保持）
-const PIC1T = ["snake","flag","spider","smile","clock","sock","book","moon","cake","ball","bus","pig"];      // セット1の転移（練習していない絵）
+const PIC1T = ["snake","flag","spider","smile","clock","sock","book","cake","ball","bus","pig"];   // moon は比較課題の語なので除く      // セット1の転移（練習していない絵）
 const PIC2  = ["van","whale","vest","tree","thumb","fish","bird","boat","key","pen","pan"];          // セット2
 const PIC2T = ["violin","window","wave","tooth","shirt","jar","bag","bee"];                                  // セット2の転移
 const SC1 = ["kitchen", "street"], SC2 = ["classroom", "beach"];
@@ -686,7 +698,7 @@ const DEFS = {   // 短く、ゆっくり読める長さ（10語前後）
 const HINDI_CUE = { police: ["पुलिस", "loan"], banana: ["केला"], refrigerator: ["फ्रिज", "loan"], toilet: ["शौचालय"], suitcase: ["अटैची"],
   dentist: ["दाँतों का डॉक्टर"], restaurant: ["भोजनालय"], australia: ["ऑस्ट्रेलिया", "loan"], mouse: ["चूहा"], nurse: ["नर्स", "loan"],
   hospital: ["अस्पताल"], sneaker: ["खेल के जूते"], fan: ["पंखा"], van: ["वैन", "loan"], pen: ["कलम"], ring: ["अंगूठी"], lamp: ["लैंप", "loan"], moon: ["चाँद"], nose: ["नाक"] };
-const MEANING_DAYS = [2, 16, 28, 32];   // セット1の前・セット2の前・最後・2027年度の第5回。その日の最初に行う
+const MEANING_DAYS = [2, 16, 28, 35];   // セット1の前・セット2の前・最後・2027年度の第5回。その日の最初に行う
 const PIC1N = PIC1.filter(w => !PROBE_WORDS.includes(w)), PIC2N = PIC2.filter(w => !PROBE_WORDS.includes(w));          // テストの絵の命名（比較課題と重ならない絵）                                            // 絵の描写（転移は park と market）
 const picName  = (names, sfx, lbl) => names.map(n => ({ step: lbl, p: "G", id: `pic-${n}-${sfx}`, pic: n, word: "picture: " + n, target: "picture naming", vid: "", noAssess: true }));
 const picScene = (names, sfx, lbl) => names.map(n => ({ step: lbl, p: "G", id: `scene-${n}-${sfx}`, scene: n, word: "picture: " + n, target: "picture description", vid: "", noAssess: true }));
@@ -761,7 +773,7 @@ const RULES = {
   sc: { set: 3, text: "Syllables without a vowel: -le, -en and -on after t, d, p, s often have no vowel; the l or n makes the syllable (bottle = BOT-l, listen = LIS-n, button = BUT-n)." },
   om: { set: 3, text: "Sounds left out: d between consonants (old car = ol' car), h in him, her, his when not stressed (ask him = ask 'im), and v in 'of' before a consonant (bottle of water = bottle ə water)." },
   lk: { set: 3, text: "Joining words: a consonant joins the next vowel (one_evening), two same consonants become one long sound (some_milk), and stops like p, t, k are not released before another consonant (stop_now)." },
-  ss: { set: 3, text: "Stress that moves: some words have their stress at the end when alone, but it moves forward before a stressed noun (thirTEEN → THIRteen PEOple; the U-K → a U-K PASSport; well-KNOWN → a WELL-known SINGer)." },
+  ss: { set: 3, text: "Stress that moves: some words have their stress at the end when alone, but it moves forward before a stressed noun (fourTEEN → FOURteen PEOple; the U-K → a U-K PASSport; well-KNOWN → a WELL-known SINGer)." },
   ct: { set: 2, text: "Stress for contrast: small words like do, is, will and you are usually weak, but you stress them to disagree or correct (I DID lock the door. She IS coming. I'm not TIRED, I'm HUNGRY)." }
 };
 const RULE_NAME = { el: "lost syllables", rv: "weak vowels", sc: "syllables without a vowel", om: "sounds left out", lk: "joining words", ss: "stress that moves", pf: "beginnings", vc: "vowel changes", sh: "-tion and -sion", xw: "sounds across words", st1: "endings that move stress", st2: "endings that keep stress", st3: "endings that take stress", cp: "compound words", fc: "final consonants", ct: "stress for contrast", a: "letter A", u: "letter U", cl: "consonant groups", ed: "-ed and -s endings", s: "S, C and X", l: "silent L", w: "silent W and H", r: "R in British English", j: "linking sounds" };
@@ -789,7 +801,7 @@ const RULE_WORDS = {
   sc: ["bottle","little","button","listen","happen","garden"],
   om: ["old car","ask him","bottle of water","salt and pepper","almost","next door"],
   lk: ["one evening","some milk","car engine","go away","stop now","half full"],
-  ss: ["thirteen","thirteen people","well known","a well known singer","the UK","a UK passport"],
+  ss: ["fourteen","fourteen people","well known","a well known singer","the UK","a UK passport"],
   ct: ["I did lock the door.","She is coming.","I'm not tired, I'm hungry.","What do you think?"]
 };
 /* 学習 → 推論：規則ごとに、見本を聞いてまねる実在の語（学習）のすぐあとに、見本なしで読む新しい語（推論）を置く。推論の語の音声は作らない */
@@ -800,7 +812,7 @@ const RULE_INFER = {
   fc: ["thanks","fifth","lists"], ct: ["You are right.","I do like it."], pf: ["unlock","disagree","re-write"], vc: ["crime","criminal","athlete","athletic"],
   sh: ["action","digestion","explosion"], xw: ["want you","need you","green bag"],
   el: ["camera","favourite","average"], rv: ["support","forget","machine"], sc: ["kettle","cotton","sudden"], om: ["cold tea","tell her","waste of time"],
-  lk: ["an apple","big girl","more ice"], ss: ["fifteen","fifteen minutes","the EU"]
+  lk: ["an orange","big girl","more ice"], ss: ["fifteen","fifteen minutes","the EU"]
 };
 const ruleItems = (keys, sfx, lbl) => keys.flatMap(k => [
   ...RULE_WORDS[k].map(w => ({ step: lbl, p: "B", id: idOf(w) + "-" + sfx, audio: idOf(w), word: w, rule: k, phase: "learn",
@@ -819,7 +831,7 @@ const PSEUDO = [
   ["glavision","sh","/gləˈvɪʒən/"],["flostion","sh","/ˈflɒstʃən/"],["unblave","pf","/ʌnˈbleɪv/"],["dreepal","vc","/ˈdriːpəl/"]];
 const pseudoItems = (sfx, lbl) => PSEUDO.map(([w, k, ipa]) => ({ step: lbl, p: "A", id: w + "-" + sfx, word: w, pseudo: true, rule: k, ipa, noAssess: true,
   target: "made-up word · read it as an English speaker would", vid: "" }));
-const GEN_DAYS = [3, 12, 16, 25, 28, 29, 31];   // 作り語の読み（推論の測定）   // セット1の前・セット1のあと・セット2の前・セット2のあと・最後・2027年度第1回・第5回
+const GEN_DAYS = [3, 12, 16, 25, 28, 29, 34];   // 作り語の読み（推論の測定）   // セット1の前・セット1のあと・セット2の前・セット2のあと・最後・2027年度第1回・第5回
 for (const d of GEN_DAYS) STEP_LISTS["gen" + d] = pseudoItems("g" + d, `Day ${d} · Made-up words`);
 
 /* 練習（Day 4–10、7回）：調音講座 → 答えつきの聞き分け46 → 聞き比べ24（答えつき）→ 聞いてまねる60。日ごとに語を入れ替える */
@@ -875,7 +887,7 @@ const STAGE2_SETS = [
     words: ["thin","tin","three","tree","thank","tank","thought","taught","they","day","then","den","though","dough","breathe","breed"],
     pairs: { "th-t": [["thin","tin"],["three","tree"],["thank","tank"],["thought","taught"]], "dh-d": [["they","day"],["then","den"],["though","dough"],["breathe","breed"]] },
     phrases: ["thank you","three things","this and that","the other one"],
-    sentences: [["t01","Three thin men thought about it."],["t02","They were there on the third day."],["t03","Thank you for the birthday present."],["t04","This is the thirteenth theatre."]],
+    sentences: [["t01","Three thin men thought about it."],["t02","They were there on the third day."],["t03","Thank you for the birthday present."],["t04","This is the twelfth theatre."]],
     pref: [["th","thank","thank you","tank you"],["th","three","three","tree"],["th","they","They are here.","Dey are here."],["th","weather","the weather","de wedder"],["th","both","both of us","bot of us"],["th","think","I think so.","I tink so."]] },
   { n: 3, lesson: 10, title: "s, sh, z, j and the sound in 'measure'",
     words: ["sip","ship","see","she","sue","shoe","zoo","Jew","zest","jest","measure","vision","usual","pleasure"],
@@ -903,7 +915,7 @@ const STAGE2_SETS = [
     pref: [["weakb","tea","a cup of tea","a cup, OF, tea"],["weakb","chips","fish and chips","fish, AND, chips"],["weakb","for","This is for you.","This is, FOR, you."],["rhythmb","w03","Would you like a cup of tea?","Would, you, like, a, cup, of, tea?"],["intonationb","w03","Would you like a cup of tea?","Would you like a cup of tea"],["intonationb","great","That's a great idea!","That's a great idea"]] }
 ];
 const SET2_PREF = STAGE2_SETS.flatMap(S => S.pref);
-const UNIT_RULES = { 1: ["r"], 3: ["s", "sh"], 4: ["w", "xw"], 5: ["l"], 6: ["j", "ct", "pf", "vc"] };   // セット2のユニットの日に、つづりの規則の練習を足す（ユニット3〜6）
+const UNIT_RULES = { 1: ["r"], 3: ["s", "sh", "l"], 4: ["w", "xw"], 6: ["j", "ct", "pf", "vc"] };   // silent L はユニット3へ（Day 21 の録音を120以下に）   // セット2のユニットの日に、つづりの規則の練習を足す（ユニット3〜6）
 /* f・v・b・p・r・l・n・m の聞き分け（27ペア＝54問）。比較課題の共通5語（police・banana・refrigerator・toilet・suitcase）に出る音。
    Day 12 と Day 25 で全54問（2時点の比較）、Day 22 と Day 28 で12問ずつ。答えは見せない */
 const FVB_SET = { pairs: {
@@ -913,14 +925,13 @@ const FVB_SET = { pairs: {
   "b-p": [["bat","pat"],["big","pig"],["bear","pear"]],
   "r-l": [["right","light"],["read","lead"],["wrong","long"],["grass","glass"],["fry","fly"],["correct","collect"]],
   "n-m": [["net","met"],["night","might"],["nine","mine"],["noon","moon"],["sun","sum"],["ran","ram"]] } };
-const FV_N = { fv12: 54, fv25: 54, fv22: 12, fv28: 12, fy4: 24 };
+const FV_N = { fv12: 54, fv25: 54, fv22: 12, fv28: 12, fy1: 54, fy4: 12, fy6: 54 };
 for (const S of STAGE2_SETS) {
   const k = "s" + S.n, lbl = `Day ${16 + S.n} · Unit ${S.n}`;
   STEP_LISTS[k + "a"] = S.words.map(w => ({ step: lbl, p: "A", id: idOf(w) + "-" + k, word: w, target: S.title + " · before the lesson", vid: "" }));
   STEP_LISTS[k + "b"] = [
     ...S.words.map(w => ({ step: lbl, p: "B", id: idOf(w) + "-" + k + "b", word: w, target: S.title + " · after the lesson", vid: "" })),
     ...S.phrases.map(w => ({ step: lbl, p: "B", id: idOf(w) + "-" + k + "b", word: w, target: S.title + " · phrase", vid: "" })),
-    ...S.sentences.map(([id, text]) => ({ step: lbl, p: "B", id: id + "-" + k + "b", audio: id, word: text, target: S.title + " · sentence", vid: "" })),
     ...S.sentences.map(([id, text]) => ({ step: lbl, p: "S", id: id + "-" + k + "r", word: text, target: S.title + " · read", vid: "" })),
     ...S.sentences.map(([id, text]) => ({ step: lbl, p: "L", id: id + "-" + k + "l", audio: id, word: text, target: S.title + " · listen and repeat (no text)", vid: "" })),
     ...(UNIT_RULES[S.n] ? ruleItems(UNIT_RULES[S.n], k + "r", lbl) : [])
@@ -928,7 +939,7 @@ for (const S of STAGE2_SETS) {
 }
 /* セット2の事前（Day 15）・事後（Day 24）・保持（Day 26）：各ユニットの語6（文字のみ）＋文2＋文章B 6（音声のみ）＋絵の命名12＋絵の描写2 */
 const set2Test = (sfx, lbl) => [
-  ...STAGE2_SETS.flatMap(S => S.words.slice(0, 6).map(w => ({ step: lbl, p: "A", id: idOf(w) + "-" + sfx, word: w, target: "set 2 · " + S.title, vid: "" }))),
+  ...STAGE2_SETS.flatMap(S => S.words.slice(0, 4).map(w => ({ step: lbl, p: "A", id: idOf(w) + "-" + sfx, word: w, target: "set 2 · " + S.title, vid: "" }))),   // 1回の録音を120以下にするため6→4語
   ...STAGE2_SETS.flatMap(S => S.sentences.slice(0, 2).map(([id, text]) => ({ step: lbl, p: "S", id: id + "-" + sfx, word: text, target: "set 2 · " + S.title, vid: "" }))),
   ...passBItems(sfx, lbl), ...picName(PIC2N, sfx, lbl), ...picScene(SC2, sfx, lbl)
 ];
@@ -956,19 +967,50 @@ STEP_LISTS.fin = [
 ];
 STEP_LISTS.q2 = [...picName([...PIC2, ...PIC2T], "q2", "Day 28 · Picture talk"), ...picScene(["classroom", "beach", "market"], "q2", "Day 28 · Picture talk")];
 
+/* ===== 1回の録音を約90〜120にする調整（語を減らす） ===== */
+const PHONEMES_CORE = ["put","bad","fan","van","thin","this","sun","ship","vision","man","net","leg","red","wet","bee","sit","cat","father","cup","hot","saw","bird"];
+STEP_LISTS[1] = mk(1, "A", [...PHONEMES.filter(([w]) => PHONEMES_CORE.includes(w)), ...CLUSTERS, ...SYLLABLES]);   // 音素は課題に関わる22語、ヒンディー語・カタカナは Day 2（音声のみ）で
+STEP_LISTS[4] = STEP_LISTS[4].filter(t => !SYLLABLES.some(([w]) => w === t.word) || t.choices || /^word stress/.test(t.target));   // 長い語のまねは事後の文字読みで測る
+const CL6 = ["stamp","string","spoon","plate","splash","spray"];
+STEP_LISTS[2] = STEP_LISTS[2].filter(t => CL6.includes(t.word));   // アニメーション3条件 × 6語
+STEP_LISTS[5] = STEP_LISTS[5].filter(t => t.p !== "A");   // 句は「聞いてまねる（文字あり）」だけ
+STEP_LISTS.x2 = [...STEP_LISTS.x2, ...intoItems("pre", "Day 2 · Conversation")];   // 会話の一言は Day 2 へ
+STEP_LISTS.x1 = STEP_LISTS.x1.filter(t => !t.into);
+STEP_LISTS.q1 = [...STEP_LISTS.q1.filter(t => t.p !== "S"), ...STEP_LISTS.post.filter(t => t.p === "L")];   // 文は事後（Day 11）で測るので Day 14 では読まない   // まねる課題の事後は Day 14
+STEP_LISTS.post = STEP_LISTS.post.filter(t => t.p !== "L");
+{ const keepW = new Set(TR1_WORDS.filter((_, i) => i % 3 !== 2).map(([w]) => idOf(w) + "-tr1")), keepS = new Set(TR1_SENT.slice(0, 6).map(([id]) => id + "-tr1"));
+  STEP_LISTS.tr1 = STEP_LISTS.tr1.filter(t => !(t.p === "A" && t.id.endsWith("-tr1") && !keepW.has(t.id) && !/^mw|collocation|phrasal/i.test(t.target)) && !(t.p === "S" && !keepS.has(t.id))); }
+const isPassB = t => /^passage B/.test(t.target || "");
+STEP_LISTS.p2l = [...STEP_LISTS.p2.filter(isPassB), ...STAGE2_SETS.flatMap(S => [...S.phrases.slice(0, 2), ...S.words.slice(6, 9)].map(w => ({ step: "Day 16 · Set 2 pre-test", p: "L", id: idOf(w) + "-p2l", audio: idOf(w), word: w, target: "set 2 · listen and repeat", vid: "" })))];
+STEP_LISTS.p2 = STEP_LISTS.p2.filter(t => !isPassB(t));
+STEP_LISTS.post2_b = [...STEP_LISTS.post2.filter(isPassB), ...STEP_LISTS.post2_b];
+STEP_LISTS.post2 = STEP_LISTS.post2.filter(t => !isPassB(t));
+STEP_LISTS.fin = STEP_LISTS.fin.filter(t => !PIC2N.includes(t.pic) && t.scene !== "classroom" && !t.into);   // セット2の絵は Day 28、会話は Day 12 で
+
 /* ===== 2027年度の追跡（5回、約2か月おき、1回60分）：第1段階と同じ物差しで長期の変化を測る =====
    各回：4条件の比較11語×4（共通5語＋セット1・2から3語ずつ）→ 長期テスト（語36・文8・文章・絵の描写1）→ f/v/b/p/r/l/n/m の聞き分け54 → 聞き比べ24。第5回の最後にアンケート */
-const FY_N = 4, FY_OPEN = ["2027-05-10", "2027-08-09", "2027-11-08", "2028-01-17"];
-const FY_SCENES = ["kitchen", "classroom", "street", "beach"];
-const FY_RULES = [["el", "rv"], ["sc", "om"], ["lk", "ss"], []];   // 2027年度：つながった話し方の規則を学習 → 推論（第4回はまとめ）
-for (let n = 1; n <= FY_N; n++) {
-  const lbl = `FY2027 · Session ${n}`, sfx = "y" + n;
+/* Advanced 7日間（Day 29〜35）。1日1回、前の回の翌日以降に開く。最初の日だけ開始日を決める（後から変えられる）。
+   比較課題（4時点）：Day 29・31・33・35。作り語：Day 29・34。保持の確認（y1〜y3）：Day 30・32・34。学習→推論：Day 30・31・32、推論のまとめ：Day 33 */
+const FY_N = 7, FY_START = "2027-05-10";
+const FY_PLAN = [   // [タイトル, 部分]
+  ["Pre-test", [{ rec: "pry1" }, { perc: "fy1" }]],
+  ["lost syllables and weak vowels", [{ rec: "fyl2" }, { rec: "y1" }, { perc: "pfy2" }]],
+  ["syllables without a vowel and sounds left out", [{ rec: "pry3" }, { rec: "fyl3" }]],
+  ["joining words and stress that moves", [{ rec: "fyl4" }, { rec: "y2" }, { perc: "fy4" }]],
+  ["Review: use the rules", [{ rec: "pry5" }, { rec: "fyr5" }, { perc: "pfy5" }]],
+  ["Post-test", [{ rec: "y3" }, { perc: "fy6" }]],
+  ["Final test and survey", [{ rec: "pry7" }, { survey: 3 }]]
+];
+const FY_RULES = { 2: ["el", "rv"], 3: ["sc", "om"], 4: ["lk", "ss"] };
+const FY_SCENES = ["kitchen", "classroom", "street"];
+for (let n = 1; n <= 3; n++) {
+  const lbl = `Advanced · Retention check ${n}`, sfx = "y" + n;
   STEP_LISTS[sfx] = [
     ...TEST_WORDS.filter((_, i) => i % 2 === 0).map(([w, target]) => ({ step: lbl, p: "A", id: idOf(w) + "-" + sfx, word: w, target: "set 1 · " + target, vid: "" })),
     ...STAGE2_SETS.flatMap(S => S.words.slice(0, 2).map(w => ({ step: lbl, p: "A", id: idOf(w) + "-" + sfx, word: w, target: "set 2 · " + S.title, vid: "" }))),
     ...SENTENCES.slice(0, 4).map(([id, text, target]) => ({ step: lbl, p: "S", id: id + "-" + sfx, word: text, target: "set 1 · " + target, vid: "" })),
     ...STAGE2_SETS.slice(0, 4).map(S => S.sentences[0]).map(([id, text]) => ({ step: lbl, p: "S", id: id + "-" + sfx, word: text, target: "set 2 · read", vid: "" })),
-    ...(n === FY_N ? [...passageItems(sfx, lbl), ...passBItems(sfx, lbl)] : []),
+    ...(n === 3 ? [...passageItems(sfx, lbl), ...passBItems(sfx, lbl)] : []),
     ...picScene([FY_SCENES[n - 1]], sfx, lbl)   // 絵の命名は4条件の比較（絵のみ11語）で測る
   ];
 }
@@ -993,7 +1035,7 @@ const meaningList = day => { const lbl = `Day ${day} · Say it from the meaning`
   ]; };
 for (const d of MEANING_DAYS) STEP_LISTS["mn" + d] = meaningList(d);
 const PROBE_FY = PROBE_WORDS;   // 2027年度も同じ19語
-for (let n = 1; n <= FY_N; n++) STEP_LISTS["pry" + n] = probeList(PROBE_FY, "y" + n).map(t => ({ ...t, step: `FY2027 · Session ${n} · 4-way comparison` }));
+for (const n of [1, 3, 5, 7]) STEP_LISTS["pry" + n] = probeList(PROBE_FY, "y" + n).map(t => ({ ...t, step: `Advanced · Day ${n} · 4-way comparison` }));
 /* プローブのある練習日（Day 4・7・10）は練習の録音を60→40にして60分に収める */
 for (const n of [1, 4, 7]) STEP_LISTS["t" + n] = STEP_LISTS["t" + n].filter((_, i) => i % 2 === 0);   // 60→30
 STEP_LISTS.t7.push(...ruleItems(["fc"], "t7", "Day 10 · Practice 7"));   // 語尾の子音（Day 10）
@@ -1031,14 +1073,10 @@ const DAYS = [
 ];
 DAYS.find(d => d.day === 22).parts.push({ perc: "fv22" });
 /* 2027年度の5回（Day 29〜33）。開く日を決めてある（それより前は押せない）。謝礼は第1段階とは別に申請する */
-for (let n = 1; n <= FY_N; n++) {
-  const keys = FY_RULES[n - 1];
-  if (keys.length) STEP_LISTS["fyl" + n] = ruleItems(keys, "fy" + n, `FY2027 · Session ${n} · Learn and infer`);
-  DAYS.push({ day: 28 + n, stage: 2, openOn: FY_OPEN[n - 1],
-    title: `Advanced · Session ${n} · ` + (keys.length ? keys.map(k => RULE_NAME[k]).join(" and ") : "Review and final test") + ` (from ${FY_OPEN[n - 1]})`,
-    parts: [{ rec: "pry" + n }, ...(keys.length ? [{ rec: "fyl" + n }] : []), ...(n <= 2 ? [{ rec: "y" + n }] : []), { perc: "fy" + n },
-      ...(n === 2 || n === 3 ? [{ perc: "pfy" + n }] : n === FY_N ? [{ survey: 3 }] : [])] });
-}
+for (const [n, keys] of Object.entries(FY_RULES)) STEP_LISTS["fyl" + n] = ruleItems(keys, "fy" + n, `Advanced · Day ${n} · Learn and infer`);
+STEP_LISTS.fyr5 = ruleItems(["el", "rv", "sc", "om", "lk", "ss"], "fy5", "Advanced · Day 5 · Use the rules").filter(t => t.infer);   // 推論の語をもう一度（見本なし）
+FY_PLAN.forEach(([title, parts], i) => DAYS.push({ day: 29 + i, stage: 2, ...(i === 0 ? { openOn: FY_START } : {}),
+  title: `Advanced · Day ${i + 1} · ${title}` + (i === 0 ? ` (from ${FY_START})` : ""), parts: parts.map(x => ({ ...x })) }));
 for (const d of DAYS) if (PROBE_DAYS[d.day]) d.parts.unshift({ rec: "pr" + d.day });   // 4条件の比較を各回の最初に
 for (const d of DAYS) if (MEANING_DAYS.includes(d.day)) d.parts.unshift({ rec: "mn" + d.day });   // 意味から言う課題はさらにその前
 /* 作り語の読み：測定なので、その日の学習（動画・講座）より前に置く。意味の課題・比較課題のすぐあと */
@@ -1048,7 +1086,7 @@ for (const d of DAYS) if (GEN_DAYS.includes(d.day)) { const k = d.parts.findInde
    Day 4 の講座の前 = 聞こえのしくみ、Day 8 の講座の前 = 強勢・リズム・イントネーション、Day 17 の講座の前 = 調音のまとめ（セット2の子音の前）、
    Day 14・23・28 と 2027年度第1・3回の最後 = ふり返り */
 const VIDEO_PLAN = [[4, "hearing", "start"], [8, "prosody", "start"], [14, "articulation", "end"], [17, "articulation", "start"], [23, "prosody", "start"],
-  [28, "hearing", "end"], [30, "articulation", "end"], [31, "prosody", "start"]];
+  [28, "hearing", "end"], [30, "prosody", "end"], [31, "articulation", "end"]];
 for (const [day, id, where] of VIDEO_PLAN) { const d = DAYS.find(x => x.day === day); if (!d) continue;
   if (where === "end") { d.parts.push({ video: id }); continue; }
   const k = d.parts.findIndex(x => !(typeof x.rec === "string" && /^(pr|mn|s\d+a$)/.test(x.rec)));   // 比較課題・意味の課題（測定）のあと、学習の前
@@ -1222,15 +1260,15 @@ function renderStart(){
     const box = sp.native ? $("nativeBox") : $("speakers");
     const n = sp.native ? countDone(sp, NATIVE_TRIALS) : DAYS.filter(d => dayDone(sp, d)).length;
     const wrap = document.createElement("div");
-    wrap.style.cssText = "display:flex;flex-direction:column;gap:8px";
+    wrap.style.cssText = "display:flex;flex-direction:column;gap:8px;grid-column:1/-1;width:100%;min-width:0";
     const sb = document.createElement("button");
     sb.type = "button"; sb.className = "small"; sb.textContent = "Scores · " + sp.code;
     sb.onclick = () => { speaker = sp; renderScores(); };
     const b = document.createElement("button");
     b.type = "button"; b.className = "speaker";
     b.innerHTML = `<b></b><span></span><span class="muted"></span><span class="bar" style="width:100%"><i></i></span>`;
-    b.children[0].textContent = sp.code;
-    b.children[1].textContent = sp.label;
+    b.children[0].textContent = sp.native ? sp.code : "Acoustic experiment";
+    b.children[1].textContent = sp.native ? sp.label : "音声の実験";
     const total = listFor(sp, 1).length;
     const s1 = DAYS.filter(d => !d.stage), n1 = s1.filter(d => dayDone(sp, d)).length, nf = DAYS.filter(d => d.stage === 2 && dayDone(sp, d)).length;
     b.children[2].textContent = sp.native ? `${n} / ${total} recorded · model voice` : `Basic: ${n1} / ${s1.length} · Advanced: ${nf} / ${FY_N} · tap today's Day below`;
@@ -1243,12 +1281,15 @@ function renderStart(){
       const head = (t, sub) => { const h = document.createElement("h3"); h.style.cssText = "margin:14px 0 0;font-size:16px"; h.textContent = t;
         const p = document.createElement("p"); p.className = "muted"; p.style.cssText = "margin:0;font-size:13px"; p.textContent = sub; const g = document.createElement("div"); g.append(h, p); return g; };
       wrap.append(b);
-      for (const d of DAYS) {
-        if (d.day === 1) wrap.append(head("Basic level · Set 1 (Day 1–14)", "Dec 2026 – Jan 2027 · ベーシック・セット1（音と語）"));
-        if (d.day === 15) wrap.append(head("Basic level · Set 2 (Day 15–28)", "Jan 2027 · ベーシック・セット2（子音と強勢）"));
-        if (d.day === 29) wrap.append(head("Advanced level (Day 29–32)", "May 2027 – Jan 2028, about every 3 months · アドバンス：つながった話し方の学習と推論（4回）"));
-        wrap.append(dayButton(sp, d));
-      }
+      const grid = (from, to) => { const g = document.createElement("div"); g.className = "daygrid";
+        for (const d of DAYS.filter(x => x.day >= from && x.day <= to)) {
+          if ((d.day - 1) % 7 === 0) { const l = document.createElement("div"); const w = (d.day - 1) / 7 + 1; l.className = "weeklbl w" + w; l.textContent = `Week ${w} · Day ${d.day}–${d.day + 6}`; g.append(l); }
+          g.append(dayButton(sp, d));
+        }
+        return g; };
+      wrap.append(head("Basic level · Set 1 (Day 1–14)", "Dec 2026 – Jan 2027 · ベーシック・セット1（音と語）"), grid(1, 14));
+      wrap.append(head("Basic level · Set 2 (Day 15–28)", "Jan 2027 · ベーシック・セット2（子音と強勢）"), grid(15, 28));
+      wrap.append(head("Advanced level (Day 29–35)", "From May 2027, one Day per day · アドバンス：つながった話し方の学習と推論（7回）"), grid(29, 35));
       wrap.append(sb);
       wrap.append(head("Extra videos (optional) · 付属の動画", "Watch any time. 好きなときに見られます。"));
       for (const v of VIDEOS) { const vb = document.createElement("button"); vb.type = "button"; vb.className = "small"; vb.textContent = "📺 " + v.title; vb.onclick = () => openVideo(v.id); wrap.append(vb); }
@@ -1287,8 +1328,14 @@ function dayOpen(sp, d){
 }
 function dayButton(sp, d){
   const x = document.createElement("button"), done = dayDone(sp, d), o = dayOpen(sp, d);
-  x.type = "button"; x.className = "small" + (done ? "" : o.ok ? " primary" : "");
-  x.textContent = `Day ${d.day} · ${d.title}` + (done ? " ✓" : o.ok ? "" : ` — ${o.why}`);
+  x.type = "button"; const wk = d.day > 28 ? "wa" : "w" + Math.ceil(d.day / 7);
+  x.className = "dtile " + wk + (done ? " done" : o.ok ? " primary" : "");
+  const short = d.title.replace(/^(Basic · Set \d · |Advanced · Day \d · )/, "").replace(/ \((from|3\+).*\)$/, "");
+  x.innerHTML = "<b></b><span></span><span class='st'></span>";
+  x.children[0].textContent = `Day ${d.day}`;
+  x.children[1].textContent = short;
+  x.children[2].textContent = done ? "✓ done" : o.ok ? "▶ start" : "🔒 " + o.why.replace("after Day", "after").replace("opens ", "");
+  x.title = `Day ${d.day} · ${d.title}`;
   x.disabled = !done && !o.ok;
   x.onclick = () => runDay(sp, d);
   return x;
@@ -1349,7 +1396,7 @@ function renderScores(){
     if (!d) return String(k);
     const recs = d.parts.filter(x => x.rec !== undefined), i = recs.findIndex(x => String(x.rec) === String(k));
     return `D${d.day} · ${d.title}` + (recs.length > 1 ? ` (${i + 1}/${recs.length})` : ""); };
-  $("scoresTitle").textContent = sp.native ? `Scores · ${sp.code} (${sp.label})` : `Scores · ${sp.code} (${sp.label}) · ${LBL(step)}`;
+  $("scoresTitle").textContent = sp.native ? `Scores · ${sp.code} (${sp.label})` : `Scores · ${sp.code} · Acoustic experiment · ${LBL(step)}`;
   const ss = $("scoresSteps"); ss.textContent = "";
   if (!sp.native) { const sel = document.createElement("select");
     for (const k of REC_KEYS) { const o = document.createElement("option"); o.value = String(k); o.textContent = LBL(k); if (String(step) === String(k)) o.selected = true; sel.appendChild(o); }
@@ -2238,7 +2285,7 @@ function showSurvey(sp, n = 1){
   speaker = sp; SURVEY_N = n;
   const f = $("surveyForm"), prev = store.get(surveyKey(sp, n));
   f.reset(); $("surveyMsg").textContent = "";
-  $("surveyWho").textContent = `${sp.code} · ${sp.label} · Set ${n}`;
+  $("surveyWho").textContent = `${sp.code} · Acoustic experiment · Set ${n}`;
   buildLessonRatings(n);
   for (const el of f.querySelectorAll("[data-set]")) el.hidden = !el.dataset.set.split(" ").includes(String(n));
   if (prev) for (const [k, v] of Object.entries(prev.answers || {})) {
