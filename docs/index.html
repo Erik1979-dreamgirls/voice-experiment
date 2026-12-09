@@ -1119,7 +1119,13 @@ const countDone = (sp, list) => { const d = doneSet(sp); return list.filter(t =>
 
 /* ===== 状態 ===== */
 const params = new URLSearchParams(location.search);
-const TOKEN = params.get("t") || "";
+/* 合言葉（t）と参加者番号（s）：リンクから開いたときに端末に覚えさせ、次からはアドレスだけで開けるようにする */
+const kv = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+if (params.get("t")) kv.set("vx_token", params.get("t"));
+if (params.get("s")) kv.set("vx_speaker", params.get("s"));
+if (!params.get("s") && kv.get("vx_speaker")) params.set("s", kv.get("vx_speaker"));
+const TOKEN = params.get("t") || kv.get("vx_token") || "";
 const DEMO = !CONFIG.API_URL;
 let speaker = null, idx = 0, wav = null, recording = false;
 let ctx, stream, source, proc, chunks = [];
