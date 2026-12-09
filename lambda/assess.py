@@ -170,3 +170,7 @@ def handler(event, context):
         ContentType="application/json",
     )
     return resp(200, result)
+
+
+# Lambda の初期設定（ファイル名 lambda_function.py・ハンドラ lambda_function.lambda_handler）のままでも動くようにする
+lambda_handler = handler

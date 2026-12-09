@@ -88,3 +88,7 @@ def handler(event, context):
         ExpiresIn=300,  # 5分間だけ有効
     )
     return resp(200, {"url": url, "key": key})
+
+
+# Lambda の初期設定（ファイル名 lambda_function.py・ハンドラ lambda_function.lambda_handler）のままでも動くようにする
+lambda_handler = handler

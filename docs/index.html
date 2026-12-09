@@ -402,7 +402,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <script>
 /* ===== 設定 ===== */
 const CONFIG = {
-  API_URL: "",          // 例: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/upload-url"（空ならデモモード）
+  API_URL: "https://0tsvjuvenf.execute-api.ap-northeast-1.amazonaws.com/upload-url",          // 例: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/upload-url"（空ならデモモード）
   ASSESS_URL: "",       // 発音評価（Azure）: "https://xxxx.execute-api.ap-northeast-1.amazonaws.com/assess"（空なら発音評価なし）
   LISTEN_IN: ["B","L","R"], // 録音画面に「Listen」ボタンを出すパターン（Aは文字だけの条件なので出さない）
   VOICE_LANG: "en-GB",  // 見本音声ファイルがないときの読み上げの英語
@@ -416,7 +416,9 @@ const SPEAKERS = [
   { code: "S1", exp: 1, label: "Student · coordinator" },
   { code: "S2", exp: 2, label: "Mother" },
   { code: "S3", exp: 3, label: "Younger sister" },
-  { code: "S4", exp: 4, label: "Younger brother" }
+  { code: "S4", exp: 4, label: "Younger brother" },
+  { code: "S5", exp: 5, label: "Participant 5 (spare)", spare: true },   // 予備：リンクに &s=S5 を付けたときだけ表示
+  { code: "S6", exp: 6, label: "Participant 6 (spare)", spare: true }    // 予備：リンクに &s=S6 を付けたときだけ表示
 ];
 /* ネイティブ話者（見本音声を録る人）。リンクに &s=N1 を付けると、この人だけの画面になる */
 const NATIVE = { code: "N1", exp: 0, label: "Native speaker · model voice", native: true };
