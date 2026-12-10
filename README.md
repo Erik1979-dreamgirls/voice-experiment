@@ -231,3 +231,14 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 - **アンケート**：Day 14 は `survey/S1/1Q-survey.json`、Day 28 は `1Q-survey2.json`。講座ごとの役立ち度、絵の課題の難しさ、1回にかかった時間などを聞く。
 - `lambda/upload_url.py` と `lambda/assess.py` を更新してから AWS に上げ直す。
 
+
+## 研究者用ページ（docs/researcher.html）
+
+録音・聞き取りの答え・アンケートを、AWS にログインせずにホームページから見るためのページ。参加者用ページからはリンクしない。アドレスは `https://erik1979-dreamgirls.github.io/voice-experiment/researcher.html`。
+
+1. 研究者用の合言葉を作る：ターミナルで `openssl rand -hex 16 | pbcopy`（画面に出さずにコピー）。参加者の合言葉とは別にする
+2. Lambda `voice-researcher` を作る（Python 3.12）：`lambda/researcher.py` を `lambda_function.py` に貼って Deploy。環境変数 `BUCKET`、`ADMIN_TOKEN`（1の合言葉）
+3. 実行ロールにインラインポリシー `aws/researcher-policy.json`（一覧と読み出しだけ。消す・書き換えるは不可）
+4. API Gateway `voice-api` のルートに `POST /researcher` を追加し、統合先を `voice-researcher` にする（CORS は設定済みのものがそのまま効く）
+5. S3 の CORS の AllowedMethods を `["PUT", "GET"]` にする（`aws/s3-cors.json`）。GET はアンケートや答えの中身を表示するため
+6. `researcher.html` を開き、研究者用の合言葉を入れる。合言葉はタブを閉じると消える

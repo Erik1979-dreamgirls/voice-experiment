@@ -1124,11 +1124,12 @@ const params = new URLSearchParams(location.search);
 /* 合言葉（t）と参加者番号（s）：リンクから開いたときに端末に覚えさせ、次からはアドレスだけで開けるようにする */
 const kv = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
                 set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
-if (params.get("t")) kv.set("vx_token", params.get("t"));
-if (params.get("s")) kv.set("vx_speaker", params.get("s"));
+const PREVIEW = params.get("demo") === "1";   // 先生の確認用：?demo=1 なら保管庫に送らず、端末にも番号を覚えさせない
+if (params.get("t") && !PREVIEW) kv.set("vx_token", params.get("t"));
+if (params.get("s") && !PREVIEW) kv.set("vx_speaker", params.get("s"));
 if (!params.get("s") && kv.get("vx_speaker")) params.set("s", kv.get("vx_speaker"));
 const TOKEN = params.get("t") || kv.get("vx_token") || "";
-const DEMO = !CONFIG.API_URL;
+const DEMO = !CONFIG.API_URL || PREVIEW;
 let speaker = null, idx = 0, wav = null, recording = false;
 let ctx, stream, source, proc, chunks = [];
 const local = [];
@@ -1321,8 +1322,12 @@ function partDone(sp, x){
   return true;
 }
 const dayDone = (sp, d) => d.parts.every(x => partDone(sp, x));
+/* 鍵の設定。OPEN_ALL = true なら、すべての回（Day 1〜35）を最初から開ける（順番・日付の鍵なし）。
+   鍵を戻すときは false にする。ALWAYS_OPEN は、鍵を戻したときにも最初から開けておく回 */
+const OPEN_ALL = true;
+const ALWAYS_OPEN = [];
 function dayOpen(sp, d){
-  if (d.day === 1 || TEST) return { ok: true };
+  if (OPEN_ALL || d.day === 1 || TEST || ALWAYS_OPEN.includes(d.day)) return { ok: true };
   const prev = DAYS.find(x => x.day === d.day - 1);
   if (!dayDone(sp, prev)) return { ok: false, why: `after Day ${prev.day}` };
   const log = dayLog(sp);
@@ -2315,7 +2320,8 @@ $("surveyForm").onsubmit = async e => {
 };
 $("surveyHome").onclick = () => { DAY = null; renderStart(); };
 
-$("demoNote").hidden = !DEMO;
+$("demoNote").hidden = !DEMO && !TEST;
+if (PREVIEW || TEST) $("demoNote").textContent = "確認モード（先生用）：" + (TEST ? "すべての回が開いています。" : "") + (DEMO ? "録音は保管庫に送られず、この端末の中にだけ残ります。" : "録音は保管庫に送られます。");
 /* この端末の進み具合・スコア・聞き分け・アンケートの記録を消す（サーバーに保存した録音は消えない）。?reset=1 でも同じ */
 function resetDevice(ask = true){
   if (ask && !confirm("Delete all progress, scores, listening answers and survey answers saved on THIS device?\nこの端末に残っている記録（進み具合・スコア・聞き分け・アンケート）をすべて消します。\nRecordings already uploaded to the server are not deleted.")) return;
