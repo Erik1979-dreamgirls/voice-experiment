@@ -211,7 +211,7 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 
 - **1人ずつ専用の画面**：参加者にはそれぞれ自分のリンクを送る（例：`…/voice-experiment/?s=S2&t=<トークン>`）。画面にはその人の28回だけが出る。`s` がないときは S1。
 - **f・v・b・p・r・l・n・m の聞き分け**（27ペア＝54問、答えは見せない）：Day 12 と Day 25 で全問（2時点の比較）、Day 22 と Day 28 で12問ずつ。比較課題の共通5語に出る音。
-- **4条件の比較**（Day 1・4・7・10・11・13・15・18・21・24・26・27 と2027年度の5回、計17時点の最初）：同じ19語（police・banana・refrigerator・toilet・suitcase・dentist・restaurant・Australia・mouse・nurse・hospital・sneaker・fan・van・pen・ring・lamp・moon・nose）を、G 絵のみ → A 文字のみ → L 音声のみ → B 文字＋音声 の順に録音する。ファイル名は `1G-police-pr4`、2027年度は `1G-police-pry1` など。
+- **4条件の比較**（Day 1・4・7・10・11・13・15・18・21・24・26・27 と2027年度の5回、計17時点の最初）：同じ19語（airplane・banana・refrigerator・headphones・suitcase・sweater・train・turtle・mouse・lake・house・castle・fan・van・pen・ring・lamp・moon・nose）を、G 絵のみ → A 文字のみ → L 音声のみ → B 文字＋音声 の順に録音する。ファイル名は `1G-police-pr4`、2027年度は `1G-police-pry1` など。　順番は回ごとに交互：Day 1・7・11・15・21・26 と2027年度の第1・5回は「文字→音声→文字＋音声→絵」、Day 4・10・13・18・24・27 と2027年度の第3・7回は「絵→文字→音声→文字＋音声」（各録音のメタ情報 probe_order に記録）。
 - **句動詞・コロケーション**：16（pick up、turn off、make a decision、take a photo など）を Day 3（事前）・11（事後）・13（保持）・27（最終）で読み、Day 5・6・8・9 で8つずつ聞いてまねる。練習しない8つ（take off、look after、do homework など）は Day 12 の転移テストだけ。
 - **イントネーションが出やすい会話の一言**：12文（Can you pick me up at six? / Where did you find out? / You're coming back tomorrow, aren't you? など）。画面には型を出さず「友だちに話すように」とだけ出す。テストの日は文字を見て読み（`1S-i01-post`）、練習日は聞いてまねる（6文ずつ）。聞き比べに句動詞の強勢（pick it UP と PICK it up）の4問を追加。
 - **聞く速さ**：見本の音声と読み上げは「🐢 Slow」で0.8倍（音の高さは変えない）にできる（はじめは on）。文章は短く区切り直した（The North Wind and the Sun は15、文章Bは12）。英語の説明は10語前後に短くした。聞き分けは答えてから次の問題まで1秒、聞き比べの A と B の間は1.3秒あける。見本音声は1分135語で作る（`RATE=120 ./tools/make_native_mac.sh` で変えられる）。区切りを変えた文章と説明の音声は `FORCE=1 ./tools/make_native_mac.sh` で作り直す。
@@ -223,7 +223,7 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 - **例**：新しい種類の課題（絵の命名・絵の描写・英語の説明・ヒンディー語）の最初の項目に、答え方の例を開いた状態で出す（例の語は apple・cow・dog・water・bus stop で、課題には出てこない）。2問目以降は「Example · 例」を押すと開く。
 - **休憩**：その日の課題が半分終わったところで、呼吸とストレッチのアニメーションの休憩画面（2分、1分たつと続けられる）を1回出す。休憩の長さは端末に記録する（`break_<話者>_<回>`）。
 - **その日のふり返り**：各回の最後に、録音の数・録音の質の平均・聞き分けの正答率（Day 2 との比較）を出す。テストの日も項目ごとの答えは見せない。
-- **意味から言う課題**（Day 2・16・28・33 の最初）：同じ19語を、R 英語の定義を聞いて（`1R-police-mn2`、音声 `media/audio/def-police.wav`）、H ヒンディー語を見て（`1H-police-mn2`）英語で言う。ヒンディー語訳は実施前に取りまとめ役に確認してもらう。
+- **意味から言う課題**（Day 2・16・28・33 の最初）：同じ19語を、R 英語の定義を聞いて（`1R-airplane-mn2`、音声 `media/audio/def-airplane.wav`）、H ヒンディー語を見て（`1H-police-mn2`）英語で言う。ヒンディー語訳は実施前に取りまとめ役に確認してもらう。
 - **カタカナの外来語**（STEP 1・4）：カラオケ・ブロッコリー・バナナ・レストラン・トイレ・スニーカー・オーストラリア・ナース。日本語の声（Kyoko）で見本を作る。
 - Lambda のファイル名チェックは `[ABCDEGHLNRS]`（G = 絵、R = 定義、H = ヒンディー語）。
 - **絵の命名・描写**：絵はこのサイトのために描いたもので、文字は入れない。描写は30秒の準備のあと最大45秒（45秒で自動的に止まる）。ファイル名は `1G-pic-hat-post`、`1G-scene-kitchen-post` など。Azure の評価はしない。

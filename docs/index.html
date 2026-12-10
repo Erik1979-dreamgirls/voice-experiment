@@ -43,6 +43,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .pic.scene svg{max-width:560px}
 .pic.small svg{max-width:110px;margin:6px auto}
 .toTop{text-align:center;margin:18px 0 8px}
+.practice{background:#FFF8E6;border:2px solid #E8C877;border-radius:12px;padding:12px 16px;margin:8px 0;text-align:left}.practice h3{margin:0 0 6px;font-size:1.05rem}.practice .prAns{font-weight:600}.practice .prGo{margin-top:8px}
 details.example{background:#F4F8FC;border:1px solid #CFE0EF;border-radius:10px;padding:8px 12px;margin:8px 0;text-align:left}
 details.example summary{cursor:pointer;font-weight:600;color:#1F5F8B}
 details.example p{margin:6px 0}
@@ -255,7 +256,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 <li><b>Word stress.</b> You hear a word such as <i>photography</i>. Choose the strongest part (<i>pho · TO · gra · phy</i>).</li>
 <li><b>Intonation.</b> You hear a sentence such as <i>You're coming</i>. Choose question (voice goes up ↗) or statement (voice goes down ↘).</li>
 <li><b>R sound.</b> You hear a word such as <i>car</i>. Choose whether you heard an <b>R sound</b> at the end.</li>
-<li>Use headphones if you can. Each word can be played up to <span id="maxPlays"></span> times.</li>
+<li>Use earphones if you can. Each word can be played up to <span id="maxPlays"></span> times.</li>
 <li>Answer as quickly and accurately as you can. There are no scores until the end.</li>
 </ul>
 <button id="percStart" class="primary" type="button">Start</button>
@@ -572,6 +573,14 @@ const P = (x, y, c = "#3B6EA5", s = 1, o = {}) => {   // 人：頭・胴・腕�
   return `<g stroke="#3A3A3A" stroke-width="${3 * s}" stroke-linecap="round" fill="none"><path d="${armL} ${armR} ${legs}"/></g>${body}${h}`;
 };
 const ICONS = {
+  headphones: `<path d="M44 108 V84 Q44 28 100 28 Q156 28 156 84 V108" fill="none" stroke="#333" stroke-width="10" stroke-linecap="round"/><path d="M58 40 Q100 14 142 40" fill="none" stroke="#D9363E" stroke-width="6" stroke-linecap="round"/><g fill="#D9363E" stroke="#8A2222" stroke-width="3"><rect x="26" y="88" width="34" height="52" rx="14"/><rect x="140" y="88" width="34" height="52" rx="14"/></g><g fill="#444"><rect x="54" y="94" width="10" height="40" rx="4"/><rect x="136" y="94" width="10" height="40" rx="4"/></g>`,
+  castle: `<rect x="0" y="140" width="200" height="20" fill="#9CCB7F"/><path d="M40 140 V70 H160 V140 Z" fill="#C9C3B8" stroke="#6E6658" stroke-width="3"/><path d="M40 70 V60 H52 V70 H64 V60 H76 V70 H88 V60 H100 V70 H112 V60 H124 V70 H136 V60 H148 V70 H160 V60" fill="none" stroke="#6E6658" stroke-width="3"/><g fill="#B7B0A3" stroke="#6E6658" stroke-width="3"><rect x="18" y="50" width="34" height="90"/><rect x="148" y="50" width="34" height="90"/></g><g fill="#3B6EA5" stroke="#23466F" stroke-width="2"><path d="M14 52 L35 18 L56 52 Z"/><path d="M144 52 L165 18 L186 52 Z"/></g><path d="M35 18 V6 L48 10 L35 14" fill="#D9363E" stroke="#8A2222" stroke-width="1.5"/><path d="M165 18 V6 L178 10 L165 14" fill="#D9363E" stroke="#8A2222" stroke-width="1.5"/><path d="M84 140 V108 Q100 90 116 108 V140 Z" fill="#7A5240" stroke="#4E3423" stroke-width="2"/><g fill="#2B2B2B"><rect x="30" y="74" width="10" height="16" rx="5"/><rect x="160" y="74" width="10" height="16" rx="5"/><rect x="62" y="86" width="10" height="16" rx="5"/><rect x="128" y="86" width="10" height="16" rx="5"/></g>`,
+  airplane: `<path d="M20 92 Q20 80 36 80 H150 Q178 80 190 92 Q178 104 150 104 H36 Q20 104 20 92 Z" fill="#F2F2F2" stroke="#6B7A8F" stroke-width="3"/><path d="M84 84 L118 30 H134 L116 84 Z M88 100 L122 140 H136 L118 100 Z" fill="#3B6EA5" stroke="#23466F" stroke-width="2"/><path d="M24 90 L14 58 H30 L46 82 Z" fill="#3B6EA5" stroke="#23466F" stroke-width="2"/><g fill="#9FD4F2"><circle cx="60" cy="90" r="4"/><circle cx="74" cy="90" r="4"/><circle cx="130" cy="90" r="4"/><circle cx="144" cy="90" r="4"/></g><path d="M166 86 Q178 86 184 92 H166 Z" fill="#23466F"/>`,
+  train: `<rect x="10" y="132" width="180" height="6" fill="#7A5240"/><path d="M14 142 H186" stroke="#555" stroke-width="3"/><path d="M24 126 V58 Q24 40 44 40 H150 Q178 40 184 70 L188 126 Z" fill="#2E6FB5" stroke="#1D4E85" stroke-width="3"/><g fill="#CFE6F7" stroke="#1D4E85" stroke-width="2"><rect x="36" y="54" width="28" height="26" rx="3"/><rect x="74" y="54" width="28" height="26" rx="3"/><rect x="112" y="54" width="28" height="26" rx="3"/><path d="M150 54 H168 Q176 58 178 80 H150 Z"/></g><rect x="24" y="96" width="164" height="8" fill="#F2C230"/><g fill="#333"><circle cx="50" cy="128" r="10"/><circle cx="86" cy="128" r="10"/><circle cx="130" cy="128" r="10"/><circle cx="166" cy="128" r="10"/></g><circle cx="178" cy="112" r="5" fill="#FFF6B0" stroke="#1D4E85"/>`,
+  sweater: `<path d="M70 26 Q100 40 130 26 L168 44 L188 104 L162 112 L148 76 L148 140 H52 L52 76 L38 112 L12 104 L32 44 Z" fill="#C0392B" stroke="#7E2318" stroke-width="3" stroke-linejoin="round"/><path d="M76 28 Q100 46 124 28" stroke="#7E2318" stroke-width="5" fill="none"/><path d="M52 128 H148 M18 98 L40 104 M182 98 L160 104" stroke="#7E2318" stroke-width="5"/><g fill="#F6E3C6"><path d="M70 84 l10 -10 l10 10 l-10 10 z"/><path d="M90 84 l10 -10 l10 10 l-10 10 z"/><path d="M110 84 l10 -10 l10 10 l-10 10 z"/></g>`,
+  turtle: `<ellipse cx="44" cy="110" rx="9" ry="12" fill="#7FB069"/><ellipse cx="146" cy="116" rx="10" ry="12" fill="#7FB069"/><ellipse cx="64" cy="118" rx="10" ry="12" fill="#7FB069"/><ellipse cx="126" cy="120" rx="10" ry="12" fill="#7FB069"/><path d="M150 92 Q176 82 184 92 Q188 106 170 108 Q158 108 150 102 Z" fill="#7FB069" stroke="#4E7A3E" stroke-width="2"/><circle cx="174" cy="94" r="3" fill="#222"/><path d="M28 108 L18 114 L30 112 Z" fill="#7FB069"/><path d="M30 108 Q34 52 96 48 Q158 52 160 108 Z" fill="#8B5E34" stroke="#5C3A1E" stroke-width="4"/><g fill="none" stroke="#5C3A1E" stroke-width="3"><path d="M80 60 L72 84 L96 100 L120 84 L112 60 Z"/><path d="M72 84 L40 92 M120 84 L152 92 M96 100 V108 M80 60 L64 66 M112 60 L128 66"/></g><path d="M28 108 H162" stroke="#5C3A1E" stroke-width="4"/>`,
+  house: `<rect x="0" y="136" width="200" height="24" fill="#9CCB7F"/><path d="M40 136 V76 H160 V136 Z" fill="#F6E3C6" stroke="#8A6236" stroke-width="3"/><path d="M28 80 L100 24 L172 80 Z" fill="#C0392B" stroke="#7E2318" stroke-width="3" stroke-linejoin="round"/><rect x="128" y="34" width="16" height="30" fill="#8A6236"/><rect x="88" y="98" width="26" height="38" fill="#8A6236"/><circle cx="108" cy="118" r="2.5" fill="#F2C230"/><g fill="#CFE6F7" stroke="#8A6236" stroke-width="2"><rect x="54" y="92" width="24" height="22"/><rect x="124" y="92" width="24" height="22"/></g><path d="M66 92 V114 M54 103 H78 M136 92 V114 M124 103 H148" stroke="#8A6236" stroke-width="2"/>`,
+  lake: `<rect width="200" height="160" fill="#DDF0FA"/><path d="M0 70 L40 30 L70 58 L100 22 L140 66 L170 40 L200 70 Z" fill="#9AA9B8"/><path d="M90 32 L100 22 L110 34 L104 32 L98 38 Z M34 36 L40 30 L46 38 Z" fill="#fff"/><path d="M0 70 H200 V160 H0 Z" fill="#7FB069"/><ellipse cx="100" cy="112" rx="88" ry="34" fill="#4F9BD9" stroke="#2F6FA8" stroke-width="3"/><path d="M50 106 q10 -6 20 0 M110 120 q10 -6 20 0 M80 128 q8 -5 16 0 M130 100 q8 -5 16 0" stroke="#CFE6F7" stroke-width="3" fill="none"/><g fill="#2F7D4F"><path d="M14 92 L24 66 L34 92 Z"/><path d="M168 90 L178 62 L188 90 Z"/></g>`,
   sheep: `<g fill="#fff" stroke="#9A9A9A" stroke-width="2.5"><circle cx="78" cy="78" r="20"/><circle cx="100" cy="70" r="22"/><circle cx="124" cy="72" r="21"/><circle cx="142" cy="88" r="18"/><circle cx="122" cy="100" r="20"/><circle cx="96" cy="102" r="21"/><circle cx="74" cy="96" r="16"/></g><ellipse cx="54" cy="80" rx="15" ry="19" fill="#2B2B2B"/><ellipse cx="40" cy="70" rx="10" ry="5" fill="#2B2B2B" transform="rotate(-25 40 70)"/><ellipse cx="66" cy="66" rx="10" ry="5" fill="#2B2B2B" transform="rotate(25 66 66)"/><circle cx="49" cy="78" r="3" fill="#fff"/><g stroke="#2B2B2B" stroke-width="7" stroke-linecap="round"><path d="M84 116 V142 M102 120 V146 M124 118 V144 M140 104 V138"/></g><path d="M158 84 q10 -4 8 8" stroke="#9A9A9A" stroke-width="3" fill="none"/><path d="M10 148 H190" stroke="#8CCB7E" stroke-width="6"/>`,
   ship: `<path d="M30 100 H170 L150 130 H50 Z" fill="#B23A3A"/><rect x="70" y="72" width="60" height="28" fill="#F2F2F2" stroke="#666"/><rect x="104" y="48" width="14" height="26" fill="#333"/><g fill="#BBB"><circle cx="114" cy="38" r="7"/><circle cx="124" cy="28" r="9"/></g><path d="M10 138 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#3B6EA5" stroke-width="4" fill="none"/><g fill="#9CC3E6"><circle cx="82" cy="86" r="5"/><circle cx="100" cy="86" r="5"/></g>`,
   cat: `<path d="M70 140 Q60 90 95 80 Q130 90 120 140 Z" fill="#E59A3A"/><circle cx="95" cy="62" r="24" fill="#E59A3A"/><path d="M75 48 L78 26 L92 42 Z M115 48 L112 26 L98 42 Z" fill="#E59A3A"/><path d="M120 130 Q160 120 150 85" stroke="#E59A3A" stroke-width="9" fill="none" stroke-linecap="round"/><g fill="#333"><circle cx="86" cy="60" r="3"/><circle cx="104" cy="60" r="3"/></g><path d="M95 68 l-4 4 h8 z" fill="#C55"/><g stroke="#333" stroke-width="1.5"><path d="M70 70h14M70 76h14M106 70h14M106 76h14"/></g>`,
@@ -669,26 +678,26 @@ const PIC2  = ["van","whale","vest","tree","thumb","fish","bird","boat","key","p
 const PIC2T = ["violin","window","wave","tooth","shirt","jar","bag","bee"];                                  // セット2の転移
 const SC1 = ["kitchen", "street"], SC2 = ["classroom", "beach"];
 /* 4条件の比較の19語（全17時点で同じ）。/f v b p r l m n/ を語頭に、強勢・母音も同じ語の中で測る（Journal of Phonetics 原稿の表と同じ）
-   日常語12（police・banana・refrigerator・toilet・suitcase・dentist・restaurant・Australia・mouse・nurse・hospital・sneaker）＋ fan・van・pen・ring・lamp・moon・nose（計19語） */
-const PROBE_COMMON = ["police","banana","refrigerator","toilet","suitcase","dentist","restaurant","australia","mouse","nurse","hospital","sneaker"];
+   日常語12（airplane・banana・refrigerator・headphones・suitcase・sweater・train・turtle・mouse・lake・house・castle）。2026-12 に絵にしにくい6語（police・dentist・restaurant・Australia・nurse・hospital）を物の語（airplane・sweater・train・turtle・lake・house）に、sneaker を castle、toilet を headphones に入れ替え＋ fan・van・pen・ring・lamp・moon・nose（計19語） */
+const PROBE_COMMON = ["airplane","banana","refrigerator","headphones","suitcase","sweater","train","turtle","mouse","lake","house","castle"];
 const PROBE_WORDS = [...PROBE_COMMON, "fan","van","pen","ring","lamp","moon","nose"];
 const PROBE1 = PROBE_WORDS, PROBE2 = PROBE_WORDS;
 /* 意味から言う2条件（語の形を見せない・聞かせない）：R = 英語の定義を聞いて言う、H = ヒンディー語を見て英語で言う。
    4つの区切り（Day 2・16・28・33）だけで、その日の最初（文字や音声を見聞きする前）に行う。
    定義はこの研究のために書いた。ヒンディー語訳は実施前に取りまとめ役が確認する（loan = 英語からの借用語） */
 const DEFS = {   // 短く、ゆっくり読める長さ（10語前後）
-  police: "They stop crime. You call them when something is stolen.",
+  airplane: "It flies in the sky and carries people to other countries.",
   banana: "A long yellow fruit. You peel it before you eat it.",
   refrigerator: "A cold machine in the kitchen. It keeps food fresh.",
-  toilet: "The bowl in the bathroom that you flush.",
+  headphones: "You wear them on your ears to listen to music.",
   suitcase: "A big bag for your clothes when you travel.",
-  dentist: "The doctor who looks after your teeth.",
-  restaurant: "A place where you pay to eat a meal.",
-  australia: "A big country in the south, with kangaroos.",
+  sweater: "Warm clothes made of wool. You wear it when it is cold.",
+  train: "It runs on rails and stops at stations.",
+  turtle: "A slow animal with a hard shell on its back.",
   mouse: "A very small grey animal with a long tail.",
-  nurse: "A person in a hospital who helps sick people.",
-  hospital: "A big building where doctors treat sick people.",
-  sneaker: "A soft sports shoe for running.",
+  lake: "A large area of water with land all around it.",
+  house: "A building where a family lives.",
+  castle: "A big old stone building where a king or queen lived.",
   fan: "A machine that turns round and keeps you cool.",
   van: "A vehicle bigger than a car, for carrying things.",
   pen: "You write with it, using ink.",
@@ -697,9 +706,9 @@ const DEFS = {   // 短く、ゆっくり読める長さ（10語前後）
   moon: "It shines in the sky at night.",
   nose: "You smell and breathe with it."
 };
-const HINDI_CUE = { police: ["पुलिस", "loan"], banana: ["केला"], refrigerator: ["फ्रिज", "loan"], toilet: ["शौचालय"], suitcase: ["अटैची"],
-  dentist: ["दाँतों का डॉक्टर"], restaurant: ["भोजनालय"], australia: ["ऑस्ट्रेलिया", "loan"], mouse: ["चूहा"], nurse: ["नर्स", "loan"],
-  hospital: ["अस्पताल"], sneaker: ["खेल के जूते"], fan: ["पंखा"], van: ["वैन", "loan"], pen: ["कलम"], ring: ["अंगूठी"], lamp: ["लैंप", "loan"], moon: ["चाँद"], nose: ["नाक"] };
+const HINDI_CUE = { airplane: ["हवाई जहाज़"], banana: ["केला"], refrigerator: ["फ्रिज", "loan"], headphones: ["हेडफ़ोन", "loan"], suitcase: ["अटैची"],
+  sweater: ["स्वेटर", "loan"], train: ["रेलगाड़ी"], turtle: ["कछुआ"], mouse: ["चूहा"], lake: ["झील"],
+  house: ["घर"], castle: ["किला"], fan: ["पंखा"], van: ["वैन", "loan"], pen: ["कलम"], ring: ["अंगूठी"], lamp: ["लैंप", "loan"], moon: ["चाँद"], nose: ["नाक"] };
 const MEANING_DAYS = [2, 16, 28, 35];   // セット1の前・セット2の前・最後・2027年度の第5回。その日の最初に行う
 const PIC1N = PIC1.filter(w => !PROBE_WORDS.includes(w)), PIC2N = PIC2.filter(w => !PROBE_WORDS.includes(w));          // テストの絵の命名（比較課題と重ならない絵）                                            // 絵の描写（転移は park と market）
 const picName  = (names, sfx, lbl) => names.map(n => ({ step: lbl, p: "G", id: `pic-${n}-${sfx}`, pic: n, word: "picture: " + n, target: "picture naming", vid: "", noAssess: true }));
@@ -918,7 +927,7 @@ const STAGE2_SETS = [
 ];
 const SET2_PREF = STAGE2_SETS.flatMap(S => S.pref);
 const UNIT_RULES = { 1: ["r"], 3: ["s", "sh", "l"], 4: ["w", "xw"], 6: ["j", "ct", "pf", "vc"] };   // silent L はユニット3へ（Day 21 の録音を120以下に）   // セット2のユニットの日に、つづりの規則の練習を足す（ユニット3〜6）
-/* f・v・b・p・r・l・n・m の聞き分け（27ペア＝54問）。比較課題の共通5語（police・banana・refrigerator・toilet・suitcase）に出る音。
+/* f・v・b・p・r・l・n・m の聞き分け（27ペア＝54問）。比較課題の共通語（airplane・banana・refrigerator・headphones・suitcase）に出る音。
    Day 12 と Day 25 で全54問（2時点の比較）、Day 22 と Day 28 で12問ずつ。答えは見せない */
 const FVB_SET = { pairs: {
   "f-v": [["fan","van"],["fine","vine"],["ferry","very"],["few","view"]],
@@ -1019,17 +1028,22 @@ for (let n = 1; n <= 3; n++) {
 const FY_PREF = () => [...PREF_ITEMS.filter((_, i) => i % 2 === 0), ...SET2_PREF.filter((_, i) => i % 3 === 0)];   // 聞き比べ24（PREF_ITEMS は後で定義するので関数にする）
 
 /* ===== 4条件の比較課題（プローブ）：同じ語を4つの手がかりで録音し、6時点でくり返す =====
-   文字あり／なし × 音声あり／なし の2×2：G = 絵のみ（文字なし・音声なし）→ A = 文字のみ → L = 音声のみ → B = 文字＋音声。
-   手がかりの少ない順に固定（多い手がかりが先に入ると、後の条件に持ち越すため）。id は <語>-pr<回>、条件はパターンの文字で区別 */
+   文字あり／なし × 音声あり／なし の2×2：G = 絵のみ（文字なし・音声なし）、A = 文字のみ、L = 音声のみ、B = 文字＋音声。
+   順番は回ごとに「文字から」と「絵から」を交互にする（下の probeList）。id は <語>-pr<回>、条件はパターンの文字で区別 */
 const PROBE_DAYS = { 1: PROBE1, 4: PROBE1, 7: PROBE1, 10: PROBE1, 11: PROBE1, 13: PROBE1, 15: PROBE2, 18: PROBE2, 21: PROBE2, 24: PROBE2, 26: PROBE2, 27: PROBE2 };
-const probeList = (words, day) => { const lbl = `Day ${day} · 4-way comparison`, sfx = "pr" + day;   // day が "y1" などのときは 2027年度
-  return [
-    ...words.map(w => ({ step: lbl, p: "G", id: `${w}-${sfx}`, pic: w, word: "picture: " + w, target: "4-way · picture only", vid: "", noAssess: true, probe: "picture" })),
-    ...words.map(w => ({ step: lbl, p: "A", id: `${w}-${sfx}`, word: w, display: w === "australia" ? "Australia" : undefined, target: "4-way · text only", vid: "", probe: "text" })),
-    ...words.map(w => ({ step: lbl, p: "L", id: `${w}-${sfx}`, audio: w, word: w, target: "4-way · audio only", vid: "", probe: "audio" })),
-    ...words.map(w => ({ step: lbl, p: "B", id: `${w}-${sfx}`, word: w, display: w === "australia" ? "Australia" : undefined, target: "4-way · text + audio", vid: "", probe: "text+audio" }))
-  ]; };
-for (const [d, w] of Object.entries(PROBE_DAYS)) STEP_LISTS["pr" + d] = probeList(w, Number(d));
+/* 順番は2種類を交互に（2026-12）：
+   "text"    = 文字 → 音声 → 文字＋音声 → 絵（Day 1 などの奇数回。最初の回は文字から始める）
+   "picture" = 絵 → 文字 → 音声 → 文字＋音声（偶数回。絵の録音が文字の影響を受けない回）
+   どちらの順だったかは各録音のメタ情報 probe_order に残る */
+const probeList = (words, day, order = "picture") => { const lbl = `Day ${day} · 4-way comparison`, sfx = "pr" + day;   // day が "y1" などのときは 2027年度
+  const G = words.map(w => ({ step: lbl, p: "G", id: `${w}-${sfx}`, pic: w, word: "picture: " + w, target: "4-way · picture only", vid: "", noAssess: true, probe: "picture", probeOrder: order }));
+  const A = words.map(w => ({ step: lbl, p: "A", id: `${w}-${sfx}`, word: w, target: "4-way · text only", vid: "", probe: "text", probeOrder: order }));
+  const L = words.map(w => ({ step: lbl, p: "L", id: `${w}-${sfx}`, audio: w, word: w, target: "4-way · audio only", vid: "", probe: "audio", probeOrder: order }));
+  const B = words.map(w => ({ step: lbl, p: "B", id: `${w}-${sfx}`, word: w, target: "4-way · text + audio", vid: "", probe: "text+audio", probeOrder: order }));
+  return order === "text" ? [...A, ...L, ...B, ...G] : [...G, ...A, ...L, ...B]; };
+const PROBE_ORDER = {};
+Object.keys(PROBE_DAYS).map(Number).sort((a, b) => a - b).forEach((d, i) => { PROBE_ORDER[d] = i % 2 === 0 ? "text" : "picture"; });
+for (const [d, w] of Object.entries(PROBE_DAYS)) STEP_LISTS["pr" + d] = probeList(w, Number(d), PROBE_ORDER[d]);
 const meaningList = day => { const lbl = `Day ${day} · Say it from the meaning`, sfx = "mn" + day;
   return [
     ...PROBE_WORDS.map(w => ({ step: lbl, p: "R", id: `${w}-${sfx}`, audio: "def-" + w, speakText: DEFS[w], word: w, target: "meaning · English definition (audio)", vid: "", probe: "definition" })),
@@ -1037,7 +1051,7 @@ const meaningList = day => { const lbl = `Day ${day} · Say it from the meaning`
   ]; };
 for (const d of MEANING_DAYS) STEP_LISTS["mn" + d] = meaningList(d);
 const PROBE_FY = PROBE_WORDS;   // 2027年度も同じ19語
-for (const n of [1, 3, 5, 7]) STEP_LISTS["pry" + n] = probeList(PROBE_FY, "y" + n).map(t => ({ ...t, step: `Advanced · Day ${n} · 4-way comparison` }));
+for (const [k, n] of [1, 3, 5, 7].entries()) STEP_LISTS["pry" + n] = probeList(PROBE_FY, "y" + n, k % 2 === 0 ? "text" : "picture").map(t => ({ ...t, step: `Advanced · Day ${n} · 4-way comparison` }));
 /* プローブのある練習日（Day 4・7・10）は練習の録音を60→40にして60分に収める */
 for (const n of [1, 4, 7]) STEP_LISTS["t" + n] = STEP_LISTS["t" + n].filter((_, i) => i % 2 === 0);   // 60→30
 STEP_LISTS.t7.push(...ruleItems(["fc"], "t7", "Day 10 · Practice 7"));   // 語尾の子音（Day 10）
@@ -1557,14 +1571,46 @@ function renderTrial(){
   } else if (t.p === "C" || t.p === "D" || t.p === "E") {
     stim.append(buildPrime(t));
   }
-  const exb = exampleBox(t); if (exb) stim.append(exb);
+  const pr = t.p === "G" ? practicePanel(t) : null;
+  const exb = pr ? null : exampleBox(t); if (exb) stim.append(exb);
   const rb = ruleBox(t); if (rb) stim.append(rb);
   if (t.p === "G") {
     const d = document.createElement("div"); d.className = "pic" + (t.scene ? " scene" : "");
     d.innerHTML = t.scene ? sceneSVG(t.scene) : picSVG(t.pic);
     stim.append(d);
-    if (t.scene) prepCountdown();
+    if (pr) { d.hidden = true; stim.insertBefore(pr, d); $("recBtn").disabled = true; $("instruction").textContent = "Practice first · まず練習";
+      pr.querySelector(".prGo").onclick = () => { practiced.add(pkey(t)); renderTrial(); }; }
+    else if (t.scene) prepCountdown();
   }
+}
+/* 絵の課題の最初に「練習」：見本の絵と答えを見せてから本番へ（保存しない・本番の語は使わない）。
+   4条件比較の順番（絵→文字→音声→文字＋音声）は変えない */
+const practiced = new Set();
+const pkey = t => { const f = TR.find(x => x.p === "G" && !!x.scene === !!t.scene); return (t.scene ? "scene|" : "G|") + (f ? f.id : ""); };
+function practicePanel(t){
+  if (practiced.has(pkey(t))) return null;
+  const firstIdx = TR.findIndex(x => x.p === "G" && !!x.scene === !!t.scene);
+  const d0 = doneSet(speaker);
+  const fresh = TR.filter(x => x.p === "G" && !!x.scene === !!t.scene).every(x => !d0.has(fileName(speaker, x)));
+  if (idx !== firstIdx || !fresh) return null;
+  const box = document.createElement("div"); box.className = "practice";
+  const h = document.createElement("h3"); h.textContent = t.scene ? "Practice · 練習：picture description" : "Practice · 練習：picture naming"; box.appendChild(h);
+  const p1 = document.createElement("p");
+  p1.textContent = t.scene
+    ? "Next you will see a picture. You have 30 seconds to plan, then talk about it for up to 45 seconds. 次は絵を見て、30秒考えてから、最大45秒で説明します。"
+    : "Next you will see pictures with no words. Say the English word for each picture. One or two words is enough. 次は文字のない絵が出ます。絵が何かを英語で言ってください（1〜2語でOK）。";
+  box.appendChild(p1);
+  if (!t.scene) { const pc = document.createElement("div"); pc.className = "pic small"; pc.innerHTML = picSVG("apple"); box.appendChild(pc); }
+  const ans = document.createElement("p"); ans.className = "prAns"; ans.hidden = true;
+  ans.textContent = t.scene ? EXAMPLES.scene.text : "Answer · 答え：“apple”";
+  const show1 = document.createElement("button"); show1.type = "button"; show1.className = "small";
+  show1.textContent = t.scene ? "Show an example answer · 答え方の例" : "What do I say? · 答えを見る";
+  show1.onclick = () => { ans.hidden = false; speak(t.scene ? EXAMPLES.scene.say : "apple", CONFIG.VOICE_LANG); };
+  box.append(show1, ans);
+  const p2 = document.createElement("p"); p2.className = "note";
+  p2.textContent = "This practice is not recorded. 練習は録音しません。"; box.appendChild(p2);
+  const go = document.createElement("button"); go.type = "button"; go.className = "prGo"; go.textContent = "Start · はじめる →"; box.appendChild(go);
+  return box;
 }
 
 /* ===== 録音（ノイズ除去なし・WAV） ===== */
@@ -1816,7 +1862,7 @@ $("nextBtn").onclick = async () => {
       const meta = { file: name + ".wav", speaker: speaker.code, exp: speaker.exp, step: t.step, pattern: t.p, word: t.word, target: t.target,
         order: idx + 1, prime_plays: prime.plays, listens: prime.listens, ms_prime_to_record: lastResult.msPrimeToRec,
         dur_ms: lastResult.durMs, voiced_ms: lastResult.voicedMs, vowel_est_ms: lastResult.vowelMs,
-        quality: lastResult.score, pron: lastResult.pron ?? null, heard: lastResult.heard ?? null, at: new Date().toISOString() };
+        quality: lastResult.score, pron: lastResult.pron ?? null, probe_order: t.probeOrder ?? null, heard: lastResult.heard ?? null, at: new Date().toISOString() };
       saveJson(`${speaker.exp}M-${name.split("-").slice(1).join("-")}-${t.p.toLowerCase()}`, meta).catch(() => {});
     }
   }

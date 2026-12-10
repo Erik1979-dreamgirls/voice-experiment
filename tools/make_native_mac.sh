@@ -378,6 +378,16 @@ make "$GB_VOICE" "$GB_DIR/def-moon.wav" "It shines in the sky at night."
 make "$GB_VOICE" "$GB_DIR/def-nose.wav" "You smell and breathe with it."
 # 比較課題の日常語（追加分）
 for w in dentist restaurant australia mouse nurse hospital sneaker; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
+# 2026-12：絵にしにくい6語を入れ替えた語（airplane・sweater・train・turtle・lake・house）と sneaker の代わりの castle、toilet の代わりの headphones
+for w in airplane sweater train turtle lake house castle headphones; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
+make "$GB_VOICE" "$GB_DIR/def-airplane.wav" "It flies in the sky and carries people to other countries."
+make "$GB_VOICE" "$GB_DIR/def-sweater.wav" "Warm clothes made of wool. You wear it when it is cold."
+make "$GB_VOICE" "$GB_DIR/def-train.wav" "It runs on rails and stops at stations."
+make "$GB_VOICE" "$GB_DIR/def-turtle.wav" "A slow animal with a hard shell on its back."
+make "$GB_VOICE" "$GB_DIR/def-lake.wav" "A large area of water with land all around it."
+make "$GB_VOICE" "$GB_DIR/def-house.wav" "A building where a family lives."
+make "$GB_VOICE" "$GB_DIR/def-headphones.wav" "You wear them on your ears to listen to music."
+make "$GB_VOICE" "$GB_DIR/def-castle.wav" "A big old stone building where a king or queen lived."
 # カタカナの外来語（日本語の声）
 make "Kyoko" "$GB_DIR/karaoke-ja.wav" "カラオケ"
 make "Kyoko" "$GB_DIR/burokkorii-ja.wav" "ブロッコリー"

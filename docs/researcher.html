@@ -65,8 +65,11 @@ audio{width:100%;margin-top:8px}
       <div class="row">
         <div><label for="speaker">参加者</label>
           <select id="speaker">
-            <option>S1</option><option>S2</option><option>S3</option><option>S4</option>
-            <option>S5</option><option>S6</option><option>N1</option>
+            <optgroup label="英語版">
+              <option>S1</option><option>S2</option><option>S3</option><option>S4</option>
+              <option>S5</option><option>S6</option><option>N1</option>
+            </optgroup>
+            <optgroup label="日本語版" id="jaGroup"></optgroup>
           </select></div>
         <div><label for="folder">種類</label>
           <select id="folder">
@@ -76,7 +79,7 @@ audio{width:100%;margin-top:8px}
             <option value="meta">録音ごとの記録（meta）</option>
             <option value="scores">発音の点数（scores）</option>
           </select></div>
-        <div style="flex:1;min-width:180px"><label for="filter">名前でしぼる（例：police、pr1、-tr1）</label>
+        <div style="flex:1;min-width:180px"><label for="filter">名前でしぼる（例：airplane、pr1、-tr1）</label>
           <input id="filter" type="search" placeholder="単語・時点など"></div>
         <div><label for="sort">並べ方</label>
           <select id="sort"><option value="name">名前順</option><option value="new">新しい順</option><option value="old">古い順</option></select></div>
@@ -226,6 +229,9 @@ async function viewJson(it) {
 }
 
 ["S1","S2","S3","S4","S5","S6","N1"].forEach(c => { const a = document.createElement("a"); a.className = "chip"; a.style.textDecoration = "none"; a.textContent = c + " の画面"; a.href = `./?s=${c}&test=1&demo=1`; a.target = "_blank"; a.rel = "noopener"; $("previewLinks").append(a); });
+/* 日本語版の番号：J1〜J20 と日本語の見本 JN（人数が増えたら 20 を変える） */
+for (let i = 1; i <= 20; i++) { const o = document.createElement("option"); o.textContent = "J" + i; $("jaGroup").append(o); }
+{ const o = document.createElement("option"); o.textContent = "JN"; $("jaGroup").append(o); }
 $("loadBtn").onclick = load;
 $("speaker").onchange = load;
 $("folder").onchange = load;
