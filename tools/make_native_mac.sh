@@ -401,6 +401,11 @@ make "$GB_VOICE" "$GB_DIR/do-you-like-the-sea-or-the-mountains-.wav" "Do you lik
 make "$GB_VOICE" "$GB_DIR/do-you-like-swimming-or-running-.wav" "Do you like swimming or running?"
 make "$GB_VOICE" "$GB_DIR/do-you-like-apples-or-oranges-.wav" "Do you like apples or oranges?"
 make "$GB_VOICE" "$GB_DIR/do-you-like-sweet-food-or-spicy-food-.wav" "Do you like sweet food or spicy food?"
+# 2026-12：Lesson 2 の文（文の中で言い分ける）。ファイル名はサイトの slug と同じ
+make "$GB_VOICE" "$GB_DIR/is-this-a-sheep-or-a-ship-.wav" "Is this a sheep or a ship?"
+make "$GB_VOICE" "$GB_DIR/please-take-a-seat-don-t-sit-on-the-desk-.wav" "Please take a seat. Don't sit on the desk."
+make "$GB_VOICE" "$GB_DIR/the-little-chick-has-a-pink-cheek-.wav" "The little chick has a pink cheek."
+for w in cheek chick; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
 # 2026-12：音節の講座（Syllables 1〜3）と練習の語。すでにある語は作り直さない
 for w in desk milk school street station picture banana photograph tomato education information competition university television spring strong splash scream stamp texts asked months desks twelfth about today sports instruction chocolate every different family interesting vegetable comfortable camera button little garden bottle listen often; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
 # カタカナの外来語（日本語の声）
