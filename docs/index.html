@@ -711,7 +711,7 @@ const DEFS = {   // 短く、ゆっくり読める長さ（10語前後）
 const HINDI_CUE = { airplane: ["हवाई जहाज़"], banana: ["केला"], refrigerator: ["फ्रिज", "loan"], headphones: ["हेडफ़ोन", "loan"], suitcase: ["अटैची"],
   sweater: ["स्वेटर", "loan"], train: ["रेलगाड़ी"], turtle: ["कछुआ"], mouse: ["चूहा"], lake: ["झील"],
   house: ["घर"], castle: ["किला"], fan: ["पंखा"], van: ["वैन", "loan"], pen: ["कलम"], ring: ["अंगूठी"], lamp: ["लैंप", "loan"], moon: ["चाँद"], nose: ["नाक"] };
-const MEANING_DAYS = [2, 16, 28, 35];   // セット1の前・セット2の前・最後・2027年度の第5回。その日の最初に行う
+const MEANING_DAYS = [];   // 2026-12-11：「意味から言う」（英語の説明・ヒンディー語から英単語を言う）はやめた。もとは [2, 16, 28, 35]   // セット1の前・セット2の前・最後・2027年度の第5回。その日の最初に行う
 const PIC1N = PIC1.filter(w => !PROBE_WORDS.includes(w)), PIC2N = PIC2.filter(w => !PROBE_WORDS.includes(w));          // テストの絵の命名（比較課題と重ならない絵）                                            // 絵の描写（転移は park と market）
 const picName  = (names, sfx, lbl) => names.map(n => ({ step: lbl, p: "G", id: `pic-${n}-${sfx}`, pic: n, word: "picture: " + n, target: "picture naming", vid: "", noAssess: true }));
 /* 2026-12：絵の描写（30秒考えて45秒話す）は難しいので、「2つから選んで答える」に替えた。
