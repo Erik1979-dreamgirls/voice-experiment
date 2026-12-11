@@ -280,3 +280,7 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 - 語の左か右が大文字（例：`SHEEP · ship` ／ `sheep · SHIP`、`REcord` ／ `reCORD`）。大文字の部分を長く・高く・強く言う。
 - /iː/–/ɪ/ の対 8（Lesson 2）＋強勢で品詞が変わる語 8。ファイル名 `record-l-st2` ／ `record-r-st2`。スコアは出さない（`noAssess`）。
 - 前後に少し足した（全27問）：口の動きを見てまねる 4（パターン C、講座と同じ口の形、`sheep-mouth-st2` など）→ 絵を見て言う 4（sheep・ship・cheek・chick）→ 左か右を強く 16 → 文の中で言い分ける 3（パターン S）。
+
+## 「意味から言う」をやめた（2026-12-11）
+
+- 英語の説明・ヒンディー語を聞いて英単語を言う課題（`mn2`・`mn16`・`mn28`・`mn35`、新しい Day 2・12・20・26）を外した（`MEANING_DAYS = []`）。
