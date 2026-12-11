@@ -712,7 +712,19 @@ const HINDI_CUE = { airplane: ["हवाई जहाज़"], banana: ["के
 const MEANING_DAYS = [2, 16, 28, 35];   // セット1の前・セット2の前・最後・2027年度の第5回。その日の最初に行う
 const PIC1N = PIC1.filter(w => !PROBE_WORDS.includes(w)), PIC2N = PIC2.filter(w => !PROBE_WORDS.includes(w));          // テストの絵の命名（比較課題と重ならない絵）                                            // 絵の描写（転移は park と market）
 const picName  = (names, sfx, lbl) => names.map(n => ({ step: lbl, p: "G", id: `pic-${n}-${sfx}`, pic: n, word: "picture: " + n, target: "picture naming", vid: "", noAssess: true }));
-const picScene = (names, sfx, lbl) => names.map(n => ({ step: lbl, p: "G", id: `scene-${n}-${sfx}`, scene: n, word: "picture: " + n, target: "picture description", vid: "", noAssess: true }));
+/* 2026-12：絵の描写（30秒考えて45秒話す）は難しいので、「2つから選んで答える」に替えた。
+   質問を聞いて（文字も出る）、1文で答える。選んだ語を長く強く言う（I like COFFEE.）＝対比の強勢。理由は言えたら言う。
+   比較課題の語（banana・pen・train など）は使わない。呼び出し側はそのまま（場面の名前ごとに2問） */
+const CHOICE_Q = {
+  kitchen:   [["tea", "coffee", "Do you like tea or coffee?"], ["rice", "bread", "Do you eat rice or bread for breakfast?"]],
+  street:    [["bus", "walk", "Do you go to school by bus, or do you walk?"], ["cars", "bicycles", "Do you like cars or bicycles?"]],
+  park:      [["dogs", "cats", "Do you like dogs or cats?"], ["summer", "winter", "Do you like summer or winter?"]],
+  classroom: [["English", "maths", "Do you like English or maths?"], ["morning", "evening", "Do you study in the morning or in the evening?"]],
+  beach:     [["sea", "mountains", "Do you like the sea or the mountains?"], ["swimming", "running", "Do you like swimming or running?"]],
+  market:    [["apples", "oranges", "Do you like apples or oranges?"], ["sweet", "spicy", "Do you like sweet food or spicy food?"]]
+};
+const picScene = (names, sfx, lbl) => names.flatMap(n => (CHOICE_Q[n] || CHOICE_Q.kitchen).map(([a, b, q], k) => ({
+  step: lbl, p: "B", id: `choice-${n}${k + 1}-${sfx}`, word: q, choice: [a, b], choiceScene: n, target: "choice question · answer with contrastive stress", vid: "", noAssess: true })));
 /* ===== 意味のあるまとまり：句動詞とコロケーション =====
    句動詞は副詞の小辞に強勢（pick UP、turn OFF）、つながって聞こえる（pick_it_up）。16はテストと練習で使い、8は練習しない転移用 */
 const MW_TEST = [
@@ -961,7 +973,7 @@ STEP_LISTS.rv2 = [
   ...STAGE2_SETS.flatMap(S => S.sentences.map(([id, text]) => ({ step: "Day 23 · Review", p: "S", id: id + "-rv", word: text, target: "review · " + S.title, vid: "" }))),
   ...picName(PIC2, "rv", "Day 23 · Review")
 ];
-STEP_LISTS.post2 = set2Test("post2", "Day 24 · Set 2 post-test").filter(t => !t.scene);
+STEP_LISTS.post2 = set2Test("post2", "Day 24 · Set 2 post-test").filter(t => !t.scene && !t.choice);
 STEP_LISTS.post2_b = picScene(SC2, "post2", "Day 25 · Set 2 post-test part 2");
 const TR2_WORDS = [["valley","/v/"],["wallet","/w/"],["oven","/v/"],["weekend","/w/"],["method","/θ/"],["thirsty","/θ/"],["although","/ð/"],["feather","/ð/"],
   ["shampoo","/ʃ/"],["treasure","/ʒ/"],["casual","/ʒ/"],["jungle","/dʒ/"],["pocket","aspirated /p/"],["turkey","aspirated /t/"],["cookie","aspirated /k/"],["table","aspirated /t/"],
@@ -969,7 +981,7 @@ const TR2_WORDS = [["valley","/v/"],["wallet","/w/"],["oven","/v/"],["weekend","
 const TR2_SENT = [["y01","We went to the valley at the weekend."],["y02","I think both of them are thirsty."],["y03","She found the treasure by the shore."],["y04","Put the cookies on the table, please."],["y05","The nurse said the room was warm."],
   ["y06","Would you like to volunteer?"],["y07","They were there with their father."],["y08","Take a seat and wait a minute."],["y09","Is this your wallet or mine?"],["y10","What a lovely day for a walk!"]];
 STEP_LISTS.tr2 = transferList(TR2_WORDS, TR2_SENT, PIC2T, "market", "tr2", "Day 25 · Set 2 transfer test");
-STEP_LISTS.r2 = set2Test("r2", "Day 26 · Set 2 retention test").filter(t => !t.scene && !/^passage B/.test(t.target));
+STEP_LISTS.r2 = set2Test("r2", "Day 26 · Set 2 retention test").filter(t => !t.scene && !t.choice && !/^passage B/.test(t.target));
 STEP_LISTS.fin = [
   ...TEST_WORDS.map(([w, target]) => ({ step: "Day 27 · Final test", p: "A", id: idOf(w) + "-fin", word: w, target: "set 1 · " + target, vid: "" })),
   ...SENTENCES.slice(0, 8).map(([id, text, target]) => ({ step: "Day 27 · Final test", p: "S", id: id + "-fin", word: text, target: "set 1 · " + target, vid: "" })),
@@ -996,7 +1008,7 @@ STEP_LISTS.p2l = [...STEP_LISTS.p2.filter(isPassB), ...STAGE2_SETS.flatMap(S => 
 STEP_LISTS.p2 = STEP_LISTS.p2.filter(t => !isPassB(t));
 STEP_LISTS.post2_b = [...STEP_LISTS.post2.filter(isPassB), ...STEP_LISTS.post2_b];
 STEP_LISTS.post2 = STEP_LISTS.post2.filter(t => !isPassB(t));
-STEP_LISTS.fin = STEP_LISTS.fin.filter(t => !PIC2N.includes(t.pic) && t.scene !== "classroom" && !t.into);   // セット2の絵は Day 28、会話は Day 12 で
+STEP_LISTS.fin = STEP_LISTS.fin.filter(t => !PIC2N.includes(t.pic) && t.scene !== "classroom" && t.choiceScene !== "classroom" && !t.into);   // セット2の絵は Day 28、会話は Day 12 で
 
 /* ===== 2027年度の追跡（5回、約2か月おき、1回60分）：第1段階と同じ物差しで長期の変化を測る =====
    各回：4条件の比較11語×4（共通5語＋セット1・2から3語ずつ）→ 長期テスト（語36・文8・文章・絵の描写1）→ f/v/b/p/r/l/n/m の聞き分け54 → 聞き比べ24。第5回の最後にアンケート */
@@ -1538,6 +1550,7 @@ $("toScores").onclick = () => { if (!recording) renderScores(); };
 const EXAMPLES = {
   R: { say: "A farm animal that gives us milk.", text: "You hear: “A farm animal that gives us milk.” → You say: “cow”." },
   H: { text: "You see: कुत्ता → You say: “dog”.   You see: पानी → You say: “water”." },
+  choice: { say: "Do you like tea or coffee? I like COFFEE. Because it wakes me up.", text: "You hear: “Do you like tea or coffee?” → You say: “I like COFFEE.” Make COFFEE long and strong. You can add why: “Because it wakes me up.” · 選んだ語（COFFEE）を長く強く言います。" },
   G: { pic: "apple", text: "You see this picture → You say: “apple”. One or two words is enough." },
   scene: { say: "This is a bus stop. Three people are waiting for the bus. An old man is sitting on a bench. A girl is reading a book, and a woman is looking at her phone. It is raining, so they have umbrellas.",
     text: "Example (a bus stop, no picture): “This is a bus stop. Three people are waiting for the bus. An old man is sitting on a bench. A girl is reading a book, and a woman is looking at her phone. It is raining, so they have umbrellas.” Say where it is, who is there and what they are doing." }
@@ -1554,9 +1567,10 @@ function exampleBox(t){
   if (t.pseudo) { const first = TR.findIndex(x => x.pseudo) === idx; const d = document.createElement("details"); d.className = "example"; d.open = first;
     const sm = document.createElement("summary"); sm.textContent = "Made-up words · 作り語"; d.appendChild(sm);
     const p = document.createElement("p"); p.textContent = "These are not real English words. There is no right model to copy. Read each one the way you think an English speaker would say it. 実在しない語です。英語の話し手ならどう読むかを考えて読んでください。"; d.appendChild(p); return d; }
-  const k = t.scene ? "scene" : t.p === "G" ? "G" : t.p;
+  const kind = x => x.choice ? "choice" : x.scene ? "scene" : x.p === "G" ? "G" : x.p;
+  const k = kind(t);
   const ex = EXAMPLES[k]; if (!ex) return null;
-  const first = TR.findIndex(x => (x.scene ? "scene" : x.p === "G" ? "G" : x.p) === k) === idx;
+  const first = TR.findIndex(x => kind(x) === k) === idx;
   const d = document.createElement("details"); d.className = "example"; d.open = first;
   const sm = document.createElement("summary"); sm.textContent = "Example · 例"; d.appendChild(sm);
   if (ex.pic) { const pc = document.createElement("div"); pc.className = "pic small"; pc.innerHTML = picSVG(ex.pic); d.appendChild(pc); }
@@ -1619,14 +1633,15 @@ function renderTrial(){
   $("patternBadge").textContent = `${t.step ? (typeof t.step === "number" ? "STEP " + t.step : t.step) + " · " : ""}${PP.name} · ${PP.ja}`;
   const hide = t.p === "L" || t.p === "G" || t.p === "R" || t.p === "H";
   $("fileName").textContent = hide ? `Item ${idx + 1}` : fileName(speaker, t) + ".wav";
-  $("instruction").textContent = t.scene ? "Look at the picture. You have 30 seconds to plan. Then press Record and describe it for up to 45 seconds: the place, the people and what they are doing."
+  $("instruction").textContent = t.choice ? "Listen to the question and choose one. Answer in one sentence, and make the word you choose long and strong. If you can, add why. 質問を聞いて、どちらかを選んで1文で答えてください。選んだ語を長く強く言います。言えたら理由も。"
+    : t.scene ? "Look at the picture. You have 30 seconds to plan. Then press Record and describe it for up to 45 seconds: the place, the people and what they are doing."
     : t.free ? PATTERNS.F.say : t.long ? "Read the whole passage aloud at a natural speed. Press Stop when you finish." : P.say;
   const txt = t.p === "H" ? t.hindi : hide ? (t.p === "G" ? "" : "?") : (t.display || t.word);
   $("word").hidden = t.p === "G";
   $("word").className = "word" + (txt.length > 90 ? " long" : txt.length > 24 ? " mid" : "");
   $("word").textContent = txt;
   $("word").setAttribute("aria-label", t.p === "H" ? t.hindi : hide ? "Hidden word" : (t.display || t.word));
-  $("cluster").textContent = t.p === "R" ? "Meaning · English description" : t.p === "H" ? "Meaning · Hindi → English" : t.p === "G" ? (t.scene ? "Picture description · 絵の描写" : "Picture naming · 絵の命名") : hide ? (t.accent ? (t.accent === "US" ? "Copy this speaker exactly (American model)" : "Copy this speaker exactly (British model)") : "Listen and repeat") : t.target;
+  $("cluster").textContent = t.choice ? `Choose and answer · 選んで答える  e.g. “I like ${t.choice[1].toUpperCase()}.”` : t.p === "R" ? "Meaning · English description" : t.p === "H" ? "Meaning · Hindi → English" : t.p === "G" ? (t.scene ? "Picture description · 絵の描写" : "Picture naming · 絵の命名") : hide ? (t.accent ? (t.accent === "US" ? "Copy this speaker exactly (American model)" : "Copy this speaker exactly (British model)") : "Listen and repeat") : t.target;
   $("heardBox").hidden = true; heardChoice = null;
   prime = { plays: 0, listens: 0, lastAt: 0, recStartAt: 0 };
   $("prevBtn").disabled = idx === 0;
@@ -1636,7 +1651,7 @@ function renderTrial(){
   const stim = $("stim"); stim.textContent = "";
   if (t.p === "B") {
     const n = document.createElement("p"); n.className = "note";
-    n.textContent = "Press ♪ Listen, then press Record and say the word.";
+    n.textContent = t.choice ? "Press ♪ Listen to hear the question, then press Record and answer." : "Press ♪ Listen, then press Record and say the word.";
     stim.append(n);
   } else if (t.p === "L" || t.p === "R") {
     const n = document.createElement("p"); n.className = "note";
@@ -1887,7 +1902,7 @@ $("recBtn").onclick = async () => {
     try { await startRec(); } catch (e) { $("status").textContent = "Microphone not available. Allow microphone access and try again."; return; }
     recording = true; $("recBtn").innerHTML = '<span class="recdot"></span> Stop';
     const tt = TR[idx], t0 = Date.now();
-    const msg = tt.scene ? "Recording… describe the picture (up to 45 s)" : tt.pic ? "Recording… say what it is" : tt.free ? "Recording… talk for 1–2 minutes" : tt.long ? "Recording… read the passage" : tt.p === "S" ? "Recording… read the sentence" : "Recording… say the word";
+    const msg = tt.choice ? "Recording… answer the question" : tt.scene ? "Recording… describe the picture (up to 45 s)" : tt.pic ? "Recording… say what it is" : tt.free ? "Recording… talk for 1–2 minutes" : tt.long ? "Recording… read the passage" : tt.p === "S" ? "Recording… read the sentence" : "Recording… say the word";
     $("status").textContent = msg + "."; $("nextBtn").disabled = true;
     clearInterval(recTimer);
     if (tt.free || tt.long || tt.scene) recTimer = setInterval(() => { if (!recording) { clearInterval(recTimer); return; }

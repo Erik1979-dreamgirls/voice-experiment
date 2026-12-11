@@ -54,7 +54,7 @@ for w in "${ENGLISH[@]}"; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
 PHRASES=("must have bought" "must have been" "should have gone" "could have been" "might have seen" "would have done" \
   "will go" "won't go" "may come" "may not come" "can't come" "mustn't run" \
   "last night" "next day" "ten boys" "an apple")
-for p in "${PHRASES[@]}"; do make "$GB_VOICE" "$GB_DIR/$(slug "$p").wav" "$p"; done
+for p in "${PHRASES[@]}"; do make "$GB_VOICE" "$GB_DIR/-p.wav" "$p"; done
 
 make "$GB_VOICE" "$GB_DIR/s01.wav" "She must have bought a new car."
 make "$GB_VOICE" "$GB_DIR/s02.wav" "You should have gone to the station."
@@ -388,6 +388,19 @@ make "$GB_VOICE" "$GB_DIR/def-lake.wav" "A large area of water with land all aro
 make "$GB_VOICE" "$GB_DIR/def-house.wav" "A building where a family lives."
 make "$GB_VOICE" "$GB_DIR/def-headphones.wav" "You wear them on your ears to listen to music."
 make "$GB_VOICE" "$GB_DIR/def-castle.wav" "A big old stone building where a king or queen lived."
+# 2026-12：絵の描写の代わりの「2つから選んで答える」の質問（ファイル名はサイトの slug と同じ）
+make "$GB_VOICE" "$GB_DIR/do-you-like-tea-or-coffee-.wav" "Do you like tea or coffee?"
+make "$GB_VOICE" "$GB_DIR/do-you-eat-rice-or-bread-for-breakfast-.wav" "Do you eat rice or bread for breakfast?"
+make "$GB_VOICE" "$GB_DIR/do-you-go-to-school-by-bus-or-do-you-walk-.wav" "Do you go to school by bus, or do you walk?"
+make "$GB_VOICE" "$GB_DIR/do-you-like-cars-or-bicycles-.wav" "Do you like cars or bicycles?"
+make "$GB_VOICE" "$GB_DIR/do-you-like-dogs-or-cats-.wav" "Do you like dogs or cats?"
+make "$GB_VOICE" "$GB_DIR/do-you-like-summer-or-winter-.wav" "Do you like summer or winter?"
+make "$GB_VOICE" "$GB_DIR/do-you-like-english-or-maths-.wav" "Do you like English or maths?"
+make "$GB_VOICE" "$GB_DIR/do-you-study-in-the-morning-or-in-the-evening-.wav" "Do you study in the morning or in the evening?"
+make "$GB_VOICE" "$GB_DIR/do-you-like-the-sea-or-the-mountains-.wav" "Do you like the sea or the mountains?"
+make "$GB_VOICE" "$GB_DIR/do-you-like-swimming-or-running-.wav" "Do you like swimming or running?"
+make "$GB_VOICE" "$GB_DIR/do-you-like-apples-or-oranges-.wav" "Do you like apples or oranges?"
+make "$GB_VOICE" "$GB_DIR/do-you-like-sweet-food-or-spicy-food-.wav" "Do you like sweet food or spicy food?"
 # 2026-12：音節の講座（Syllables 1〜3）と練習の語。すでにある語は作り直さない
 for w in desk milk school street station picture banana photograph tomato education information competition university television spring strong splash scream stamp texts asked months desks twelfth about today sports instruction chocolate every different family interesting vegetable comfortable camera button little garden bottle listen often; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
 # カタカナの外来語（日本語の声）
