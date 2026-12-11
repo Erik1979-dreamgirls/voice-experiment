@@ -84,6 +84,18 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .lpanel{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#fff}
 .lpanel .views{display:flex;gap:6px;justify-content:center}
 .lpanel .anim{width:120px;height:110px}
+/* 2026-12：スマートフォン用（幅560px以下）。回のボタンは3列で折り返す、口のアニメーションは横に2つ並べる、録音ボタンまでの距離を短く */
+@media (max-width:560px){
+  .daygrid{grid-template-columns:repeat(3,minmax(0,1fr));overflow-x:visible}
+  .dtile{min-height:0}
+  .anim{width:150px;height:136px}
+  .stim .row .anim{flex:none}
+  .word{font-size:38px}
+  .wrap{padding-left:14px;padding-right:14px}
+  .card{padding:14px}
+  #patternBadge{font-size:12px}
+  #recBtn{min-width:140px}
+}
 .lpanel .lab{font-size:22px;font-weight:700;margin:6px 0 2px}
 .lpanel .note{font-size:14px;color:var(--muted);min-height:2.6em}
 .lpanel.played{border-color:#2f7d4f}
