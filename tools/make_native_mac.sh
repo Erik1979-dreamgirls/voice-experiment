@@ -388,6 +388,8 @@ make "$GB_VOICE" "$GB_DIR/def-lake.wav" "A large area of water with land all aro
 make "$GB_VOICE" "$GB_DIR/def-house.wav" "A building where a family lives."
 make "$GB_VOICE" "$GB_DIR/def-headphones.wav" "You wear them on your ears to listen to music."
 make "$GB_VOICE" "$GB_DIR/def-castle.wav" "A big old stone building where a king or queen lived."
+# 2026-12：音節の講座（Syllables 1〜3）と練習の語。すでにある語は作り直さない
+for w in desk milk school street station picture banana photograph tomato education information competition university television spring strong splash scream stamp texts asked months desks twelfth about today sports instruction chocolate every different family interesting vegetable comfortable camera button little garden bottle listen often; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
 # カタカナの外来語（日本語の声）
 make "Kyoko" "$GB_DIR/karaoke-ja.wav" "カラオケ"
 make "Kyoko" "$GB_DIR/burokkorii-ja.wav" "ブロッコリー"

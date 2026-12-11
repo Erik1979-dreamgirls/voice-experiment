@@ -3,6 +3,7 @@
 研究者だけが知っている合言葉（ADMIN_TOKEN）を確かめてから、
   - list : 参加者ごとのファイル一覧（録音・聞き取り・アンケート・記録・点数）を返す
   - get  : 1つのファイルを数分だけ開ける一時的な URL を返す（再生・ダウンロード用）
+  - applications : 日本語版の参加申し込み（applications/ の JSON）をまとめて返す
 をする。読むことだけができ、消す・書き換えるはできない。
 
 環境変数
@@ -29,6 +30,7 @@ FOLDERS = {"raw", "meta", "perception", "survey", "scores"}
 SPEAKER = re.compile(r"^(S[0-9]{1,3}|N[0-9]|J[0-9]{1,2}|JN)$")
 KEY = re.compile(r"^(raw|meta|perception|survey|scores)/[A-Z0-9]{1,4}/[A-Za-z0-9._-]{1,120}$")
 MAX_ITEMS = 5000
+MAX_APPS = 1000
 
 
 def resp(code, obj):
@@ -84,6 +86,28 @@ def handler(event, context):
             params["ResponseContentDisposition"] = f'attachment; filename="{key.split("/")[-1]}"'
         url = s3.generate_presigned_url("get_object", Params=params, ExpiresIn=300)  # 5分間だけ有効
         return resp(200, {"url": url})
+
+    if action == "applications":
+        apps, token_next = [], None
+        while len(apps) < MAX_APPS:
+            kw = {"Bucket": BUCKET, "Prefix": "applications/", "MaxKeys": 1000}
+            if token_next:
+                kw["ContinuationToken"] = token_next
+            page = s3.list_objects_v2(**kw)
+            for o in page.get("Contents", []):
+                if len(apps) >= MAX_APPS or not o["Key"].endswith(".json"):
+                    continue
+                try:
+                    rec = json.loads(s3.get_object(Bucket=BUCKET, Key=o["Key"])["Body"].read())
+                except (ValueError, KeyError):
+                    continue
+                rec["file"] = o["Key"].split("/")[-1]
+                apps.append(rec)
+            if not page.get("IsTruncated"):
+                break
+            token_next = page.get("NextContinuationToken")
+        apps.sort(key=lambda r: r.get("received_at", ""))
+        return resp(200, {"items": apps, "truncated": len(apps) >= MAX_APPS})
 
     return resp(400, {"error": "bad action"})
 

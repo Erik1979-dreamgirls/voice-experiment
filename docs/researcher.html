@@ -105,6 +105,19 @@ audio{width:100%;margin-top:8px}
       </table>
     </div>
 
+    <div class="card" id="appsCard">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="margin:0">日本語版の参加申し込み · Applications</h2>
+        <div class="row" style="gap:8px"><button class="primary small" id="appsBtn" type="button">申し込みを読み込む</button><button class="small" id="appsCsv" type="button" disabled>CSV をダウンロード</button></div>
+      </div>
+      <p class="muted">申し込みページ（voice-experiment-ja/apply.html）から届いた内容です。CSV は tools/make_ja_links.py にそのまま渡せます。名前とメールが入っているので、GitHub のフォルダには保存しないでください。</p>
+      <p class="msg" id="appsMsg"></p>
+      <div style="overflow-x:auto"><table id="appsTable" hidden>
+        <thead><tr><th>受付日時</th><th>氏名</th><th>メール</th><th>大学</th><th>所属</th><th class="num">年齢</th><th>性別</th></tr></thead>
+        <tbody id="appsList"></tbody>
+      </table></div>
+    </div>
+
     <div class="card" id="jsonCard" hidden>
       <div class="row" style="justify-content:space-between;align-items:center"><h2 id="jsonTitle" style="margin:0"></h2><button class="small" id="jsonClose" type="button">閉じる</button></div>
       <pre id="jsonBody"></pre>
@@ -238,6 +251,35 @@ $("folder").onchange = load;
 $("filter").oninput = render;
 $("sort").onchange = render;
 $("jsonClose").onclick = () => { $("jsonCard").hidden = true; };
+
+/* 参加申し込み：一覧と CSV（Excel で文字化けしないよう BOM つき UTF-8） */
+const GENDER = { female: "女性", male: "男性", other: "その他", no_answer: "答えない" };
+const APP_COLS = ["received_at", "name", "email", "university", "affiliation", "age", "gender", "lang", "file"];
+let apps = [];
+$("appsBtn").onclick = async () => {
+  $("appsMsg").className = "msg"; $("appsMsg").textContent = "読み込んでいます…";
+  try {
+    const d = await call({ action: "applications" });
+    apps = d.items || [];
+    const tb = $("appsList"); tb.innerHTML = "";
+    for (const a of apps) {
+      const tr = document.createElement("tr");
+      [fmtDate(a.received_at || ""), a.name, a.email, a.university, a.affiliation, a.age, GENDER[a.gender] || a.gender].forEach((v, i) => {
+        const td = document.createElement("td"); td.textContent = v ?? ""; if (i === 5) td.className = "num"; tr.append(td); });
+      tb.append(tr);
+    }
+    $("appsTable").hidden = !apps.length; $("appsCsv").disabled = !apps.length;
+    $("appsMsg").textContent = apps.length ? `${apps.length} 件${d.truncated ? "（最初の1000件）" : ""}` : "まだ申し込みはありません。";
+  } catch (e) { $("appsMsg").className = "msg bad"; $("appsMsg").textContent = e.message; }
+};
+$("appsCsv").onclick = () => {
+  const q = v => { const t = String(v ?? ""); const safe = /^[=+\-@]/.test(t) ? "'" + t : t; return '"' + safe.replace(/"/g, '""') + '"'; };
+  const csv = "\ufeff" + [APP_COLS.join(","), ...apps.map(a => APP_COLS.map(c => q(a[c])).join(","))].join("\r\n") + "\r\n";
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  const a = document.createElement("a"); a.href = url; a.download = `applications-${stamp}.csv`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+};
 if (TOKEN) { showApp(true); load(); }
 </script>
 </body>
