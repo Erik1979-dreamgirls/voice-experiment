@@ -1116,7 +1116,11 @@ const probeList = (words, day, order = "picture") => { const lbl = `Day ${day} �
   const B = words.map(w => ({ step: lbl, p: "B", id: `${w}-${sfx}`, word: w, target: "4-way · text + audio", vid: "", probe: "text+audio", probeOrder: order }));
   return order === "text" ? [...A, ...L, ...B, ...G] : [...G, ...A, ...L, ...B]; };
 const PROBE_ORDER = {};
-Object.keys(PROBE_DAYS).map(Number).sort((a, b) => a - b).forEach((d, i) => { PROBE_ORDER[d] = i % 2 === 0 ? "text" : "picture"; });
+/* 2026-12-16：1回1時間に収めるため、4条件比較は8時点だけにした（Basic 前・中・後、Intermediate 前・後、Advanced 前・中・後）。
+   順番の交互は、残した時点だけで数える（旧 Day 1・7・11・15・24 → 文字・絵・文字・絵・文字） */
+const KEEP_PROBES = [1, 7, 11, 15, 24];
+KEEP_PROBES.forEach((d, i) => { PROBE_ORDER[d] = i % 2 === 0 ? "text" : "picture"; });
+Object.keys(PROBE_DAYS).map(Number).filter(d => !KEEP_PROBES.includes(d)).forEach(d => { PROBE_ORDER[d] = "picture"; });
 for (const [d, w] of Object.entries(PROBE_DAYS)) STEP_LISTS["pr" + d] = probeList(w, Number(d), PROBE_ORDER[d]);
 const meaningList = day => { const lbl = `Day ${day} · Say it from the meaning`, sfx = "mn" + day;
   return [
@@ -1125,7 +1129,7 @@ const meaningList = day => { const lbl = `Day ${day} · Say it from the meaning`
   ]; };
 for (const d of MEANING_DAYS) STEP_LISTS["mn" + d] = meaningList(d);
 const PROBE_FY = PROBE_WORDS;   // 2027年度も同じ19語
-for (const [k, n] of [1, 3, 5, 7].entries()) STEP_LISTS["pry" + n] = probeList(PROBE_FY, "y" + n, k % 2 === 0 ? "text" : "picture").map(t => ({ ...t, step: `Advanced · Day ${n} · 4-way comparison` }));
+for (const n of [1, 3, 5, 7]) STEP_LISTS["pry" + n] = probeList(PROBE_FY, "y" + n, { 1: "text", 3: "text", 5: "picture", 7: "text" }[n]).map(t => ({ ...t, step: `Advanced · Day ${n} · 4-way comparison` }));
 /* プローブのある練習日（Day 4・7・10）は練習の録音を60→40にして60分に収める */
 for (const n of [1, 4, 7]) STEP_LISTS["t" + n] = STEP_LISTS["t" + n].filter((_, i) => i % 2 === 0);   // 60→30
 STEP_LISTS.t7.push(...ruleItems(["fc"], "t7", "Day 10 · Practice 7"));   // 語尾の子音（Day 10）
@@ -1276,6 +1280,29 @@ for (const [k, name, ws] of PIC_WORDS) {
   STEP_LISTS[k] = ws.map(w => ({ step: `Day ${PW_DAYS[k]} · Picture words · ${name}`, p: "G", id: `${w}-${k}`, pic: w, word: "picture: " + w,
     target: "picture words · " + name, vid: "", noAssess: true, noPractice: true }));
   const d = DAYS.find(x => x.day === PW_DAYS[k]); if (d) d.parts.push({ rec: k });
+}
+
+/* 2026-12-16：1回を約1時間に収める調整（見積もり：録音1問15–35秒、聞き分け7秒、聞き比べ14秒、講座5分、動画4分）
+   1) 4条件比較を外す回：Day 4・10・15・17・20・23（残すのは Day 2・7・11・14・19・21・24・25）
+   2) 回の間で移す：Day 3→2「事前の聞いてまねる」、Day 12→11 転移テスト、Day 14→12 Intermediate 事前の聞いてまねる、
+      Day 19→20 転移テスト、f/v の聞き分け（fv12→Day 13、fv25・fv28→Day 26：知覚の回）、絵の語 pw5・pw6→Day 18
+   3) Intermediate の練習の録音（s1b・s3b・s4b・s6b）は30問まで */
+{
+  const D = n => DAYS.find(d => d.day === n);
+  const drop = (n, key) => { const d = D(n); d.parts = d.parts.filter(x => x.rec !== key); };
+  const move = (from, to, pred, front = false) => { const a = D(from), b = D(to); const m = a.parts.filter(pred);
+    a.parts = a.parts.filter(x => !pred(x)); b.parts = front ? [...m, ...b.parts] : [...b.parts, ...m]; };
+  [[4, "pr4"], [10, "pr10"], [15, "pr18"], [17, "pr21"], [20, "pr27"], [23, "pry3"]].forEach(([n, k]) => drop(n, k));
+  move(3, 2, x => String(x.rec) === "4");
+  move(12, 11, x => x.rec === "tr1");
+  move(14, 12, x => x.rec === "p2l");
+  move(19, 20, x => x.rec === "tr2", true);
+  move(12, 13, x => x.perc === "fv12");
+  move(19, 26, x => x.perc === "fv25");
+  move(20, 26, x => x.perc === "fv28");
+  move(15, 18, x => x.rec === "pw5");
+  move(16, 18, x => x.rec === "pw6");
+  for (const k of ["s1b", "s3b", "s4b", "s6b"]) if (STEP_LISTS[k] && STEP_LISTS[k].length > 30) STEP_LISTS[k] = STEP_LISTS[k].slice(0, 30);
 }
 /* 2026-12-16：文字なしで文を聞いてまねる課題（パターン L の文・物語）はやめた。語の L（4条件比較の音声のみなど）は残す。
    中身がなくなった録音の部分は、その回から外す */
