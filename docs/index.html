@@ -108,6 +108,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 .q input[type=text],.q input[type=number],.q select,.q textarea{font:inherit;font-size:16px;min-height:44px;border:1px solid #C9C5BA;border-radius:8px;padding:8px 10px;background:#fff;max-width:420px}
 .scale{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:420px;min-height:44px}
 [hidden]{display:none!important}
+.vm svg{flex:1 1 0;width:100%;height:auto;min-width:0}
 </style>
 </head>
 <body>
@@ -1304,6 +1305,11 @@ for (const [k, name, ws] of PIC_WORDS) {
   move(16, 18, x => x.rec === "pw6");
   for (const k of ["s1b", "s3b", "s4b", "s6b"]) if (STEP_LISTS[k] && STEP_LISTS[k].length > 30) STEP_LISTS[k] = STEP_LISTS[k].slice(0, 30);
 }
+/* 2026-12-16：調音の短い動画を、各 Lesson の練習の録音のすぐあとに入れる（VIDEOS の art-…。定義はページの下のほう） */
+const ART_AFTER = [[4, "t1", "art-a"], [5, "t2", "art-i"], [6, "t3", "art-o"], [7, "t4", "art-cluster"], [8, "t5", "art-schwa"], [9, "t6", "art-weak"],
+  [15, "s1b", "art-vw"], [15, "s2b", "art-th"], [16, "s3b", "art-sh"], [16, "s4b", "art-ptk"], [17, "s5b", "art-vowels"]];
+for (const [n, after, id] of ART_AFTER) { const d = DAYS.find(x => x.day === n); if (!d) continue;
+  const i = d.parts.findIndex(x => x.rec === after); d.parts.splice(i < 0 ? d.parts.length : i + 1, 0, { video: id }); }
 /* 2026-12-16：文字なしで文を聞いてまねる課題（パターン L の文・物語）はやめた。語の L（4条件比較の音声のみなど）は残す。
    中身がなくなった録音の部分は、その回から外す */
 for (const [k, L] of Object.entries(STEP_LISTS))
@@ -2697,6 +2703,58 @@ const VIDEOS = [
     { svg: `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px"><path d="M30 70 Q160 60 290 160" stroke="#3B6EA5" stroke-width="4" fill="none"/><text x="160" y="200" text-anchor="middle" font-size="16">Where did you find out? ↘</text></svg>`, say: "For a question with where, what or why, and for a statement, the voice goes down. Where did you find out?" },
     { svg: `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px"><text x="160" y="110" text-anchor="middle" font-size="30">pick_it_UP</text><text x="160" y="160" text-anchor="middle" font-size="16" fill="#555">join the words · stress the small word at the end</text></svg>`, say: "In phrasal verbs, join the words and stress the last part: pick it UP, turn it OFF, don't give UP." }] }
 ];
+/* 2026-12-16：調音の短い動画（1本約1分・3〜4枚）。各 Lesson の練習の録音のあとに入れる（合間の休みを兼ねる） */
+const VM_ROW = (p, l) => `<div style="display:flex;align-items:center;gap:8px;width:100%;max-width:420px;margin:0 auto 6px"><div style="flex:0 0 92px;font:700 18px system-ui;color:#1F5F8B;text-align:right">${l}</div><div class="vm" style="flex:1;display:flex;gap:6px">${sideSVG(SEG[p])}${frontSVG(SEG[p])}</div></div>`;
+const MOUTH2 = (a, b, la, lb) => `<div>${VM_ROW(a, la)}${VM_ROW(b, lb)}</div>`;
+const MOUTH1 = (p, l) => `<div style="max-width:420px;margin:0 auto"><div class="vm" style="display:flex;gap:8px">${sideSVG(SEG[p])}${frontSVG(SEG[p])}</div><div style="font:700 22px system-ui;color:#1F5F8B;text-align:center;margin-top:6px">${l}</div></div>`;
+const BIGTXT = (big, small) => `<svg viewBox="0 0 320 220" style="width:100%;max-width:440px"><text x="160" y="110" text-anchor="middle" font-size="40" font-weight="700" fill="#1F5F8B">${big}</text><text x="160" y="160" text-anchor="middle" font-size="16" fill="#555">${small}</text></svg>`;
+VIDEOS.push(
+  { id: "art-a", title: "Mouth video · cart, cat, cut · 口の形", slides: [
+    { svg: MOUTH1("aa", "/ɑː/ cart"), say: "Cart. Open your mouth wide and put the tongue low and back. Make it long: caaart." },
+    { svg: MOUTH1("ae", "/æ/ cat"), say: "Cat. Open the mouth, and spread the lips a little. The tongue is low and front: cat." },
+    { svg: MOUTH1("uh", "/ʌ/ cut"), say: "Cut. Relax the mouth. Open it only a little, and keep it short: cut." },
+    { svg: BIGTXT("cart · cat · cut", "open and long · spread · relaxed and short"), say: "Listen and compare: cart, cat, cut." }] },
+  { id: "art-i", title: "Mouth video · sheep, ship · 口の形", slides: [
+    { svg: MOUTH2("ii", "ih", "/iː/ sheep", "/ɪ/ ship"), say: "Sheep and ship are different vowels, not only different lengths." },
+    { svg: MOUTH1("ii", "/iː/ sheep"), say: "Sheep. Pull the lips to the sides like a smile. The tongue is high and front. Tense and long: sheeep." },
+    { svg: MOUTH1("ih", "/ɪ/ ship"), say: "Ship. Relax the lips. The tongue is a little lower. Short: ship." }] },
+  { id: "art-o", title: "Mouth video · caught, cot · 口の形", slides: [
+    { svg: MOUTH2("oo", "o", "/ɔː/ caught", "/ɒ/ cot"), say: "Caught and cot. Both have round lips, but they are different." },
+    { svg: MOUTH1("oo", "/ɔː/ caught"), say: "Caught. Round the lips and push them forward a little. Long: caught." },
+    { svg: MOUTH1("o", "/ɒ/ cot"), say: "Cot. Open the mouth more, with only a little rounding. Short: cot." }] },
+  { id: "art-cluster", title: "Mouth video · consonants together · 子音の重なり", slides: [
+    { svg: BIGTXT("s t r i ng", "string: one beat"), say: "String is one syllable. Say s, t and r together, with no vowel between them." },
+    { svg: MOUTH2("s", "t", "s", "t"), say: "For s, the tongue is close to the ridge behind the top teeth. Then the tongue tip touches the ridge for t." },
+    { svg: BIGTXT("stop ✓   sutoppu ✗", "no extra vowels"), say: "Stop, not sutoppu. Keep the consonants together, and do not add a vowel at the end." }] },
+  { id: "art-schwa", title: "Mouth video · the weak vowel · 弱い母音", slides: [
+    { svg: MOUTH1("schwa", "/ə/ a·BOUT"), say: "The weak vowel is the most common vowel in English. Relax everything. The mouth is half open." },
+    { svg: BIGTXT("ba·NA·na", "ə · ɑː · ə"), say: "Banana. Only the middle is strong. The first and last vowels are weak and short: banana." },
+    { svg: BIGTXT("PHO·to·graph", "strong · weak · weak"), say: "Photograph. Strong, weak, weak. Weak vowels make English rhythm." }] },
+  { id: "art-weak", title: "Mouth video · weak words · 弱く言う語", slides: [
+    { svg: MOUTH1("schwa", "to · for · can"), say: "Small words like to, for, can and have are usually weak in a sentence." },
+    { svg: BIGTXT("I can SWIM.", "can → /kən/"), say: "I can swim. Can is weak: kn. The important word, swim, is strong." },
+    { svg: BIGTXT("a CUP of TEA", "of → /əv/"), say: "A cup of tea. Of becomes a small weak sound. Say the strong words clearly." }] },
+  { id: "art-vw", title: "Mouth video · v and w · 口の形", slides: [
+    { svg: MOUTH2("v", "w", "v van", "w wet"), say: "English has two sounds where Hindi has one: v and w." },
+    { svg: MOUTH1("v", "v van"), say: "V. The top teeth touch the bottom lip. Use your voice, and feel a buzz: van, very." },
+    { svg: MOUTH1("w", "w wet"), say: "W. Round the lips into a small circle. The teeth do not touch the lip: wet, window." }] },
+  { id: "art-th", title: "Mouth video · th · 口の形", slides: [
+    { svg: MOUTH1("th", "th think · this"), say: "For th, put the tongue tip between the teeth, or just behind the top teeth." },
+    { svg: BIGTXT("think ≠ tink", "blow gently"), say: "Think. Blow air gently over the tongue. It is not t: think, not tink." },
+    { svg: BIGTXT("this ≠ dis", "add your voice"), say: "This. The same tongue, but add your voice: this, not dis." }] },
+  { id: "art-sh", title: "Mouth video · s and sh · 口の形", slides: [
+    { svg: MOUTH2("s", "sh", "s sea", "sh she"), say: "S and sh. Listen: sea, she." },
+    { svg: MOUTH1("s", "s sea"), say: "S. The tongue tip is near the ridge behind the top teeth. The lips are spread. A thin, high hiss." },
+    { svg: MOUTH1("sh", "sh she"), say: "Sh. The tongue moves a little back, and the lips are round and forward. A wider, lower sound: she, fish." }] },
+  { id: "art-ptk", title: "Mouth video · p, t, k: a puff of air · 息の出し方", slides: [
+    { svg: MOUTH1("p", "p pen"), say: "At the start of a word, English p, t and k have a puff of air." },
+    { svg: BIGTXT("p ʰ  t ʰ  k ʰ", "pen · ten · key"), say: "Hold a paper in front of your mouth. Pen. Ten. Key. The paper should move." },
+    { svg: BIGTXT("spin · stop · sky", "after s: no puff"), say: "After s, there is no puff: spin, stop, sky." }] },
+  { id: "art-vowels", title: "Mouth video · heard, full, bed, day, go · 口の形", slides: [
+    { svg: MOUTH2("er", "u", "/ɜː/ heard", "/ʊ/ full"), say: "Heard. Keep the mouth relaxed and half open, and make it long. Full. Round the lips a little, short." },
+    { svg: MOUTH2("e", "uu", "/e/ bed", "/uː/ food"), say: "Bed. Spread the lips a little, short. Food. Round and push the lips forward, long." },
+    { svg: BIGTXT("day · go", "two vowels glide"), say: "Day and go have two vowels that glide: de-ee, go-oo. Not deh or goh." }] }
+);
 let VID = null, VIDX = 0, VPLAY = false;
 let VDAY = null;   // 回の中で見ているときはその回
 function openVideo(id, back, day){

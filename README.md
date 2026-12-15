@@ -309,3 +309,8 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 - 見積もり（録音1問15–35秒、聞き分け7秒、聞き比べ14秒、講座5分、動画4分）で、すべての回を約30–60分にした。
 - 4条件比較は8時点：Basic Day 2・7・11、Intermediate Day 14・19、Advanced Day 21・24・25（文字から／絵からは交互）。
 - 回の間で移したもの：事前の聞いてまねる（Day 3→2）、転移テスト（12→11、19→20）、Intermediate の事前の聞いてまねる（14→12）、f/v の聞き分け（Day 13・26 へ）、絵の語 pw5・pw6（Day 18 へ）。Intermediate の練習の録音は30問まで。
+
+## 調音の短い動画（2026-12-16）
+
+- 11本を追加（VIDEOS の art-a・art-i・art-o・art-cluster・art-schwa・art-weak・art-vw・art-th・art-sh・art-ptk・art-vowels、各3〜4枚・約1分）。講座と同じ口の図（横から・前から）と読み上げ。
+- 各 Lesson の練習の録音のすぐあとに入る（ART_AFTER）：Day 4–9 に1本ずつ、Day 15・16 に2本ずつ、Day 17 に1本。ホームの「付属の動画」からも見られる。
