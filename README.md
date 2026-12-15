@@ -284,3 +284,8 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 ## 「意味から言う」をやめた（2026-12-11）
 
 - 英語の説明・ヒンディー語を聞いて英単語を言う課題（`mn2`・`mn16`・`mn28`・`mn35`、新しい Day 2・12・20・26）を外した（`MEANING_DAYS = []`）。
+
+## 参加者向けの使い方ガイド（2026-12-15）
+
+- `docs/guide.html`（英語）と `docs/guide/*.mp4`（字幕つき・音声なしの画面録画 8本、合計約3MB）。ホームの「Your sessions」の下に「▶ How to use this site (videos)」のリンク。
+- 録画の作り直し：`/home/claude/guide/rec.py` 相当の Playwright スクリプト（サイトを変えたら撮り直す）。
