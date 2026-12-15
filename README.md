@@ -289,3 +289,9 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 
 - `docs/guide.html`（英語）と `docs/guide/*.mp4`（字幕つき・音声なしの画面録画 8本、合計約3MB）。ホームの「Your sessions」の下に「▶ How to use this site (videos)」のリンク。
 - 録画の作り直し：`/home/claude/guide/rec.py` 相当の Playwright スクリプト（サイトを変えたら撮り直す）。
+
+## 2026-12-16 の変更
+
+- 文字なしで文を聞いてまねる課題（パターン L の文・物語、約120問）をやめた。語の L は残す。
+- 聞き分けテストの文の問題（質問か平叙文か）をやめた（`INTONATION = []`）。
+- 絵の課題を48語増やした（`PIC_WORDS`、pw1–pw8）：長い母音／母音の組み合わせ／r のつく母音／oo・ou・ow・oi・oy／ch・sh・th・ph／l・r の重なり／s の重なり／読まない文字と ng・nk。Basic の Day 4–7、Intermediate の Day 13–16 の最後に6語ずつ。絵はすべて新しく描いたもの（教材の絵は使っていない）。
