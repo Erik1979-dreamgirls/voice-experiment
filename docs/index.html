@@ -1319,7 +1319,7 @@ for (const [n, after, id] of ART_AFTER) { const d = DAYS.find(x => x.day === n);
   const D = n => DAYS.find(d => d.day === n);
   const cap = (k, n) => { if (STEP_LISTS[k] && STEP_LISTS[k].length > n) STEP_LISTS[k] = STEP_LISTS[k].slice(0, n); };
   for (const k of Object.keys(STEP_LISTS)) if (/^gen\d+$/.test(k)) cap(k, 17);
-  [["t2", 40], ["t3", 40], ["t5", 40], ["t6", 40], ["t4", 24], ["rv2", 40], ["tr1", 40], ["tr2", 30], ["y3", 30]].forEach(([k, n]) => cap(k, n));
+  [["t2", 40], ["t3", 40], ["t5", 40], ["t6", 40], ["rv2", 40], ["tr1", 40], ["tr2", 30], ["y3", 30]].forEach(([k, n]) => cap(k, n));
   for (const k of ["fin", "post2"]) STEP_LISTS[k] = STEP_LISTS[k].filter(t => t.p !== "G");
   const isRec = k => x => String(x.rec) === k;
   const take = (n, pred) => { const d = D(n); const m = d.parts.filter(pred); d.parts = d.parts.filter(x => !pred(x)); return m; };
@@ -1343,6 +1343,33 @@ for (const [n, after, id] of ART_AFTER) { const d = DAYS.find(x => x.day === n);
   put(19, take(18, x => x.video === "prosody" || x.perc === "brv" || x.perc === "pfbrv"), false);   // Day 18 が長いので、復習の聞き分けと動画を Day 19 へ
   // Advanced
   mv(25, 23, "y3");
+  /* 2026-12-16：4条件比較を「見える音・見えない音 × 刺激の種類」の研究に作り替える（5回、同じ20語）
+     条件（どれも語の綴りは見せる。見る・聞くものだけを変える）：
+       t  = 文字だけ（A）            a  = 文字＋見本の音声（B）
+       v  = 文字＋唇の動き・音なし（C） av = 文字＋唇の動き＋音声（C）
+     文字だけは毎回最初。残り3条件の順番は回ごとに入れ替える。ブロックの中の語順も回ごとに変える（固定の乱数）。
+     唇の動きは正面から見た図だけ（舌の横からの図は出さない＝顔を見たときに見える情報だけ）。 */
+  const PV_WORDS = [
+    ["van", "v", 1, ["v","ae","t"]], ["vest", "v", 1, ["v","e","s","t"]], ["vine", "v", 1, ["v","aa","ii","t"]], ["five", "v", 1, ["v","aa","ii","v"]],
+    ["wine", "w", 1, ["w","aa","ii","t"]], ["west", "w", 1, ["w","e","s","t"]],
+    ["fan", "f", 1, ["v","ae","t"]], ["fine", "f", 1, ["v","aa","ii","t"]], ["fish", "f", 1, ["v","ih","sh"]], ["leaf", "f", 1, ["l","ii","v"]],
+    ["think", "θ", 1, ["th","ih","k"]], ["thumb", "θ", 1, ["th","uh","p"]], ["this", "ð", 1, ["th","ih","s"]], ["mother", "ð", 1, ["p","uh","th","schwa"]],
+    ["ten", "t", 0, ["t","e","t"]], ["top", "t", 0, ["t","o","p"]], ["desk", "d", 0, ["t","e","s","k"]], ["dog", "d", 0, ["t","o","k"]],
+    ["pin", "p", 0, ["p","ih","t"]], ["kite", "k", 0, ["k","aa","ii","t"]]];
+  const PV_ORDERS = [["a","v","av"], ["v","av","a"], ["av","a","v"], ["a","av","v"], ["v","a","av"]];
+  const PV_P = { t: "A", a: "B", v: "C", av: "C" }, PV_NAME = { t: "text only", a: "text + sound", v: "text + lips (no sound)", av: "text + lips + sound" };
+  const PV_DAYS = { 2: "pr1", 11: "pr11", 14: "pr15", 19: "pr24", 25: "pry7" };
+  const seeded = (arr, seed) => { const a = [...arr]; let x = seed * 9301 + 49297; for (let i = a.length - 1; i > 0; i--) { x = (x * 9301 + 49297) % 233280; const j = Math.floor(x / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  Object.entries(PV_DAYS).forEach(([day, old], si) => {
+    const n = si + 1, conds = ["t", ...PV_ORDERS[si]], key = "pv" + n;
+    STEP_LISTS[key] = conds.flatMap((c, bi) => seeded(PV_WORDS, n * 10 + bi).map(([w, snd, vis, segs]) => ({
+      step: `Day ${day} · Lips and sound (${n}/5)`, p: PV_P[c], id: `${w}-pv${n}-${c}`, word: w, target: `lips & sound · ${PV_NAME[c]}`, vid: "",
+      pv: true, pvCond: c, pvSession: n, pvBlock: bi + 1, pvVisible: !!vis, pvSound: snd, segs, silent: c === "v", noPractice: true })));
+    const d = D(Number(day)); const i = d.parts.findIndex(isRec(old));
+    if (i >= 0) d.parts[i] = { rec: key }; else d.parts.unshift({ rec: key });
+  });
+  for (const [n, k] of [[7, "pr7"], [21, "pry1"], [24, "pry5"]]) take(n, isRec(k));   // 5回にするので、ほかの回の4条件比較はやめる
+  mv(22, 21, "y1"); mv(23, 24, "y3");   // 4条件比較をやめて短くなった Day 21・24 に、Advanced のテストを1つずつ移す（順番は変えない）
   // 課題の上の「Day ○」を、実際の回の番号に合わせる
   for (const d of DAYS) for (const x of d.parts) if (x.rec !== undefined)
     for (const t of STEP_LISTS[x.rec] || []) if (t && typeof t.step === "string") t.step = t.step.replace(/^Day \d+/, "Day " + d.day);
@@ -1977,6 +2004,7 @@ const SEG = {
   u:    { tip:[146,112], blade:[124,104], dor:[94,90],   gap:8,  round:6, jaw:4,  mw:24, mh:12, teeth:0, tt:0 },  // /ʊ/ full：軽く丸め、短く
   uu:   { tip:[146,112], blade:[124,102], dor:[92,86],   gap:5,  round:10,jaw:2,  mw:16, mh:9,  teeth:0, tt:0 },  // /uː/ fool：強く丸め、長く
   e:    { tip:[154,108], blade:[136,98],  dor:[106,100], gap:10, round:0, jaw:6,  mw:52, mh:16, teeth:1, tt:0 },  // /e/ bed：/æ/ より口を閉じる
+  k:    { tip:[150,106], blade:[128,100], dor:[102,80],  gap:5,  round:0, jaw:2,  mw:44, mh:8,  teeth:0, tt:0 },  // /k/ /g/：唇からは見えにくい
   sh:   { tip:[154,88],  blade:[140,82],  dor:[106,90],  gap:4,  round:5, jaw:1,  mw:34, mh:6,  teeth:1, tt:0 }   // /ʃ/ /ʒ/：舌を少し後ろへ、唇を少し丸める
 };
 const SEG_OF = { stamp:["s","t","V"], stop:["s","t","V"], test:["t","V","s","t"], fast:["V","s","t"],
@@ -2055,7 +2083,7 @@ function buildPrime(t){
   if (t.pose) return buildPoseAnim(t);
   const wrap = document.createElement("div");
   wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:10px;width:100%";
-  const segs = SEG_OF[t.word] || ["V"];
+  const segs = t.segs || SEG_OF[t.word] || ["V"];
   const chips = document.createElement("div"); chips.className = "row"; chips.style.justifyContent = "center";
   for (const k of segs) { const c = document.createElement("span"); c.className = "chip"; c.dataset.k = k; c.textContent = SEG_NAME[k]; chips.appendChild(c); }
   const pics = document.createElement("div"); pics.className = "row"; pics.style.justifyContent = "center";
@@ -2065,11 +2093,14 @@ function buildPrime(t){
   btn.onclick = () => {
     if (recording) return;
     prime.plays++; prime.lastAt = performance.now();
+    if (t.silent) { const total = 500 + 260 * segs.length; for (const a of anims) a(segs, total); return; }   // 音なしで口だけ
     playSample(t, ms => { if (t.p !== "E") { const total = Math.max(900, (ms || 900) + 500); for (const a of anims) a(segs, total); } });
   };
   const note = document.createElement("p"); note.className = "note";
   note.textContent = t.p === "E" ? "A still picture. Listen, then say the word." : "Schematic animation, timed to the sample voice. Watch, then say the word.";
-  if (t.p === "E") chips.hidden = true;
+  if (t.p === "E" || t.pv) chips.hidden = true;
+  if (t.pv) note.textContent = t.silent ? "No sound. Watch the lips, then say the word. · 音は出ません。唇の動きを見てから言ってください。"
+    : "Watch the lips and listen, then say the word. · 唇の動きを見て、音を聞いてから言ってください。";
   wrap.append(pics, chips, btn, note);
   return wrap;
 }
@@ -2156,7 +2187,7 @@ $("nextBtn").onclick = async () => {
       const meta = { file: name + ".wav", speaker: speaker.code, exp: speaker.exp, step: t.step, pattern: t.p, word: t.word, target: t.target,
         order: idx + 1, prime_plays: prime.plays, listens: prime.listens, ms_prime_to_record: lastResult.msPrimeToRec,
         dur_ms: lastResult.durMs, voiced_ms: lastResult.voicedMs, vowel_est_ms: lastResult.vowelMs,
-        quality: lastResult.score, pron: lastResult.pron ?? null, probe_order: t.probeOrder ?? null, heard: lastResult.heard ?? null, at: new Date().toISOString() };
+        quality: lastResult.score, pron: lastResult.pron ?? null, probe_order: t.probeOrder ?? null, pv_cond: t.pvCond ?? null, pv_session: t.pvSession ?? null, pv_block: t.pvBlock ?? null, pv_visible: t.pvVisible ?? null, pv_sound: t.pvSound ?? null, heard: lastResult.heard ?? null, at: new Date().toISOString() };
       saveJson(`${speaker.exp}M-${name.split("-").slice(1).join("-")}-${t.p.toLowerCase()}`, meta).catch(() => {});
     }
   }

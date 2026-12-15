@@ -324,3 +324,15 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 ## ブラウザ・スマホの「戻る」（2026-12-16）
 
 - 録音・講座・動画では1つ前へ、最初の問題やほかの画面ではホームへ戻る。ホームでさらに戻るとサイトを出る。録音中は戻らない。
+
+## 唇と音の研究：見える音・見えない音（2026-12-16）
+
+4条件比較を作り替えた。同じ20語を5回（Day 2・11・14・19・25）、4つの条件で言う（1回80問）。
+- 条件（どれも綴りは見せる）：t 文字だけ（A）／ a 文字＋音声（B）／ v 文字＋唇の動き・音なし（C）／ av 文字＋唇の動き＋音声（C）。
+- 文字だけは毎回最初。残り3条件の順番は回ごとに入れ替え（a-v-av, v-av-a, av-a-v, a-av-v, v-a-av）。ブロック内の語順も回ごとに変える（固定の乱数）。
+- 唇の動きは正面の図だけ（舌の横からの図は出さない）。
+- 見える音（14語）：/v/ van vest vine five、/w/ wine west、/f/ fan fine fish leaf、/θ/ think thumb、/ð/ this mother。
+- 見えない音（6語）：/t/ ten top、/d/ desk dog、/p/ pin、/k/ kite（そり舌化・VOT）。
+- ファイル名：<exp><A|B|C>-<語>-pv<回>-<t|a|v|av>。メタ情報に pv_cond・pv_session・pv_block・pv_visible・pv_sound。
+- Day 7・21・24 の4条件比較はやめた。Advanced のテスト y1 を Day 21、y3 を Day 24 へ移した。
+- 見本の音声：tools/make_native_mac.sh の最後に20語を追加。
