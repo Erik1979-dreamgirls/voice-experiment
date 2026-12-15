@@ -1372,26 +1372,26 @@ for (const [n, after, id] of ART_AFTER) { const d = DAYS.find(x => x.day === n);
   for (const [n, k] of [[7, "pr7"], [21, "pry1"], [24, "pry5"]]) take(n, isRec(k));   // 5回にするので、ほかの回の4条件比較はやめる
   mv(22, 21, "y1"); mv(23, 24, "y3");
   /* 2026-12-16：2本目の論文用
-     ヒンディー語の音の日（Day 1）：英語の課題の前に、母語の母音10と子音を枠の文「फिर से ___ कहिए।」（もう一度 ___ と言ってください）で読む。
+     ヒンディー語の音の日（Day 1）：英語の課題の前に、母語の母音10と子音を語だけで読む（枠の文は使わない）。
        母音は 3回、子音は 2回。母音チャート（F1・F2）の母語の基準と、[ʋ]・歯の t・そり舌の ʈ・息の pʰ などの母語での発音を測る。
-     母音の日（Day 1・13・26）：英語の母音13を hVd の語で「Say ___ again.」の枠に入れて3回ずつ読む。見本の音声は流さない（まねを避ける）。
+     母音の日（Day 1・13・26）：英語の母音13を hVd の語だけで3回ずつ読む。見本の音声は流さない（まねを避ける）。
        Day 1＝母音の講座（Day 4〜6）の前、Day 13＝Basic の後、Day 26＝最後。 */
   const HN_V = [["i", "मील", "miːl", "mile"], ["ih", "मिल", "mɪl", "meet"], ["e", "मेल", "meːl", "harmony"], ["eh", "मैल", "mɛːl", "dirt"], ["a", "माल", "maːl", "goods"],
     ["schwa", "कल", "kəl", "tomorrow"], ["o", "मोल", "moːl", "price"], ["oh", "मौन", "mɔːn", "silence"], ["u", "मूल", "muːl", "root"], ["uh", "पुल", "pʊl", "bridge"]];
   const HN_C = [["van", "वन", "ʋən", "[ʋ]"], ["vaar", "वार", "ʋaːr", "[ʋ]"], ["phal", "फल", "pʰəl", "[pʰ] aspirated"], ["faayda", "फ़ायदा", "faːjdaː", "[f] in a loanword"],
     ["pal", "पल", "pəl", "[p]"], ["bal", "बल", "bəl", "[b]"], ["tal", "तल", "t̪əl", "dental [t̪]"], ["thaal", "थाल", "t̪ʰaːl", "dental [t̪ʰ]"],
     ["ttal", "टल", "ʈəl", "retroflex [ʈ]"], ["dal", "दल", "d̪əl", "dental [d̪]"], ["ddaal", "डाल", "ɖaːl", "retroflex [ɖ]"]];
-  const HN_SAY = "Read the sentence aloud in Hindi, at a normal speed. · वाक्य को सामान्य गति से हिंदी में पढ़िए।";
-  const hnItem = (k, dev, ipa, note, kind, r) => ({ step: "Day 1 · Hindi sounds", p: "A", id: `hi-${kind}-${k}-hn1-${r}`, word: `फिर से ${dev} कहिए।`, lang: "hi-IN",
+  const HN_SAY = "Read the word aloud in Hindi. Say it clearly, the same way each time. · शब्द को हिंदी में साफ़ पढ़िए।";
+  const hnItem = (k, dev, ipa, note, kind, r) => ({ step: "Day 1 · Hindi sounds", p: "A", id: `hi-${kind}-${k}-hn1-${r}`, word: dev, lang: "hi-IN",
     target: `Hindi ${kind === "v" ? "vowel" : "consonant"} · ${dev} /${ipa}/ · ${note}`, vid: "", noAssess: true, sayText: HN_SAY, hindiSound: kind, ipa });
   STEP_LISTS.hn1 = [1, 2, 3].flatMap(r => seeded(HN_V, 70 + r).map(([k, dev, ipa, g]) => hnItem(k, dev, ipa, g, "v", r)))
     .concat([1, 2].flatMap(r => seeded(HN_C, 80 + r).map(([k, dev, ipa, g]) => hnItem(k, dev, ipa, g, "c", r))));
   const EN_V = [["heed", "iː"], ["hid", "ɪ"], ["head", "e"], ["had", "æ"], ["hard", "ɑː"], ["hod", "ɒ"], ["hawed", "ɔː"], ["hood", "ʊ"], ["who'd", "uː"],
     ["hud", "ʌ"], ["heard", "ɜː"], ["hayed", "eɪ"], ["hoed", "əʊ"]];
   [1, 13, 26].forEach(d => {
-    STEP_LISTS["vw" + d] = [1, 2, 3].flatMap(r => seeded(EN_V, d * 10 + r).map(([w, ipa]) => ({ step: `Day ${d} · Vowels`, p: "S", id: `${w.replace("'", "")}-vw${d}-${r}`,
-      word: `Say ${w} again.`, target: `vowel chart · /${ipa}/ · ${w}`, vid: "", vowel: ipa, noAssess: true,
-      sayText: "Read the sentence aloud at a normal speed. Say it the same way each time. · 普段の速さで読んでください。" })));
+    STEP_LISTS["vw" + d] = [1, 2, 3].flatMap(r => seeded(EN_V, d * 10 + r).map(([w, ipa]) => ({ step: `Day ${d} · Vowels`, p: "A", id: `${w.replace("'", "")}-vw${d}-${r}`,
+      word: w, target: `vowel chart · /${ipa}/ · ${w}`, vid: "", vowel: ipa, noAssess: true,
+      sayText: "Read the word aloud. Say it clearly, the same way each time. · はっきり、毎回同じ調子で読んでください。" })));
   });
   D(1).parts.splice(D(1).parts.findIndex(x => x.survey) + 1, 0, { rec: "hn1" }, { rec: "vw1" });
   for (const d of [13, 26]) D(d).parts.splice(D(d).parts.findIndex(x => x.survey) + 1, 0, { rec: "vw" + d });
