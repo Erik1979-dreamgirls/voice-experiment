@@ -314,3 +314,9 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 
 - 11本を追加（VIDEOS の art-a・art-i・art-o・art-cluster・art-schwa・art-weak・art-vw・art-th・art-sh・art-ptk・art-vowels、各3〜4枚・約1分）。講座と同じ口の図（横から・前から）と読み上げ。
 - 各 Lesson の練習の録音のすぐあとに入る（ART_AFTER）：Day 4–9 に1本ずつ、Day 15・16 に2本ずつ、Day 17 に1本。ホームの「付属の動画」からも見られる。
+
+## 1回の録音を100問くらいまでに（2026-12-16）
+
+- 減らした：作り語 34→17、練習 t2・t3・t5・t6 は40問・t4 は24問、復習 rv2 40、転移 tr1 40・tr2 30、y3 30。総合テスト fin と post2 の絵の問題を外した。Picture talk（q1・q2）と gen28 はやめた。
+- 移した：テストの重なる回から少ない回へ（Basic 事前テストを Day 2–6 に分散、Intermediate の Lesson を1日1つ半ずつ、など）。各回の録音は約40–104問、時間の見積もりは約30–60分。
+- 課題の上の「Day ○」は実際の回の番号に合わせる。

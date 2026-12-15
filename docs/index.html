@@ -1310,6 +1310,43 @@ const ART_AFTER = [[4, "t1", "art-a"], [5, "t2", "art-i"], [6, "t3", "art-o"], [
   [15, "s1b", "art-vw"], [15, "s2b", "art-th"], [16, "s3b", "art-sh"], [16, "s4b", "art-ptk"], [17, "s5b", "art-vowels"]];
 for (const [n, after, id] of ART_AFTER) { const d = DAYS.find(x => x.day === n); if (!d) continue;
   const i = d.parts.findIndex(x => x.rec === after); d.parts.splice(i < 0 ? d.parts.length : i + 1, 0, { video: id }); }
+/* 2026-12-16：1回の録音を100問くらいまでにする
+   減らす：作り語（gen）34→17、練習 t2・t3・t5・t6 は40問・t4 は24問まで、復習 rv2 40、転移 tr1 40・tr2 30、
+           総合テスト fin と Intermediate 事後 post2 は絵の問題を外す（絵は別の課題で測る）、y3 は30問まで、
+           Picture talk（q1・q2）と gen28 はやめる（同じ形の課題が同じ回にあるため）
+   移す：テストが重なる回から、少ない回へ。Lesson のまとまり（録音・講座・聞き分け・動画）はまとめて移す */
+{
+  const D = n => DAYS.find(d => d.day === n);
+  const cap = (k, n) => { if (STEP_LISTS[k] && STEP_LISTS[k].length > n) STEP_LISTS[k] = STEP_LISTS[k].slice(0, n); };
+  for (const k of Object.keys(STEP_LISTS)) if (/^gen\d+$/.test(k)) cap(k, 17);
+  [["t2", 40], ["t3", 40], ["t5", 40], ["t6", 40], ["t4", 24], ["rv2", 40], ["tr1", 40], ["tr2", 30], ["y3", 30]].forEach(([k, n]) => cap(k, n));
+  for (const k of ["fin", "post2"]) STEP_LISTS[k] = STEP_LISTS[k].filter(t => t.p !== "G");
+  const isRec = k => x => String(x.rec) === k;
+  const take = (n, pred) => { const d = D(n); const m = d.parts.filter(pred); d.parts = d.parts.filter(x => !pred(x)); return m; };
+  const put = (n, items, front = false) => { const d = D(n); d.parts = front ? [...items, ...d.parts] : [...d.parts, ...items]; };
+  const mv = (from, to, k, front = false) => put(to, take(from, isRec(k)), front);
+  const block = (from, to, a, b, front = true) => {   // a から b までのまとまり（Lesson ひとつ分）
+    const d = D(from); const i = d.parts.findIndex(isRec(a)), j = d.parts.findIndex(x => x.perc === b);
+    if (i < 0 || j < i) return; const m = d.parts.splice(i, j - i + 1); put(to, m, front); };
+  for (const [n, k] of [[12, "q1"], [20, "q2"], [20, "gen28"]]) take(n, isRec(k));
+  // Basic 事前テスト
+  mv(2, 3, "1", true); mv(2, 4, "4", true); mv(3, 2, "2"); mv(3, 6, "5", true); mv(3, 5, "x1", true);
+  mv(7, 10, "pw4"); mv(11, 10, "tr1");
+  // Basic 事後テスト
+  mv(11, 12, "post", true); mv(12, 11, "gen12");
+  // Intermediate
+  mv(14, 15, "p2", true);
+  block(15, 16, "s2a", "pfb2"); block(16, 17, "s4a", "pfb4"); block(17, 18, "s6a", "pfb6");
+  put(18, take(17, x => x.perc === "fv22"), false);
+  mv(18, 15, "pw5"); mv(18, 16, "pw6");
+  mv(19, 20, "post2_b", true); mv(19, 20, "post2", true);
+  put(19, take(18, x => x.video === "prosody" || x.perc === "brv" || x.perc === "pfbrv"), false);   // Day 18 が長いので、復習の聞き分けと動画を Day 19 へ
+  // Advanced
+  mv(25, 23, "y3");
+  // 課題の上の「Day ○」を、実際の回の番号に合わせる
+  for (const d of DAYS) for (const x of d.parts) if (x.rec !== undefined)
+    for (const t of STEP_LISTS[x.rec] || []) if (t && typeof t.step === "string") t.step = t.step.replace(/^Day \d+/, "Day " + d.day);
+}
 /* 2026-12-16：文字なしで文を聞いてまねる課題（パターン L の文・物語）はやめた。語の L（4条件比較の音声のみなど）は残す。
    中身がなくなった録音の部分は、その回から外す */
 for (const [k, L] of Object.entries(STEP_LISTS))
