@@ -336,3 +336,12 @@ Mac なら、ターミナルで `bash tools/make_native_mac.sh` を実行する�
 - ファイル名：<exp><A|B|C>-<語>-pv<回>-<t|a|v|av>。メタ情報に pv_cond・pv_session・pv_block・pv_visible・pv_sound。
 - Day 7・21・24 の4条件比較はやめた。Advanced のテスト y1 を Day 21、y3 を Day 24 へ移した。
 - 見本の音声：tools/make_native_mac.sh の最後に20語を追加。
+
+## 唇と音の聞き分け・調音の動画（2026-12-16）
+
+- 聞き分けテスト avp1〜3（Day 7・21・24、各96問）：語のペアを 音だけ（A）・唇だけ（V、音なし）・両方（AV）で示し、どちらの語か選ぶ。
+  - 見える区別：v–w（vine–wine, vest–west, vet–wet, vent–went）、f–p（fan–pan, fine–pine, fast–past, feel–peel）、θ–t（thin–tin, three–tree, thank–tank, thick–tick）。
+  - 見えない区別（対照）：t–d（ten–den, tie–die, town–down, time–dime）。唇だけでは偶然の正答率になるはず。
+  - ブロックの順：avp1 V-A-AV、avp2 A-AV-V、avp3 AV-V-A。答えには mod（A/V/AV）と block が残る。
+- 唇の正面図で /θ/ /ð/ の舌先が歯の間から見えるようにした（/t/ と区別できるように）。
+- 調音の動画を、録音が続く回の合間に入れた（Day 2・3・10・11・14・18・19・20・21・22・24・25）。v・w・th・p t k の動画は、その講座（Day 15〜17）より前には出さない。唇と音の研究の回は、録音ブロックが終わってから見せる。

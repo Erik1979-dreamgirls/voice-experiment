@@ -644,5 +644,8 @@ make "$GB_VOICE" "$GB_DIR/a-uk-passport.wav" "a UK passport"
 # 唇と音の研究（2026-12-16）：20語。5回とも同じ見本を使う
 for w in van vest vine five wine west fan fine fish leaf think thumb this mother ten top desk dog pin kite; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
 
+# 唇と音の聞き分け（2026-12-16）：32語
+for w in vine wine vest west vet wet vent went fan pan fine pine fast past feel peel thin tin three tree thank tank thick tick ten den tie die town down time dime; do make "$GB_VOICE" "$GB_DIR/$w.wav" "$w"; done
+
 echo
 echo "完了。GitHub Desktop で Commit to main → Push origin を押すと、サイトの「♪ Listen」で流れます。"

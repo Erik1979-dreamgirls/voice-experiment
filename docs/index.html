@@ -282,6 +282,7 @@ fieldset.q label{display:flex;align-items:center;gap:8px;min-height:40px}
 </div>
 <p id="percQ" style="margin:16px 0 8px;text-align:center;font-weight:600"></p>
 <p id="percWord" class="word" style="font-size:44px" hidden></p>
+<div id="percStim" class="row" style="justify-content:center;margin:8px 0" hidden></div>
 <div class="row" style="justify-content:center;margin:12px 0 20px">
 <button id="percPlay" class="primary" type="button" style="min-width:180px">♪ Play</button>
 <button type="button" class="small slowBtn" aria-pressed="true">🐢 Slow: on</button>
@@ -1369,7 +1370,16 @@ for (const [n, after, id] of ART_AFTER) { const d = DAYS.find(x => x.day === n);
     if (i >= 0) d.parts[i] = { rec: key }; else d.parts.unshift({ rec: key });
   });
   for (const [n, k] of [[7, "pr7"], [21, "pry1"], [24, "pry5"]]) take(n, isRec(k));   // 5回にするので、ほかの回の4条件比較はやめる
-  mv(22, 21, "y1"); mv(23, 24, "y3");   // 4条件比較をやめて短くなった Day 21・24 に、Advanced のテストを1つずつ移す（順番は変えない）
+  mv(22, 21, "y1"); mv(23, 24, "y3");
+  // 唇と音の聞き分け（Day 7＝v・f・th の講座の前、Day 21・24＝講座の後）
+  [[7, "avp1"], [21, "avp2"], [24, "avp3"]].forEach(([n, ph]) => put(n, [{ perc: ph }], true));
+  /* 録音が続く回に調音の動画を入れて、ひと息つけるようにする。
+     v・w・th・p t k の動画は、その講座（Day 15〜17）より前には出さない（唇と音の研究の測定に影響しないように）。
+     唇と音の研究の回は、録音のブロックが終わってから見せる */
+  const vid = (n, id, after) => { const d = D(n); const i = after ? d.parts.findIndex(isRec(after)) : -1; d.parts.splice(i < 0 ? d.parts.length : i + 1, 0, { video: id }); };
+  vid(2, "hearing", "pv1"); vid(3, "prosody", "1"); vid(10, "art-schwa", "t7"); vid(11, "art-a", "pv2"); vid(14, "art-i", "pv3");
+  vid(18, "art-cluster", "syl2"); vid(19, "art-weak", "pv4"); vid(20, "art-o", "post2_b"); vid(21, "art-vowels", "gen29");
+  vid(22, "art-th", "fyl2"); vid(24, "art-cluster", "fyr5"); vid(25, "art-schwa", "pv5");   // 4条件比較をやめて短くなった Day 21・24 に、Advanced のテストを1つずつ移す（順番は変えない）
   // 課題の上の「Day ○」を、実際の回の番号に合わせる
   for (const d of DAYS) for (const x of d.parts) if (x.rec !== undefined)
     for (const t of STEP_LISTS[x.rec] || []) if (t && typeof t.step === "string") t.step = t.step.replace(/^Day \d+/, "Day " + d.day);
@@ -1999,7 +2009,7 @@ const SEG = {
   /* 第2段階の講座 */
   v:    { tip:[150,104], blade:[128,98],  dor:[100,94],  gap:1,  round:0, jaw:1,  mw:46, mh:3,  teeth:1, tt:0 },  // /v/ 上の歯を下唇に軽く当てる
   w:    { tip:[148,106], blade:[126,100], dor:[94,90],   gap:6,  round:10,jaw:2,  mw:16, mh:8,  teeth:0, tt:0 },  // /w/ 唇を丸めて突き出す（歯は当てない）
-  th:   { tip:[180,84],  blade:[152,88],  dor:[104,94],  gap:6,  round:0, jaw:2,  mw:44, mh:9,  teeth:1, tt:1 },  // /θ/ /ð/ 舌先を上の歯の先に軽く当てる
+  th:   { tip:[180,84],  blade:[152,88],  dor:[104,94],  gap:6,  round:0, jaw:2,  mw:44, mh:9,  teeth:1, tt:2 },  // /θ/ /ð/ 舌先を上の歯の先に軽く当てる
   er:   { tip:[149,112], blade:[130,100], dor:[104,98],  gap:8,  round:0, jaw:4,  mw:40, mh:10, teeth:0, tt:0 },  // /ɜː/ heard：口の力を抜き、長く
   u:    { tip:[146,112], blade:[124,104], dor:[94,90],   gap:8,  round:6, jaw:4,  mw:24, mh:12, teeth:0, tt:0 },  // /ʊ/ full：軽く丸め、短く
   uu:   { tip:[146,112], blade:[124,102], dor:[92,86],   gap:5,  round:10,jaw:2,  mw:16, mh:9,  teeth:0, tt:0 },  // /uː/ fool：強く丸め、長く
@@ -2030,7 +2040,8 @@ function sideSVG(k){
 function frontSVG(k){
   const w = k.mw, h = k.mh + k.jaw * .6, cx = 110, cy = 100, rx = w/2, ry = Math.max(h/2, .4);
   const teeth = k.teeth && h > 2 ? `<rect x="${cx-rx+6}" y="${cy-ry}" width="${w-12}" height="${Math.min(6, ry)}" fill="#FAFAF7"/><rect x="${cx-rx+8}" y="${cy+ry-Math.min(5, ry)}" width="${w-16}" height="${Math.min(5, ry)}" fill="#FAFAF7"/>` : "";
-  const tip = k.tt && h > 6 ? `<ellipse cx="${cx}" cy="${cy-ry+5}" rx="7" ry="3.5" fill="#E9A0A0"/>` : "";
+  const tip = k.tt === 2 && h > 4 ? `<ellipse cx="${cx}" cy="${cy+1}" rx="${Math.min(16, rx - 4)}" ry="6.5" fill="#E9A0A0" stroke="#B4646A" stroke-width="1"/>`   // /θ/ /ð/：舌先が歯の間から見える
+    : k.tt && h > 6 ? `<ellipse cx="${cx}" cy="${cy-ry+5}" rx="7" ry="3.5" fill="#E9A0A0"/>` : "";
   return `<svg viewBox="0 0 220 200" role="img" aria-label="Front view of the lips (schematic)">
 <ellipse cx="${cx}" cy="${cy}" rx="${rx+12+(k.round?2:0)}" ry="${ry+10}" fill="#D98A8A"/>
 <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#3B2A2E"/>${teeth}${tip}
@@ -2219,7 +2230,8 @@ const percKey = (sp, ph = percPhase) => (ph === "pre" ? "perc_" : "perc" + ph + 
 const percStateOf = (sp, ph) => store.get(percKey(sp, ph)) || { answers: [] };
 /* 段階：pre/post/ret/fin = セット1の聞き分け、tN = 練習、pf… = 聞き比べ、bN = ユニットN（3周）、bpre/brv/bpost/bret = セット2全体 */
 const percTrials = (sp, ph = percPhase) =>
-    /^pfb\d/.test(ph) ? prefTrials(sp, ph, STAGE2_SETS[Number(ph.slice(3)) - 1].pref, ["pfb2", "pfb5"].includes(ph) ? 2 : 3)
+    /^avp\d/.test(ph) ? avTrials(sp, ph)
+  : /^pfb\d/.test(ph) ? prefTrials(sp, ph, STAGE2_SETS[Number(ph.slice(3)) - 1].pref, ["pfb2", "pfb5"].includes(ph) ? 2 : 3)
   : ph.startsWith("pfb") ? (ph === "pfbret" ? prefTrials(sp, ph, SET2_PREF).slice(0, 18) : prefTrials(sp, ph, SET2_PREF))
   : ph.startsWith("pfy") ? prefTrials(sp, ph, FY_PREF())
   : ph.startsWith("fy") ? percTrialsB(sp, ph, [FVB_SET], 1).slice(0, FV_N[ph] || 54)
@@ -2232,6 +2244,28 @@ const percTrials = (sp, ph = percPhase) =>
 /* セット2の聞き分け：語のペア（各語1問）と語の強勢。ユニットの日は3周、テストの日はセット2全体を1周 */
 const LIGHT_PERC = ["t1", "t4", "t7", "pft1", "pft4", "pft7"];
 const percCacheB = {};
+/* 2026-12-16：唇と音の聞き分け（Day 7・21・24）。同じ語のペアを「音だけ（A）・唇だけ（V）・両方（AV）」で示し、どちらの語か選ぶ。
+   見える区別：v–w、f–p、θ–t。見えない区別（対照）：t–d（唇の形は同じなので、唇だけでは偶然の正答率になるはず）。
+   ブロックは条件ごと。順番は回ごとに入れ替える（V-A-AV、A-AV-V、AV-V-A）。唇は正面の図だけ */
+const AVP_PAIRS = {
+  "v-w":  [["vine","wine",["v","aa","ii","t"],["w","aa","ii","t"]], ["vest","west",["v","e","s","t"],["w","e","s","t"]], ["vet","wet",["v","e","t"],["w","e","t"]], ["vent","went",["v","e","t","t"],["w","e","t","t"]]],
+  "f-p":  [["fan","pan",["v","ae","t"],["p","ae","t"]], ["fine","pine",["v","aa","ii","t"],["p","aa","ii","t"]], ["fast","past",["v","aa","s","t"],["p","aa","s","t"]], ["feel","peel",["v","ii","l"],["p","ii","l"]]],
+  "th-t": [["thin","tin",["th","ih","t"],["t","ih","t"]], ["three","tree",["th","r","ii"],["t","r","ii"]], ["thank","tank",["th","ae","k"],["t","ae","k"]], ["thick","tick",["th","ih","k"],["t","ih","k"]]],
+  "t-d":  [["ten","den",["t","e","t"],["t","e","t"]], ["tie","die",["t","aa","ii"],["t","aa","ii"]], ["town","down",["t","aa","u","t"],["t","aa","u","t"]], ["time","dime",["t","aa","ii","p"],["t","aa","ii","p"]]]};
+const AVP_ORDERS = { avp1: ["V","A","AV"], avp2: ["A","AV","V"], avp3: ["AV","V","A"] };
+const avpCache = {};
+function avTrials(sp, ph){
+  const key = sp.code + ph; if (avpCache[key]) return avpCache[key];
+  const rnd = seeded("avp-" + ph + "-" + sp.code), out = [];
+  (AVP_ORDERS[ph] || AVP_ORDERS.avp1).forEach((mod, bi) => {
+    const block = [];
+    for (const [contrast, pairs] of Object.entries(AVP_PAIRS)) for (const [a, b, sa, sb] of pairs)
+      for (const [w, segs] of [[a, sa], [b, sb]])
+        block.push({ task: "id", contrast, target: w, accent: "GB", mod, block: bi + 1, segs, visible: contrast !== "t-d", options: shuffle([a, b], rnd) });
+    out.push(...shuffle(block, rnd));
+  });
+  return (avpCache[key] = out);
+}
 function percTrialsB(sp, ph, sets, rounds = 1){
   const key = sp.code + ph; if (percCacheB[key]) return percCacheB[key];
   const rnd = seeded("b-" + ph + "-" + sp.code), out = [];
@@ -2332,7 +2366,7 @@ function percTrialsPre(sp, ph = "pre"){
   return list;
 }
 const percState = sp => percStateOf(sp, percPhase);
-let percT0 = 0, percPlaysN = 0;
+let percT0 = 0, percPlaysN = 0, percAnim = null;
 
 function playOne(files, fb, onEnd){   // ファイルを順に試し、なければ読み上げ。終わったら onEnd
   let k = 0, done = false;
@@ -2363,6 +2397,11 @@ function playPref(t, only){   // 聞き比べ：A → 0.8秒 → B。only = "goo
 }
 function playStim(t, only){
   if (t.task === "pref") { playPref(t, only); return; }
+  if (t.mod) {   // 唇と音の聞き分け
+    if (t.mod === "V") { if (sample) sample.pause(); if (percAnim) percAnim(t.segs, 500 + 260 * t.segs.length); return; }
+    playSample({ word: t.target }, ms => { if (t.mod === "AV" && percAnim) percAnim(t.segs, Math.max(900, (ms || 900) + 500)); });
+    return;
+  }
   const files = t.accent === "US"
     ? ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + "audio-us/" + t.target + "." + x)
     : ["wav", "mp3"].map(x => CONFIG.MEDIA_BASE + "audio/" + t.target + "." + x);
@@ -2386,12 +2425,13 @@ const PERC_INTRO_HTML = $("percIntroList").innerHTML;
 function startPerc(sp, phase = "pre"){
   speaker = sp; percPhase = phase;
   const dd = DAYS.find(d => d.parts.some(x => x.perc === phase));
-  document.querySelector("#percIntro .badge").textContent = (dd ? `Day ${dd.day} · ` : "") + (phase.startsWith("pf")
+  document.querySelector("#percIntro .badge").textContent = (dd ? `Day ${dd.day} · ` : "") + (phase.startsWith("avp") ? "Lips and sound · 唇と音の聞き分け" : phase.startsWith("pf")
     ? (isTrain(phase) ? "Which sounds better? (with answers) · 聞き比べ練習" : "Which sounds better? · 聞き比べ")
     : (isTrain(phase) ? "Listening with answers · 答えつきの聞き分け練習" : "Listening test · 聞き分け"));
   const pf = phase.startsWith("pf");
   $("percIntroTitle").textContent = pf ? "Which sounds better?" : "Listen and choose";
   if (pf) $("percIntroList").innerHTML = "<li>You hear the same word or sentence twice, <b>A</b> and then <b>B</b>. Only one thing is different: for example the rhythm, the melody, the strong word, the speed, one sound, or how small words are said.</li><li>Choose the one that sounds <b>more like natural, clear English</b>. There is no text; just listen.</li>" + (isTrain(phase) ? "<li>After you answer, the better one is played again so you can copy it.</li>" : "") + "<li>Each pair can be played up to <span>" + MAX_PLAYS + "</span> times.</li>";
+  else if (phase.startsWith("avp")) $("percIntroList").innerHTML = "<li>You will see two words. Press Play and choose the word you <b>heard or saw</b>.</li><li>There are three parts: <b>sound only</b>, <b>lips only (no sound)</b>, and <b>lips and sound</b>. In the lips-only part, guess from the lips.</li><li>Each item can be played up to <span>" + MAX_PLAYS + "</span> times. 2つの語から、聞こえた（見えた）語を選んでください。唇だけの問題は、唇の動きから考えてください。</li>";
   else $("percIntroList").innerHTML = PERC_INTRO_HTML;
   if ($("maxPlays")) $("maxPlays").textContent = MAX_PLAYS;
   const st = percState(sp), list = percTrials(sp);
@@ -2421,6 +2461,13 @@ function renderPercTrial(){
   $("percBadge").textContent = ({ post: "Post-test · ", ret: "Retention · ", bpost: "Post-test · ", bret: "Retention · ", fin: "Final test · " }[percPhase] || (isTrain() ? "Practice · " : "")) + TXT[0];
   $("percQ").textContent = TXT[1];
   $("percWord").hidden = !(t.task === "r" || t.show); $("percWord").textContent = t.show || t.target;
+  const pst = $("percStim"); pst.textContent = ""; pst.hidden = !t.mod || t.mod === "A"; percAnim = null;
+  if (t.mod) {
+    $("percBadge").textContent = "Lips and sound · Which word?";
+    $("percQ").textContent = { A: "Sound only. Press Play, then choose the word. · 音だけ", V: "Lips only (no sound). Press Play, watch the lips, then choose the word. · 唇だけ（音なし）",
+      AV: "Lips and sound. Press Play, watch and listen, then choose the word. · 唇と音" }[t.mod];
+    if (t.mod !== "A") { const a = document.createElement("div"); a.className = "anim"; pst.appendChild(a); percAnim = makeAnim(a, "front", document.createElement("div")); }
+  }
   $("percPlays").textContent = `Plays left: ${MAX_PLAYS}`;
   $("percPlay").disabled = false;
   const box = $("percChoices"); box.textContent = "";
@@ -2447,7 +2494,7 @@ function answerPerc(t, choice){
   const st = percState(speaker);
   const correct = t.answer !== undefined ? choice === t.answer : t.task === "id" ? choice === t.target : choice === (t.accent === "US" ? "r" : "no-r");
   st.answers.push({ n: st.answers.length + 1, task: t.task, contrast: t.contrast, target: t.target, accent: t.accent,
-    options: t.options, choice, correct, rt_ms: Math.round(performance.now() - percT0), plays: percPlaysN, at: new Date().toISOString() });
+    options: t.options, mod: t.mod ?? null, block: t.block ?? null, choice, correct, rt_ms: Math.round(performance.now() - percT0), plays: percPlaysN, at: new Date().toISOString() });
   store.set(percKey(speaker), st);
   for (const b of $("percChoices").children) b.disabled = true;
   let wait = 1000;   // 次の問題までの間（急がせない）
@@ -2467,7 +2514,9 @@ async function finishPerc(){
   $("percBar").style.width = "100%"; $("percProgress").textContent = `${speaker.code} · done`;
   const pct = list => list.length ? Math.round(100 * list.filter(x => x.correct).length / list.length) + "%" : "–";
   const rt = list => list.length ? (list.reduce((s, x) => s + x.rt_ms, 0) / list.length / 1000).toFixed(1) + " s" : "–";
-  const rows = [["All", a], ["ar vs a (cart–cat)", a.filter(x => x.contrast === "ar-a")], ["ar vs u (cart–cut)", a.filter(x => x.contrast === "ar-u")], ["ee vs i (sheep–ship)", a.filter(x => x.contrast === "i")], ["or vs o (caught–cot)", a.filter(x => x.contrast === "o")], ["Word stress (PHOtograph)", a.filter(x => x.contrast === "stress")], ["Intonation (↗ / ↘)", a.filter(x => x.contrast === "into")], ["R sound (car)", a.filter(x => x.contrast === "rhotic")], ...Object.entries(PREF_NAME).map(([k, n]) => [n, a.filter(x => x.contrast === k)]), ...["v-w","th-t","dh-d","s-sh","z-j","voicing","er-ar","u-uu","e-ae","f-v","p-f","b-v","b-p","r-l","n-m"].map(k => ["Set 2 · " + k, a.filter(x => x.contrast === k)]), ["Set 2 · word stress", a.filter(x => x.contrast === "stress-b")]].filter(([n, l]) => n === "All" || l.length);
+  const rows = [["All", a], ["ar vs a (cart–cat)", a.filter(x => x.contrast === "ar-a")], ["ar vs u (cart–cut)", a.filter(x => x.contrast === "ar-u")], ["ee vs i (sheep–ship)", a.filter(x => x.contrast === "i")], ["or vs o (caught–cot)", a.filter(x => x.contrast === "o")], ["Word stress (PHOtograph)", a.filter(x => x.contrast === "stress")], ["Intonation (↗ / ↘)", a.filter(x => x.contrast === "into")], ["R sound (car)", a.filter(x => x.contrast === "rhotic")], ...Object.entries(PREF_NAME).map(([k, n]) => [n, a.filter(x => x.contrast === k)]), ...(percPhase.startsWith("avp") ? [] : ["v-w","th-t","dh-d","s-sh","z-j","voicing","er-ar","u-uu","e-ae","f-v","p-f","b-v","b-p","r-l","n-m"]).map(k => ["Set 2 · " + k, a.filter(x => x.contrast === k)]), ["Set 2 · word stress", a.filter(x => x.contrast === "stress-b")],
+    ...(percPhase.startsWith("avp") ? ["A","V","AV"].flatMap(m => [[`${m === "A" ? "Sound only" : m === "V" ? "Lips only" : "Lips + sound"}`, a.filter(x => x.mod === m)],
+      ...Object.keys(AVP_PAIRS).map(c => [`  ${m} · ${c}`, a.filter(x => x.mod === m && x.contrast === c)])]) : [])].filter(([n, l]) => n === "All" || l.length);
   const box = $("percStats"); box.textContent = "";
   for (const [name, list] of rows) {
     const d = document.createElement("div"); d.className = "card stat";
